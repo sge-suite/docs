@@ -1,0 +1,549 @@
+---
+id: guia-de-deploy
+title: Guia de deploy em produção
+description: Passo a passo completo para implantar, configurar, operar e atualizar o SGE em produção, com filas separadas, rate limiting de SMTP, serviços de apoio e referências oficiais.
+type: operations-guide
+status: maintained
+visibility: public
+tags: sge/operacao, sge/deploy, sge/filas, sge/email, sge/backup
+related: ambiente-de-desenvolvimento, guia-para-desenvolvedores, e-mails-notificacoes-e-entregas, schedules, configuracao-e-bootstrap
+source_refs: https://github.com/sge-suite/sge/blob/master/config/mail.php, https://github.com/sge-suite/sge/blob/master/config/queue.php, https://github.com/sge-suite/sge/blob/master/config/scout.php, https://github.com/sge-suite/sge/blob/master/config/documents.php, https://github.com/sge-suite/sge/blob/master/config/backup.php, https://github.com/sge-suite/sge/blob/master/routes/console.php
+updated: 2026-11-29
+---
+
+## Para quem esta página serve
+
+Este guia cobre a implantação completa do **Sistema de Gestão de Estágios (SGE)** em ambiente Linux de produção (Ubuntu 24.04 LTS ou Debian 12+ recomendados), da preparação da infraestrutura à operação contínua. Para desenvolvimento local com Docker e Sail, consulte [Ambiente de desenvolvimento](doc:ambiente-de-desenvolvimento).
+
+> [!important] Documentação oficial de referência
+> Este guia resume o contrato operacional específico do SGE e aponta para a documentação oficial de cada tecnologia da stack (Laravel 13, Livewire 4, PostgreSQL 18, Meilisearch, Gotenberg, Nginx, Supervisor, Spatie Laravel Backup e Google Workspace SMTP). Em caso de atualização de versão do sistema operacional ou de pacotes, consulte sempre a fonte oficial correspondente na seção [Referências oficiais](#referencias-oficiais).
+
+---
+
+## 1. Arquitetura em produção
+
+O SGE é uma aplicação **Laravel 13 / PHP 8.5 / Livewire 4** que depende de serviços complementares obrigatórios em produção:
+
+| Componente | Papel no SGE | Exposição de rede |
+| --- | --- | --- |
+| **Nginx (ou Caddy) + PHP-FPM 8.5** | Serve a aplicação web, assets compilados pelo Vite e rotas Livewire com HTTPS (TLS). | Público (`80`/`443`) |
+| **PostgreSQL 18** | Banco de dados principal, sessões, cache, filas (`jobs`/`failed_jobs`) e `activity_log`. | Privado (`localhost` ou rede interna) |
+| **Meilisearch** | Motor de busca obrigatório para listagens e seletores `<x-select>` via Laravel Scout (não há fallback SQL `LIKE`). | Privado (`localhost:7700` ou rede interna, protegido por `MEILISEARCH_KEY`) |
+| **Gotenberg + LibreOffice** (`8.38.1-libreoffice`) | Conversão interna de `.docx` gerados pelo PHPWord para `.pdf`. | **Estritamente privado** (`127.0.0.1:3000` ou rede interna Docker) |
+| **Workers de fila (Supervisor)** | Processamento assíncrono em filas separadas (`default`, `mail`, `mail-bulk`, `backups`). | Interno (sem porta exposta) |
+| **Scheduler (Cron)** | Disparo de rotinas diárias e horárias definidas em `routes/console.php`. | Interno |
+| **SMTP institucional** | Envio de e-mails transacionais e cadastros em massa (ex.: Google Workspace SMTP Relay ou provedor transacional). | Saída TLS (`587`/`465`) |
+
+---
+
+## 2. Requisitos do servidor
+
+### Sistema operacional e binários base
+
+- **Linux x86_64/ARM64** (ex.: Ubuntu 24.04 LTS ou Debian 12)
+- **PHP 8.5** (`php8.5-fpm`, `php8.5-cli`) com as extensões:
+  - Obrigatórias pelo Laravel 13: `bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `filter`, `hash`, `mbstring`, `openssl`, `pcre`, `pdo`, `session`, `tokenizer`, `xml`
+  - Específicas do SGE: `pdo_pgsql`, `pgsql` (PostgreSQL), `zip` (PHPWord e Spatie Backup), `intl` (formatação `pt_BR` e moeda), `gd` ou `imagick` (Media Library), `pcntl` e `posix` (gerenciamento de sinais nos workers)
+- **Composer 2** (para build/deploy)
+- **Node.js 22 LTS + NPM** (somente para compilar assets com `npm run build`, seja no servidor ou em pipeline CI/CD)
+- **Cliente PostgreSQL (`postgresql-client-18`)**: necessário para os binários `pg_dump` e `pg_restore` usados pelo Spatie Laravel Backup e pela restauração
+- **Docker Engine** (recomendado para rodar o **Gotenberg** isolado em rede interna, e opcionalmente o Meilisearch)
+- **Supervisor** (ou `systemd`) para manter os workers de fila ativos
+- **Nginx** (ou Caddy) + **Certbot** para terminação TLS/HTTPS
+
+Consulte os requisitos oficiais de servidor em [Laravel 13 — Deployment](https://laravel.com/docs/13.x/deployment#server-requirements).
+
+---
+
+## 3. Serviços de apoio
+
+### 3.1. PostgreSQL 18
+
+O SGE **exige PostgreSQL** — inclusive há proteção em `AppServiceProvider` bloqueando migrations em outros drivers.
+
+1. Instale o PostgreSQL 18 pelo repositório oficial PGDG ([PostgreSQL Downloads](https://www.postgresql.org/download/)).
+2. Crie usuário dedicado e banco com encoding `UTF8`:
+
+```sql
+CREATE USER sge_app WITH PASSWORD 'SENHA_FORTE_AQUI';
+CREATE DATABASE sge_prod OWNER sge_app ENCODING 'UTF8';
+REVOKE ALL ON DATABASE sge_prod FROM PUBLIC;
+GRANT ALL PRIVILEGES ON DATABASE sge_prod TO sge_app;
+```
+
+3. Restrinja o acesso de rede no `postgresql.conf` (`listen_addresses = 'localhost'` ou IP da rede privada) e `pg_hba.conf` (`scram-sha-256`).
+4. Garanta que `pg_dump` esteja acessível no `PATH` do usuário que executa o PHP/worker, pois o `spatie/laravel-backup` depende dele.
+
+### 3.2. Meilisearch
+
+1. Instale ou rode o Meilisearch seguindo o [guia oficial de deploy do Meilisearch](https://www.meilisearch.com/docs/guides/deployment/running_production).
+2. Em produção, defina obrigatoriamente:
+   - `MEILI_ENV=production`
+   - `MEILI_MASTER_KEY=<chave-aleatoria-com-32+-caracteres>`
+   - `MEILI_HTTP_ADDR=127.0.0.1:7700` (nunca exponha a porta `7700` diretamente à internet)
+3. Configure `MEILISEARCH_HOST=http://127.0.0.1:7700` e `MEILISEARCH_KEY=<master-key-ou-api-key>` no `.env` do SGE.
+
+### 3.3. Gotenberg + LibreOffice (conversão de PDF)
+
+> [!danger] Nunca exponha o Gotenberg publicamente
+> O Gotenberg não possui autenticação própria por padrão. Ele deve escutar **exclusivamente** em `127.0.0.1:3000` ou em uma rede Docker interna sem publicação pública.
+
+Exemplo mínimo com Docker Compose dedicado ao serviço auxiliar:
+
+```yaml
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:8.38.1-libreoffice
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      API_TIMEOUT: 90s
+      API_BODY_LIMIT: 25MB
+```
+
+No `.env` da aplicação, aponte:
+
+```dotenv
+DOCUMENT_PDF_CONVERTER_URL=http://127.0.0.1:3000
+```
+
+Consulte detalhes de tuning e segurança em [Gotenberg Documentation](https://gotenberg.dev/docs/getting-started/installation).
+
+---
+
+## 4. Variáveis de ambiente (`.env` de produção)
+
+Copie `.env.example` para `.env` e ajuste os valores abaixo. Nunca versione o `.env` no Git.
+
+```dotenv
+APP_NAME="Sistema de Gestão de Estágios"
+APP_ENV=production
+APP_KEY=base64:GERADO_PELO_ARTISAN_KEY_GENERATE
+APP_DEBUG=false
+APP_URL=https://estagios.sua-instituicao.edu.br
+
+APP_LOCALE=pt_BR
+APP_FALLBACK_LOCALE=en
+APP_TIMEZONE=America/Sao_Paulo
+APP_CURRENCY=BRL
+
+MEDIA_DISK=local
+EMANCIPATION_EVIDENCE_MAX_MB=10
+FORCE_MEDIA_LIBRARY_LAZY_LOADING=false
+
+BCRYPT_ROUNDS=12
+
+LOG_CHANNEL=daily
+LOG_LEVEL=warning
+
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=sge_prod
+DB_USERNAME=sge_app
+DB_PASSWORD=SENHA_FORTE_AQUI
+
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+SESSION_ENCRYPT=true
+SESSION_SECURE_COOKIE=true
+SESSION_SAME_SITE=lax
+
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+DB_QUEUE_RETRY_AFTER=180
+
+FILESYSTEM_DISK=local
+
+SCOUT_DRIVER=meilisearch
+SCOUT_QUEUE=true
+MEILISEARCH_HOST=http://127.0.0.1:7700
+MEILISEARCH_KEY=SUA_CHAVE_MEILISEARCH
+MEILISEARCH_NO_ANALYTICS=true
+MEILISEARCH_UPGRADE_DB=true
+MEILISEARCH_SEARCH_CONNECT_TIMEOUT=1
+MEILISEARCH_SEARCH_TIMEOUT=3
+MEILISEARCH_OPERATIONS_CONNECT_TIMEOUT=10
+MEILISEARCH_OPERATIONS_TIMEOUT=300
+
+DOCUMENT_PDF_CONVERTER_URL=http://127.0.0.1:3000
+
+# E-mail e controle de cadência (veja seção 5)
+MAIL_MAILER=smtp
+MAIL_SCHEME=tls
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=sge@sua-instituicao.edu.br
+MAIL_PASSWORD=SENHA_DE_APP_OU_CREDENCIAL_SMTP
+MAIL_FROM_ADDRESS="sge@sua-instituicao.edu.br"
+MAIL_FROM_NAME="${APP_NAME}"
+MAIL_QUEUE=mail
+MAIL_BULK_QUEUE=mail-bulk
+MAIL_RATE_LIMIT_PER_MINUTE=15
+MAIL_RATE_LIMIT_PER_HOUR=0
+MAIL_RATE_LIMIT_PER_DAY=1800
+MAIL_RETRY_UNTIL_HOURS=6
+MAIL_MAX_EXCEPTIONS=3
+
+# Backups (Spatie Laravel Backup)
+BACKUP_DISKS=backups
+BACKUP_MAX_STORAGE_MB=5000
+BACKUP_ARCHIVE_PASSWORD=SENHA_FORTE_PARA_CRIPTOGRAFIA_ZIP
+BACKUP_NOTIFICATION_EMAIL=ti@sua-instituicao.edu.br
+```
+
+> [!warning] `APP_DEBUG=false` e `SESSION_SECURE_COOKIE=true`
+> Em produção, `APP_DEBUG` **deve** ser `false` para não vazar variáveis de ambiente e stack traces. Com HTTPS ativo, mantenha `SESSION_SECURE_COOKIE=true` e `SESSION_ENCRYPT=true`.
+
+---
+
+## 5. Configuração de SMTP e controle de cadência (Google / Gmail / Relays)
+
+O SGE possui **rate limiting nativo** (`RateLimiter::for('smtp-mail')` em `AppServiceProvider`) e **filas separadas** para evitar erros temporários de *throttling* do servidor SMTP durante importações em massa de usuários.
+
+### Como funciona no SGE
+
+1. **Prioridade entre filas:**
+   - Fila `mail` (`MAIL_QUEUE`): e-mails transacionais individuais — recuperação de senha (`QueuedPasswordReset`), solicitação de assinatura, decisões de estágio, notificações operacionais, cadastros individuais e reenvios manuais.
+   - Fila `mail-bulk` (`MAIL_BULK_QUEUE`): e-mails gerados pelo cadastro em massa (`ProcessUserImport`), processados **após** a fila `mail` esvaziar.
+2. **Controle de taxa (`RateLimited('smtp-mail')`):**
+   - Limita o ritmo global de envios por minuto (`MAIL_RATE_LIMIT_PER_MINUTE`), por hora (`MAIL_RATE_LIMIT_PER_HOUR`) e por dia (`MAIL_RATE_LIMIT_PER_DAY`). Definir `0` desativa a respectiva janela.
+   - Quando o limite é atingido, o job é devolvido à fila automaticamente (`release`) sem contar como falha de exceção.
+3. **Retentativa automática em falhas transitórias:**
+   - Em `SendEmailDelivery`, recusas temporárias do SMTP (`4xx`, como `421`, `450`, `451`, `454`, ou quedas/timeouts de conexão) mantêm o `EmailDeliveryAttempt` em `queued` e reagendam com backoff progressivo (`30s`, `120s`, `300s`), até o limite de `MAIL_MAX_EXCEPTIONS` (padrão `3`) ou da janela `MAIL_RETRY_UNTIL_HOURS` (padrão `6h`).
+   - Recusas permanentes (`5xx`, como caixa inexistente ou erro de autenticação `535`) marcam a tentativa como `failed` imediatamente.
+
+### Recomendações por tipo de conta SMTP
+
+| Provedor / Modo | Limite típico do provedor | Configuração sugerida no `.env` |
+| --- | --- | --- |
+| **Google Workspace — SMTP Relay** (`smtp-relay.gmail.com`, porta `587`) — *Recomendado para instituições* | Até **10.000** destinatários/dia (conforme licenças do domínio) | `MAIL_RATE_LIMIT_PER_MINUTE=30`, `MAIL_RATE_LIMIT_PER_DAY=8000` |
+| **Google Workspace — Conta SMTP** (`smtp.gmail.com`, porta `587`, Senha de App) | Até **2.000** mensagens/dia; rajadas limitadas por minuto | `MAIL_RATE_LIMIT_PER_MINUTE=15`, `MAIL_RATE_LIMIT_PER_DAY=1800` |
+| **Gmail pessoal** (`smtp.gmail.com`, porta `587`, Senha de App) — *Evitar em produção* | Até **500** mensagens/dia; throttling rigoroso | `MAIL_RATE_LIMIT_PER_MINUTE=10`, `MAIL_RATE_LIMIT_PER_DAY=450` |
+| **Provedor transacional dedicado** (Amazon SES, Postmark, Resend, Mailgun) | Conforme cota contratada | `MAIL_RATE_LIMIT_PER_MINUTE=60` (ou `0`) |
+
+> [!tip] Autenticação de domínio (SPF, DKIM e DMARC)
+> Antes de ir para produção, confirme com a equipe de TI da instituição que o domínio remetente (`MAIL_FROM_ADDRESS`) possui registros **SPF**, **DKIM** e **DMARC** válidos, reduzindo rejeições e entrega em spam. Veja também os guias oficiais do Google: [SMTP Relay Service](https://support.google.com/a/answer/2956491) e [Limites de envio do Gmail no Google Workspace](https://support.google.com/a/answer/166852).
+
+---
+
+## 6. Filas separadas e Workers (Supervisor)
+
+O SGE utiliza quatro filas distintas:
+
+| Fila | O que processa | Concorrência recomendada | Timeout sugerido |
+| --- | --- | --- | --- |
+| `default` | Indexação do Laravel Scout (Meilisearch) e preparo de notificações (`DeliverInternshipRequestNotice`, `DeliverSupervisorEvaluationNotice`) | 1 a 2 processos | `90s` |
+| `mail` | E-mails transacionais prioritários (`SendEmailDelivery`, `QueuedPasswordReset`) | **1 processo** (compartilhado com `mail-bulk`) | `60s` |
+| `mail-bulk` | E-mails de cadastro em massa (`ProcessUserImport`) | Mesmo worker de `mail`, com menor prioridade (`--queue=mail,mail-bulk`) | `60s` |
+| `backups` | Backups manuais disparados pela interface (`RunSystemBackup`) | **1 processo** | `960s` |
+
+> [!important] Por que usar apenas 1 worker para `mail,mail-bulk`?
+> Rodar `--queue=mail,mail-bulk` com `numprocs=1` garante duas coisas simultaneamente:
+> 1. **Prioridade real:** qualquer recuperação de senha ou notificação na fila `mail` passa na frente de um lote grande em `mail-bulk`.
+> 2. **Conexão SMTP única:** evita múltiplas conexões simultâneas no `smtp.gmail.com`, principal causa de erros `421 4.7.0` no Google.
+
+### Configuração completa do Supervisor
+
+Instale o Supervisor (`sudo apt install supervisor`) e crie `/etc/supervisor/conf.d/sge-workers.conf`:
+
+```ini
+[program:sge-worker-default]
+process_name=%(program_name)s_%(process_num)02d
+command=php /var/www/sge/artisan queue:work database --queue=default --sleep=3 --tries=3 --max-time=3600 --timeout=90
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+user=www-data
+numprocs=2
+redirect_stderr=true
+stdout_logfile=/var/www/sge/storage/logs/worker-default.log
+stopwaitsecs=120
+
+[program:sge-worker-mail]
+process_name=%(program_name)s_%(process_num)02d
+command=php /var/www/sge/artisan queue:work database --queue=mail,mail-bulk --sleep=1 --max-time=3600 --timeout=60
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+user=www-data
+numprocs=1
+redirect_stderr=true
+stdout_logfile=/var/www/sge/storage/logs/worker-mail.log
+stopwaitsecs=90
+
+[program:sge-worker-backups]
+process_name=%(program_name)s_%(process_num)02d
+command=php /var/www/sge/artisan queue:work database --queue=backups --sleep=5 --tries=1 --max-time=3600 --timeout=960
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+user=www-data
+numprocs=1
+redirect_stderr=true
+stdout_logfile=/var/www/sge/storage/logs/worker-backups.log
+stopwaitsecs=1000
+```
+
+> [!warning] Atenção ao `DB_QUEUE_RETRY_AFTER` e à fila `backups`
+> No driver `database`, `DB_QUEUE_RETRY_AFTER` (em `config/queue.php`) precisa ser maior que o maior `--timeout` de job em execução na mesma conexão. Se backups manuais puderem levar mais de 3 minutos, configure `DB_QUEUE_RETRY_AFTER=1020` no `.env` (ou crie uma conexão de fila separada só para backups) para evitar que o Laravel libere o job novamente enquanto `backup:run` ainda está rodando.
+
+Ative e inicie os workers:
+
+```bash
+sudo supervisorctl reread
+sudo supervisorctl update
+sudo supervisorctl status
+```
+
+Referência oficial: [Laravel 13 — Queues & Supervisor Configuration](https://laravel.com/docs/13.x/queues#supervisor-configuration).
+
+---
+
+## 7. Agendador de tarefas (Scheduler / Cron)
+
+Adicione uma única entrada no crontab do usuário da aplicação (`sudo crontab -u www-data -e`):
+
+```cron
+* * * * * cd /var/www/sge && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Isso executa todas as rotinas registradas em `routes/console.php` (fuso `America/Sao_Paulo`):
+
+- `documents:prune-temporary` (a cada hora) — remove temporários DOCX/PDF órfãos com mais de 1 hora
+- `internships:sync-execution-status` (`00:05`) — reconcilia status de execução de estágios
+- `backup:clean` (`01:00`) — aplica política de retenção de backups
+- `backup:run` (`01:30`) — gera backup completo diário (banco + arquivos configurados)
+- `holidays:prepare` (`03:00`) — atualiza feriados nacionais, estaduais e municipais
+- `internship-requests:notify-office` (`08:00`) — resumo diário de solicitações pendentes ao Setor
+- `internships:notify-projected-end` (`08:05`) — aviso de término previsto ao Discente
+- `backup:monitor` (`08:10`) — verifica saúde dos backups e envia alerta em caso de falha
+
+Detalhes operacionais em [Schedules](doc:schedules) e [Laravel 13 — Task Scheduling](https://laravel.com/docs/13.x/scheduling#running-the-scheduler).
+
+---
+
+## 8. Servidor web (Nginx + PHP-FPM) e HTTPS
+
+Exemplo de virtual host Nginx em `/etc/nginx/sites-available/sge.conf`, baseado na configuração oficial do Laravel:
+
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name estagios.sua-instituicao.edu.br;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name estagios.sua-instituicao.edu.br;
+
+    root /var/www/sge/public;
+    index index.php;
+
+    charset utf-8;
+    client_max_body_size 25M;
+
+    # Certificados TLS (gerenciados por Certbot ou certificado institucional)
+    ssl_certificate /etc/letsencrypt/live/estagios.sua-instituicao.edu.br/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/estagios.sua-instituicao.edu.br/privkey.pem;
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /favicon.ico { access_log off; log_not_found off; }
+    location = /robots.txt  { access_log off; log_not_found off; }
+
+    error_page 404 /index.php;
+
+    location ~ ^/index\.php(/|$) {
+        fastcgi_pass unix:/run/php/php8.5-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+        fastcgi_hide_header X-Powered-By;
+        fastcgi_read_timeout 120;
+    }
+
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+}
+```
+
+Ajustes recomendados no `php.ini` do PHP-FPM (`/etc/php/8.5/fpm/php.ini`):
+
+- `upload_max_filesize = 20M` e `post_max_size = 25M` (compatível com uploads de templates `.docx` e evidências de emancipação)
+- `memory_limit = 256M` (ou `512M` para importações CSV maiores e geração de documentos)
+- `expose_php = Off`
+- **OPcache habilitado** (`opcache.enable=1`, `opcache.validate_timestamps=0` em produção com reload do PHP-FPM a cada deploy)
+
+Referências oficiais: [Laravel 13 — Nginx](https://laravel.com/docs/13.x/deployment#nginx) e [Certbot / Let's Encrypt](https://certbot.eff.org/).
+
+---
+
+## 9. Permissões e armazenamento
+
+Garanta que o usuário do PHP-FPM e dos workers (`www-data`) seja dono dos diretórios graváveis e que o diretório temporário de documentos tenha permissão restrita:
+
+```bash
+sudo chown -R www-data:www-data /var/www/sge/storage /var/www/sge/bootstrap/cache
+sudo chmod -R 775 /var/www/sge/storage /var/www/sge/bootstrap/cache
+
+sudo mkdir -p /var/www/sge/storage/app/private/generated-documents-tmp
+sudo chown www-data:www-data /var/www/sge/storage/app/private/generated-documents-tmp
+sudo chmod 700 /var/www/sge/storage/app/private/generated-documents-tmp
+
+sudo mkdir -p /var/www/sge/storage/app/backups
+sudo chown www-data:www-data /var/www/sge/storage/app/backups
+sudo chmod 750 /var/www/sge/storage/app/backups
+```
+
+---
+
+## 10. Primeiro deploy e rotina de atualização
+
+### 10.1. Primeiro deploy
+
+```bash
+cd /var/www/sge
+
+# 1. Dependências PHP e assets frontend
+composer install --no-dev --optimize-autoloader --no-interaction
+npm ci
+npm run build
+
+# 2. Chave da aplicação, link de storage e banco de dados
+php artisan key:generate --force
+php artisan storage:link
+php artisan migrate --force
+
+# 3. Sincronização de índices do Meilisearch (obrigatório)
+php artisan scout:sync-index-settings --no-interaction
+
+# 4. Otimização de caches do Laravel (config, routes, views, events)
+php artisan optimize
+
+# 5. Criação do primeiro Administrador do Sistema (terminal interativo)
+php artisan admin:create
+
+# 6. População inicial de feriados (opcional no primeiro boot)
+php artisan holidays:prepare
+```
+
+> [!tip] Importação de dados legados ou índices existentes
+> Se o banco já contiver registros restaurados antes do primeiro boot, rode `php artisan scout:import` para os modelos pesquisáveis após `scout:sync-index-settings` e verifique o processamento na fila `default`.
+
+### 10.2. Rotina de atualização (novas versões)
+
+```bash
+cd /var/www/sge
+
+php artisan down --refresh=15
+
+git pull --ff-only origin master
+composer install --no-dev --optimize-autoloader --no-interaction
+npm ci
+npm run build
+
+php artisan migrate --force
+php artisan scout:sync-index-settings --no-interaction
+php artisan optimize
+
+# Reinicia workers de fila de forma graciosa e recarrega o OPcache do PHP-FPM
+php artisan queue:restart
+sudo systemctl reload php8.5-fpm
+
+php artisan up
+```
+
+> [!important] Sempre execute `php artisan queue:restart` após cada deploy
+> Os workers de fila mantêm o código PHP carregado em memória. Sem `queue:restart`, eles continuam executando a versão anterior da aplicação até expirar `--max-time`.
+
+---
+
+## 11. Backups, monitoramento e diagnóstico
+
+### Backups
+
+- O SGE usa [Spatie Laravel Backup](https://spatie.be/docs/laravel-backup/v9/introduction) com agendamentos diários (`backup:clean`, `backup:run`, `backup:monitor`) e disparo manual pela interface administrativa (fila `backups`).
+- **Armazenamento externo:** em produção, configure pelo menos um disco fora do servidor principal (ex.: `s3` compatível com AWS S3 / MinIO / Cloudflare R2) em `BACKUP_DISKS=backups,s3` para que falhas no disco local não destruam os backups.
+- Defina `BACKUP_ARCHIVE_PASSWORD` para criptografar os arquivos `.zip` gerados e `BACKUP_NOTIFICATION_EMAIL` para receber alertas de falha.
+- Teste periodicamente a restauração em um ambiente de homologação.
+
+### Monitoramento operacional
+
+Comandos úteis no dia a dia:
+
+```bash
+# Status dos workers no Supervisor
+sudo supervisorctl status
+
+# Ver jobs que falharam definitivamente
+php artisan queue:failed
+
+# Reprocessar um job falho específico (ou todos)
+php artisan queue:retry <id>
+
+# Verificar agendamento ativo e próxima execução
+php artisan schedule:list
+
+# Conferir saúde dos backups
+php artisan backup:list
+
+# Acompanhar logs da aplicação
+tail -f /var/www/sge/storage/logs/laravel.log
+```
+
+Para falhas de entrega de e-mail, o histórico administrativo do próprio SGE (tela de e-mails) mostra o status (`queued`, `sent`, `failed`) e permite solicitar nova tentativa preservando o conteúdo imutável da mensagem; veja [E-mails, notificações e entregas](doc:e-mails-notificacoes-e-entregas).
+
+---
+
+## 12. Checklist pré-produção
+
+- [ ] `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://...`
+- [ ] HTTPS ativo com redirecionamento `80 → 443`, `SESSION_SECURE_COOKIE=true` e `SESSION_ENCRYPT=true`
+- [ ] PostgreSQL 18 acessível apenas localmente/rede privada, com `pg_dump` disponível no `PATH`
+- [ ] Meilisearch em modo `production`, com `MEILISEARCH_KEY` configurado e `scout:sync-index-settings` executado
+- [ ] Gotenberg `8.38.1-libreoffice` acessível **somente** em rede privada (`DOCUMENT_PDF_CONVERTER_URL`)
+- [ ] Diretório `storage/app/private/generated-documents-tmp` com permissão `0700` e dono `www-data`
+- [ ] SMTP configurado com SPF/DKIM/DMARC e limites `MAIL_RATE_LIMIT_*` adequados ao provedor
+- [ ] Supervisor rodando `sge-worker-default`, `sge-worker-mail` (`--queue=mail,mail-bulk`, `numprocs=1`) e `sge-worker-backups`
+- [ ] Cron executando `php artisan schedule:run` a cada minuto
+- [ ] `php artisan optimize` executado e `php artisan admin:create` concluído
+- [ ] Backup diário testado com `BACKUP_ARCHIVE_PASSWORD` e cópia fora do servidor
+
+---
+
+## Referências oficiais
+
+- **Laravel 13**
+  - [Deployment](https://laravel.com/docs/13.x/deployment)
+  - [Queues (Rate Limiting, Priorities, Supervisor)](https://laravel.com/docs/13.x/queues)
+  - [Task Scheduling](https://laravel.com/docs/13.x/scheduling)
+  - [Mail](https://laravel.com/docs/13.x/mail)
+  - [Laravel Scout](https://laravel.com/docs/13.x/scout)
+- **Livewire & Frontend**
+  - [Livewire 4 Documentation](https://livewire.laravel.com/docs)
+  - [Vite — Building for Production](https://vite.dev/guide/build.html)
+- **Banco de dados, busca e documentos**
+  - [PostgreSQL 18 Documentation](https://www.postgresql.org/docs/18/index.html)
+  - [Meilisearch — Running in Production](https://www.meilisearch.com/docs/guides/deployment/running_production)
+  - [Gotenberg Documentation](https://gotenberg.dev/docs/getting-started/installation)
+- **Infraestrutura, backups e SMTP**
+  - [Nginx Documentation](https://nginx.org/en/docs/)
+  - [Supervisor Documentation](http://supervisord.org/configuration.html)
+  - [Certbot (Let's Encrypt)](https://certbot.eff.org/)
+  - [Spatie Laravel Backup](https://spatie.be/docs/laravel-backup/v9/introduction)
+  - [Google Workspace — SMTP Relay Service](https://support.google.com/a/answer/2956491)
+  - [Google Workspace — Gmail Sending Limits](https://support.google.com/a/answer/166852)

@@ -195,7 +195,8 @@
         "label": "Operação e migração",
         "items": [
           "guia-para-desenvolvedores",
-          "ambiente-de-desenvolvimento"
+          "ambiente-de-desenvolvimento",
+          "guia-de-deploy"
         ]
       }
     ]

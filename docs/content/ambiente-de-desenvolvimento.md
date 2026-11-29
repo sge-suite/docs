@@ -148,6 +148,14 @@ Para o desenvolvimento contínuo, o projeto também possui o script Composer `de
 ./vendor/bin/sail composer run dev
 ```
 
+Para processar todas as filas separadas do SGE localmente (`default`, `mail`, `mail-bulk` e `backups`), utilize:
+
+```bash
+./vendor/bin/sail artisan queue:work --queue=default,mail,mail-bulk,backups
+```
+
+Para a implantação em servidor de produção (Nginx, PHP-FPM, Supervisor, SMTP e backups), consulte o [Guia de deploy em produção](doc:guia-de-deploy).
+
 ## Serviços locais
 
 | Serviço     | Endereço padrão         | Uso                                           |

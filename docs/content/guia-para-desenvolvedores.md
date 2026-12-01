@@ -8,7 +8,7 @@ visibility: public
 tags: sge/desenvolvimento, sge/arquitetura, sge/manutencao
 related: ambiente-de-desenvolvimento, arquitetura-atual, dominio-e-modelo-de-dados, modelagem-de-dados, matriz-de-autorizacao, componentes-tecnicos, helpers
 source_refs: https://github.com/sge-suite/sge/blob/master/composer.json, https://github.com/sge-suite/sge/blob/master/package.json, https://github.com/sge-suite/sge/blob/master/compose.yaml, https://github.com/sge-suite/sge/blob/master/AGENTS.md, https://github.com/sge-suite/sge/blob/master/routes/web.php
-updated: 2026-11-23
+updated: 2026-12-01
 ---
 ## 1. Como rodar o projeto (Docker, Sail e Sistemas Operacionais)
 
@@ -88,7 +88,7 @@ Ao clonar o repositório da aplicação (`sge`), você encontrará a seguinte es
 | `app/Actions/` | **Casos de uso e mutações de negócio.** Toda operação que cria, edita, aprova, devolve, libera, pausa, cancela ou avalia registros vive aqui (ex.: `ManageInternshipLifecycle`, `ManageInternshipRequest`, `GenerateInternshipDocument`, `UnifyCancellationReasons`). As Actions executam dentro de `DB::transaction()`, fazem `lockForUpdate()` e disparam notificações/auditoria. |
 | `app/Models/` | **Entidades Eloquent do banco de dados** (`Internship`, `InternshipRequest`, `Affiliation`, `User`, `Course`, `Campus`, `GrantingParty`, `GeneratedDocument`, `SupervisorEvaluation`, etc.). **Importante:** os Models deste projeto validam suas próprias invariantes no método `booted()` (`static::saving(...)`), garantindo que nenhum dado inválido seja salvo mesmo fora da interface. |
 | `app/Policies/` | **Regras de autorização (`Gate` / `Policy`).** Decidem quem pode ver, criar, editar ou exportar cada recurso (`InternshipPolicy`, `InternshipRequestPolicy`, `CoursePolicy`, `UserPolicy`, etc.), sempre avaliando o **vínculo ativo na sessão**. |
-| `app/Support/` | **Serviços de domínio, calculadoras e consultas complexas.** Contém classes como `StudentInternshipContext` (vínculo ativo na sessão), `InternshipIndicators` (queries analíticas e metodologia dos 13 indicadores), `ProjectInternshipEndDate` (cálculo da data prevista de término considerando feriados, pausas e carga horária), `InternshipListing`, `CsvDownload`, `SelectOptionSource` e `UserManagementScope`. |
+| `app/Support/` | **Serviços de domínio, calculadoras e consultas complexas.** Contém classes como `ActiveAffiliationContext` (resolução e memoização do vínculo ativo na sessão), `ActivityAccess` (escopo e consulta de auditoria), `InternshipIndicators` (queries analíticas e metodologia dos 13 indicadores), `ProjectInternshipEndDate` (cálculo da data prevista de término considerando feriados, pausas e carga horária), `InternshipListing`, `CsvDownload`, `SelectOptionSource`, `SectorCommandPaletteItems` e `UserManagementScope`. |
 | `app/Enums/` | **Enums nativos do PHP** que tipam todas as situações e classificações do domínio (`AffiliationType`, `InternshipStatus`, `InternshipRequestStatus`, `GeneratedDocumentStatus`, `EvaluationStatus`, `BrazilianState`, etc.). Veja [Enums](doc:enums). |
 | `app/Helpers/` e `app/helpers.php` | **Formatadores e utilitários puros** para datas (`DateHelper` e funções globais `formatShort`, `formatDateTime`, `formatMonthYear`), moeda (`CurrencyHelper`), documentos (`BrazilianDocumentHelper`), contatos, endereços e números por extenso. Veja [Helpers](doc:helpers). |
 | `app/Concerns/` | **Traits reutilizáveis** entre componentes Livewire e Actions, como `SearchesSelectOptions` (alimenta os `<x-select>` com busca remota no Meilisearch), `InteractsWithCsvImport` e regras de validação de perfil/senha. |
@@ -153,7 +153,7 @@ Para dar manutenção sem quebrar regras de negócio, é fundamental compreender
 No SGE, uma mesma pessoa (`users`, identificada pelo CPF e e-mail de login) pode ter **vários vínculos** (`affiliations`): por exemplo, ser `Advisor` (Orientador) e `Coordinator` (Coordenador de Curso) ao mesmo tempo, ou ter sido `Student` (Discente) em um curso e depois ingressar em outro.
 
 - **Toda permissão e listagem depende do vínculo ativo selecionado na sessão**, e não apenas do `User` logado.
-- O serviço `App\Support\StudentInternshipContext` recupera e valida na sessão qual `Affiliation` está ativo (`$context->selected(auth()->user())`).
+- O serviço `App\Support\ActiveAffiliationContext` (com escopo por requisição) recupera e valida na sessão qual `Affiliation` está ativo (`$context->resolve(auth()->user(), session())`), enquanto `StudentInternshipContext` fornece o recorte para consultas acadêmicas/discentes.
 - Cada página Livewire guarda `#[Locked] public int $affiliationId;` no `mount()` e confere no `hydrate()` se o vínculo da sessão não mudou — impedindo que uma aba antiga execute ações com permissões de outro perfil.
 
 ### 4.2. Caminho de uma requisição (Rota → Policy → Livewire → Action → Model)
@@ -214,7 +214,8 @@ Para que o agente de IA mantenha exatamente o mesmo padrão visual, arquitetural
 - **Peça sempre para a IA ativar as skills necessárias (`.agents/skills/`):** oriente o agente a ler e seguir as skills do domínio da tarefa antes de escrever código — por exemplo, `fluxui-development`, `livewire-development` e `tailwindcss-development` ao mexer em telas, modais ou tabelas; `laravel-best-practices` ao mexer em Actions, Models e queries; e `sge-date-helper`, `sge-currency-helper` ou `pt-br-validator` ao lidar com datas, valores monetários ou documentos brasileiros.
 - **Peça para comparar com arquivos vizinhos:** instrua a IA a inspecionar telas e classes irmãs na mesma pasta para reaproveitar componentes já existentes (como `<x-select>`, `<x-file-upload>`, `<x-loading-overlay>`) e manter o layout idêntico ao padrão do sistema.
 - **Use a documentação como contexto:** o site de documentação disponibiliza `llms.txt`, `llms-full.txt` e versões Markdown de cada página. Indique a página relevante da documentação (como [Matriz de autorização](doc:matriz-de-autorizacao) ou [Fase 8 — Estágio em andamento](doc:fase-08-estagio-em-andamento)) para que a IA respeite todas as regras de negócio.
-- **Exija execução via Sail e verificação ao final:** peça que todo comando (`artisan make:`, `tinker`, `pint`, `types:check`) seja executado via `./vendor/bin/sail`.
+- **Exija execução via Sail e verificação ao final:** peça que todo comando (`artisan make:`, `tinker`, `pint`, `types:check`) seja executado via `./vendor/bin/sail` (ou `docker exec -u sail`, nunca como `root`, para não criar views compiladas em `storage/framework/views/` sem permissão de escrita para o usuário `sail`).
+- **Atenção ao Livewire Blaze com componentes Flux UI:** os componentes em `resources/views/components/` usam otimização do Blaze (`Blaze::optimize()`). Ao criar wrappers Blade para `<flux:button>`, `<flux:input>`, `<flux:modal>` ou similares, declare props explícitas em vez de encaminhar `ComponentAttributeBag` via `{{ $attributes }}` quando houver atributos Flux (`variant`, `icon`, `label`, `viewable`).
 
 ### 5.3. Exemplos de prompts recomendados
 
@@ -253,6 +254,7 @@ Sempre que fizer uma alteração no código, execute os comandos abaixo na raiz 
 ## Onde continuar a leitura
 
 - [Ambiente de desenvolvimento](doc:ambiente-de-desenvolvimento) — como subir o Docker/Sail pela primeira vez.
+- [Guia de deploy em produção](doc:guia-de-deploy) — implantação em servidor Linux, Nginx, Supervisor, backups e SMTP.
 - [Arquitetura atual](doc:arquitetura-atual) — stack detalhada e funcionamento da busca com Meilisearch.
 - [Modelagem de dados](doc:modelagem-de-dados) e [Migrations](doc:migrations) — todas as tabelas e relacionamentos do PostgreSQL.
 - [Matriz de autorização](doc:matriz-de-autorizacao) e [Perfis e responsabilidades por vínculo](doc:perfis-e-responsabilidades-por-vinculo) — o que cada perfil pode ou não fazer.

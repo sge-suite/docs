@@ -122,6 +122,7 @@ APP_ENV=production
 APP_KEY=base64:GERADO_PELO_ARTISAN_KEY_GENERATE
 APP_DEBUG=false
 APP_URL=https://estagios.sua-instituicao.edu.br
+VITE_APP_NAME="${APP_NAME}"
 
 APP_LOCALE=pt_BR
 APP_FALLBACK_LOCALE=en
@@ -437,18 +438,19 @@ php artisan key:generate --force
 php artisan storage:link
 php artisan migrate --force
 
-# 3. Sincronização de índices do Meilisearch (obrigatório)
+# 3. Sincronização de índices do Meilisearch e população inicial obrigatória (cidades e feriados)
 php artisan scout:sync-index-settings --no-interaction
+php artisan db:seed --force
 
 # 4. Otimização de caches do Laravel (config, routes, views, events)
 php artisan optimize
 
 # 5. Criação do primeiro Administrador do Sistema (terminal interativo)
 php artisan admin:create
-
-# 6. População inicial de feriados (opcional no primeiro boot)
-php artisan holidays:prepare
 ```
+
+> [!important] Por que executar `db:seed --force` (ou `migrate --force --seed`) em produção?
+> O `DatabaseSeeder` executa `CitySeeder` (catálogo oficial de municípios brasileiros do IBGE em `database/data/cities.json`) e `HolidaySeeder` (população inicial de feriados via `holidays:prepare`), ambos idempotentes e já sincronizados com o Meilisearch. Sem o seed inicial, não haverá cidades cadastradas para criação de campus, endereços de usuários ou concedentes.
 
 > [!tip] Importação de dados legados ou índices existentes
 > Se o banco já contiver registros restaurados antes do primeiro boot, rode `php artisan scout:import` para os modelos pesquisáveis após `scout:sync-index-settings` e verifique o processamento na fila `default`.
@@ -529,7 +531,7 @@ Para falhas de entrega de e-mail, o histórico administrativo do próprio SGE (t
 - [ ] SMTP configurado com SPF/DKIM/DMARC e limites `MAIL_RATE_LIMIT_*` adequados ao provedor
 - [ ] Supervisor rodando `sge-worker-default`, `sge-worker-mail` (`--queue=mail,mail-bulk`, `numprocs=1`) e `sge-worker-backups`
 - [ ] Cron executando `php artisan schedule:run` a cada minuto
-- [ ] `php artisan optimize` executado e `php artisan admin:create` concluído
+- [ ] `php artisan migrate --force`, `scout:sync-index-settings`, `db:seed --force` (cidades e feriados), `php artisan optimize` e `php artisan admin:create` concluídos
 - [ ] Backup diário testado com `BACKUP_ARCHIVE_PASSWORD` e cópia fora do servidor
 
 ---

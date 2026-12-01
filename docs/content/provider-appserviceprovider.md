@@ -11,9 +11,13 @@ source_refs: https://github.com/sge-suite/sge/blob/master/app/Providers/AppServi
 ---
 ## Registro de serviços
 
-Registra `SearchQuery` com escopo de requisição para classificar e deduplicar diagnósticos sanitizados de falhas de busca. Substitui o singleton de `Meilisearch\Client` de Scout por uma instância com transporte PSR-18 próprio, `MeilisearchHttpClient`, usando limites de conexão e duração total distintos para pesquisas e operações de indexação. Não captura falhas de escrita. As variáveis e os padrões estão em [Configuração e bootstrap — Buscas Meilisearch](doc:configuracao-e-bootstrap#buscas-meilisearch).
+Registra `ActiveAffiliationContext`, `SearchQuery` e `SectorCommandPaletteItems` com escopo de requisição (`scoped`), memoizando a resolução do vínculo ativo e os itens da paleta de comandos e deduplicando diagnósticos sanitizados de falhas de busca. Substitui o singleton de `Meilisearch\Client` de Scout por uma instância com transporte PSR-18 próprio, `MeilisearchHttpClient`, usando limites de conexão e duração total distintos para pesquisas e operações de indexação. Não captura falhas de escrita. As variáveis e os padrões estão em [Configuração e bootstrap — Buscas Meilisearch](doc:configuracao-e-bootstrap#buscas-meilisearch).
 
 ## Boot atual
+
+- Ativa `Blaze::optimize()->in(resource_path('views/components'))` para otimização de compilação/renderização de componentes Blade.
+- Configura `RateLimiter::for('smtp-mail', ...)` com janelas por minuto, hora e dia (`config/mail.php` em `mail.delivery`) para cadência de envio SMTP.
+- Registra `View::composer('*::app.sidebar', ...)` compartilhando `navigationAffiliations` e `activeNavigationAffiliation` a partir de `ActiveAffiliationContext`.
 
 - Associa `Activity` a `ActivityPolicy`, instala observers Eloquent para `DatabaseNotification` e `Media` e acrescenta ator, conta e vínculo às propriedades de cada evento. O ator vem do vínculo ativo, da conta, de `terminal` ou de `system` conforme o contexto.
 - Bloqueia atualização e exclusão de `Activity` pelo Model e impede `activitylog:clean` para preservar o histórico sem recursão. A proteção não cobre SQL direto.

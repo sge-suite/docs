@@ -23,7 +23,7 @@ Este mapa descreve os pontos de entrada que não são Models, Helpers ou migrati
 
 ### `routes/console.php`
 
-Registra `documents:prune-temporary` a cada hora e quatro rotinas diárias no fuso de `app.timezone`. A sincronização da execução roda às 00:05, a preparação do calendário às 03:00, o resumo de solicitações às 08:00 e `internships:notify-projected-end` às 08:05. O resumo diário dos eventos de execução do estágio continua pendente. Em produção, `php artisan schedule:run` deve ser chamado a cada minuto pelo cron. Veja [Schedules](doc:schedules).
+Registra `documents:prune-temporary` a cada hora e sete rotinas diárias no fuso de `app.timezone`: sincronização da execução (`00:05`), limpeza de backups (`01:00`), geração de backup (`01:30`), preparação do calendário (`03:00`), resumo de solicitações (`08:00`), aviso de término previsto (`08:05`) e monitoramento de backups (`08:10`). O resumo diário dos eventos de execução do estágio continua pendente. Em produção, `php artisan schedule:run` deve ser chamado a cada minuto pelo cron. Veja [Schedules](doc:schedules).
 
 ### `bootstrap/providers.php`
 
@@ -67,10 +67,12 @@ Em produção (`APP_ENV=production`), `config/app.php` força `debug => false` i
 
 ## Cache, sessão, filas, mídia e backup
 
+- `config/blaze.php`: mantém Blaze ativo por padrão (`BLAZE_ENABLED=true`) e força `debug => false` quando `APP_ENV=production`, impedindo exposição de rotas de profiler em produção.
+- `config/trustedproxy.php`: lê `TRUSTED_PROXIES` para configurar o middleware `TrustProxies` de forma compatível com `config:cache` quando há proxy reverso/load balancer à frente.
 - `config/database.php`: conexão padrão `pgsql` (`DB_CONNECTION`), alinhada à exigência de PostgreSQL.
 - `config/cache.php`: default `database`, usando `cache`/`cache_locks` da [migration base de cache](doc:migration-base-02-cache).
 - `config/session.php`: default `database`, tabela `sessions`, lifetime padrão de 120 minutos, serialização JSON, criptografia ativada por padrão (`SESSION_ENCRYPT=true`) e cookie `secure` ativado automaticamente quando `APP_ENV === 'production'` (sobrescrevível por `SESSION_SECURE_COOKIE`).
-- `config/queue.php`: default `database`, tabela `jobs`, `retry_after` padrão de 90 segundos, `after_commit = false`; `batching` e `failed` usam `DB_CONNECTION` com fallback `pgsql`. Os envios operacionais que dependem de uma transação despacham seus Jobs explicitamente com `afterCommit()`; isso não altera o default global.
+- `config/queue.php`: default `database`, tabela `jobs`, `retry_after` padrão de 90 segundos, `after_commit = false`, além da conexão dedicada `database_backups` (`DB_BACKUP_QUEUE_RETRY_AFTER=1020`, fila `backups`) usada por `RunSystemBackup`; `batching` e `failed` usam `DB_CONNECTION` com fallback `pgsql`. Os envios operacionais que dependem de uma transação despacham seus Jobs explicitamente com `afterCommit()`; isso não altera o default global.
 - `config/media-library.php`: `disk_name` usa fallback privado `local` (`MEDIA_DISK`).
 - `config/backup.php`: inclui apenas `storage_path('app/private')` (excluindo `.env`, `.git`, `vendor`, `node_modules`, `storage/app/backup-temp`, `storage/framework` e `storage/logs`), usa `databases` com fallback `pgsql`, `verify_backup => true`, e `notifications.mail.to` via `BACKUP_NOTIFICATION_EMAIL` com fallback para `MAIL_FROM_ADDRESS`.
 - [Migration base de Jobs](doc:migration-base-03-jobs) é a infraestrutura; tentativas de e-mail do domínio ficam em `email_delivery_attempts`.

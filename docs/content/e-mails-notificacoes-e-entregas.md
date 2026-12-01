@@ -37,7 +37,7 @@ Usa a tabela nativa plural do Laravel, com `data` em `jsonb`. Novas linhas são 
 | `read_at`                           | timestamp nullable | Leitura no SGE; não representa leitura do e-mail.                          |
 | `created_at` / `updated_at`         | timestamp          | Auditoria temporal.                                                        |
 
-A central guarda os resumos diários de solicitações de estágio e pedidos de cancelamento pendentes e o aviso de avaliação enviada pelo Supervisor, sempre para vínculos ativos do Setor no campus do processo. O aviso de avaliação enviada também mantém seu e-mail. Os e-mails de decisão e correção, assinatura, liberação, execução, cancelamento, conclusão e resultados acadêmicos têm registro próprio de mensagem e tentativas, mesmo sem aviso interno.
+A central guarda os resumos diários de solicitações de estágio e pedidos de cancelamento pendentes, o aviso de avaliação enviada pelo Supervisor e o retorno de solicitações de feriado municipal, sempre para vínculos ativos do Setor no campus do processo — **somente como notificação interna, sem disparo de e-mail para o Setor**. Os e-mails de decisão e correção, assinatura, liberação, execução, cancelamento, conclusão e resultados acadêmicos têm registro próprio de mensagem e tentativas, mesmo sem aviso interno.
 
 O schema nativo não recebe coluna de deduplicação. Para evento reexecutável, a Action precisa persistir e consultar a fonte de idempotência do domínio. `email_messages.idempotency_key` cobre a mensagem de e-mail; um aviso somente interno que exigir deduplicação durável precisa de um registro operacional próprio antes de o fluxo ser ativado.
 

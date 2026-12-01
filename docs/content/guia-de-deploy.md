@@ -7,8 +7,8 @@ status: maintained
 visibility: public
 tags: sge/operacao, sge/deploy, sge/filas, sge/email, sge/backup
 related: ambiente-de-desenvolvimento, guia-para-desenvolvedores, e-mails-notificacoes-e-entregas, schedules, configuracao-e-bootstrap
-source_refs: https://github.com/sge-suite/sge/blob/master/config/mail.php, https://github.com/sge-suite/sge/blob/master/config/queue.php, https://github.com/sge-suite/sge/blob/master/config/scout.php, https://github.com/sge-suite/sge/blob/master/config/documents.php, https://github.com/sge-suite/sge/blob/master/config/backup.php, https://github.com/sge-suite/sge/blob/master/routes/console.php
-updated: 2026-11-29
+source_refs: https://github.com/sge-suite/sge/blob/master/config/mail.php, https://github.com/sge-suite/sge/blob/master/config/queue.php, https://github.com/sge-suite/sge/blob/master/config/trustedproxy.php, https://github.com/sge-suite/sge/blob/master/config/blaze.php, https://github.com/sge-suite/sge/blob/master/config/scout.php, https://github.com/sge-suite/sge/blob/master/config/documents.php, https://github.com/sge-suite/sge/blob/master/config/backup.php, https://github.com/sge-suite/sge/blob/master/routes/console.php
+updated: 2026-12-01
 ---
 
 ## Para quem esta página serve
@@ -150,9 +150,15 @@ SESSION_ENCRYPT=true
 SESSION_SECURE_COOKIE=true
 SESSION_SAME_SITE=lax
 
+# Defina o IP/CIDR do proxy reverso (ex.: 127.0.0.1 ou *) se houver proxy/Cloudflare/load balancer na frente
+TRUSTED_PROXIES=
+
 CACHE_STORE=database
 QUEUE_CONNECTION=database
 DB_QUEUE_RETRY_AFTER=180
+DB_BACKUP_QUEUE_RETRY_AFTER=1020
+
+BLAZE_DEBUG=false
 
 FILESYSTEM_DISK=local
 
@@ -277,7 +283,7 @@ stopwaitsecs=90
 
 [program:sge-worker-backups]
 process_name=%(program_name)s_%(process_num)02d
-command=php /var/www/sge/artisan queue:work database --queue=backups --sleep=5 --tries=1 --max-time=3600 --timeout=960
+command=php /var/www/sge/artisan queue:work database_backups --queue=backups --sleep=5 --tries=1 --max-time=3600 --timeout=960
 autostart=true
 autorestart=true
 stopasgroup=true
@@ -289,8 +295,8 @@ stdout_logfile=/var/www/sge/storage/logs/worker-backups.log
 stopwaitsecs=1000
 ```
 
-> [!warning] Atenção ao `DB_QUEUE_RETRY_AFTER` e à fila `backups`
-> No driver `database`, `DB_QUEUE_RETRY_AFTER` (em `config/queue.php`) precisa ser maior que o maior `--timeout` de job em execução na mesma conexão. Se backups manuais puderem levar mais de 3 minutos, configure `DB_QUEUE_RETRY_AFTER=1020` no `.env` (ou crie uma conexão de fila separada só para backups) para evitar que o Laravel libere o job novamente enquanto `backup:run` ainda está rodando.
+> [!note] Conexão dedicada `database_backups`
+> Em `config/queue.php`, a conexão `database_backups` compartilha a mesma tabela `jobs` do PostgreSQL, mas utiliza `DB_BACKUP_QUEUE_RETRY_AFTER=1020` (17 minutos), acima do timeout de `RunSystemBackup` (`900s`) e do worker (`960s`). Assim, backups manuais longos nunca são reprocessados indevidamente, enquanto `default`, `mail` e `mail-bulk` mantêm `DB_QUEUE_RETRY_AFTER=180`.
 
 Ative e inicie os workers:
 
@@ -388,7 +394,10 @@ Ajustes recomendados no `php.ini` do PHP-FPM (`/etc/php/8.5/fpm/php.ini`):
 - `expose_php = Off`
 - **OPcache habilitado** (`opcache.enable=1`, `opcache.validate_timestamps=0` em produção com reload do PHP-FPM a cada deploy)
 
-Referências oficiais: [Laravel 13 — Nginx](https://laravel.com/docs/13.x/deployment#nginx) e [Certbot / Let's Encrypt](https://certbot.eff.org/).
+Referências oficiais: [Laravel 13 — Nginx](https://laravel.com/docs/13.x/deployment#nginx), [Laravel 13 — Configuring Trusted Proxies](https://laravel.com/docs/13.x/requests#configuring-trusted-proxies) e [Certbot / Let's Encrypt](https://certbot.eff.org/).
+
+> [!important] Uso atrás de proxy reverso, load balancer ou Cloudflare (`TRUSTED_PROXIES`)
+> Quando o HTTPS termina em um proxy reverso à frente do Nginx/PHP (ex.: Cloudflare, Traefik, Nginx Proxy Manager ou balanceador institucional), configure `TRUSTED_PROXIES` no `.env` com o IP/CIDR do proxy (ex.: `127.0.0.1,10.0.0.0/8`) ou `*` se a aplicação só aceitar tráfego proveniente desse proxy. Sem `config/trustedproxy.php` configurado, uploads do Livewire (URLs assinadas), o rate limit por IP no login e cookies seguros podem falhar. Quando o Nginx fala diretamente com o PHP-FPM sem proxy à frente, deixe `TRUSTED_PROXIES` vazio.
 
 ---
 
@@ -511,8 +520,8 @@ Para falhas de entrega de e-mail, o histórico administrativo do próprio SGE (t
 
 ## 12. Checklist pré-produção
 
-- [ ] `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://...`
-- [ ] HTTPS ativo com redirecionamento `80 → 443`, `SESSION_SECURE_COOKIE=true` e `SESSION_ENCRYPT=true`
+- [ ] `APP_ENV=production`, `APP_DEBUG=false`, `BLAZE_DEBUG=false`, `APP_URL=https://...`
+- [ ] HTTPS ativo com redirecionamento `80 → 443`, `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true` e `TRUSTED_PROXIES` configurado caso haja proxy reverso/load balancer à frente
 - [ ] PostgreSQL 18 acessível apenas localmente/rede privada, com `pg_dump` disponível no `PATH`
 - [ ] Meilisearch em modo `production`, com `MEILISEARCH_KEY` configurado e `scout:sync-index-settings` executado
 - [ ] Gotenberg `8.38.1-libreoffice` acessível **somente** em rede privada (`DOCUMENT_PDF_CONVERTER_URL`)

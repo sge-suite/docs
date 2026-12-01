@@ -19,12 +19,12 @@ source_refs: https://github.com/sge-suite/sge/blob/master/database/migrations/20
 | `id`                          | bigint, chave primária.                        |
 | `log_name`                    | nullable e indexado.                           |
 | `description`                 | texto obrigatório.                             |
-| `subject_type` / `subject_id` | morph nullable/indexado para entidade afetada. |
+| `subject_type` / `subject_id` | morph nullable/indexado para entidade afetada; também compõe `activity_log_subject_id_order_idx` em `(subject_type, subject_id, id)` para subqueries históricas ordenadas por `id`. |
 | `event`                       | nullable; compõe o índice composto `activity_log_subject_event_id_idx` em `(subject_type, event, subject_id)`. |
 | `causer_type` / `causer_id`   | morph nullable/indexado para autor.            |
 | `attribute_changes`           | JSON nullable; alterações de atributos.        |
 | `properties`                  | JSON nullable; contexto adicional.             |
-| timestamps                    | auditoria temporal.                            |
+| timestamps                    | auditoria temporal; compõe `activity_log_created_at_id_idx` em `(created_at, id)` para ordenação recente na tela de auditoria. |
 
 ## Cuidados
 

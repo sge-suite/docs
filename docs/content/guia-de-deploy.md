@@ -7,8 +7,8 @@ status: maintained
 visibility: public
 tags: sge/operacao, sge/deploy, sge/filas, sge/email, sge/backup
 related: ambiente-de-desenvolvimento, guia-para-desenvolvedores, e-mails-notificacoes-e-entregas, schedules, configuracao-e-bootstrap
-source_refs: https://github.com/sge-suite/sge/blob/master/config/mail.php, https://github.com/sge-suite/sge/blob/master/config/queue.php, https://github.com/sge-suite/sge/blob/master/config/trustedproxy.php, https://github.com/sge-suite/sge/blob/master/config/blaze.php, https://github.com/sge-suite/sge/blob/master/config/scout.php, https://github.com/sge-suite/sge/blob/master/config/documents.php, https://github.com/sge-suite/sge/blob/master/config/backup.php, https://github.com/sge-suite/sge/blob/master/routes/console.php
-updated: 2026-12-01
+source_refs: https://github.com/sge-suite/sge/blob/master/deploy/gotenberg/compose.yaml, https://github.com/sge-suite/sge/blob/master/scripts/bootstrap.sh, https://github.com/sge-suite/sge/blob/master/app/Console/Commands/DeployInitialCommand.php, https://github.com/sge-suite/sge/blob/master/app/Console/Commands/UpdateApplicationCommand.php, https://github.com/sge-suite/sge/blob/master/app/Support/DeploymentRunner.php, https://github.com/sge-suite/sge/blob/master/config/mail.php, https://github.com/sge-suite/sge/blob/master/config/queue.php, https://github.com/sge-suite/sge/blob/master/config/trustedproxy.php, https://github.com/sge-suite/sge/blob/master/config/blaze.php, https://github.com/sge-suite/sge/blob/master/config/scout.php, https://github.com/sge-suite/sge/blob/master/config/documents.php, https://github.com/sge-suite/sge/blob/master/config/backup.php, https://github.com/sge-suite/sge/blob/master/routes/console.php
+updated: 2026-12-06
 ---
 
 ## Para quem esta página serve
@@ -40,7 +40,7 @@ O SGE é uma aplicação **Laravel 13 / PHP 8.5 / Livewire 4** que depende de se
 
 ### Sistema operacional e binários base
 
-- **Linux x86_64/ARM64** (ex.: Ubuntu 24.04 LTS ou Debian 12)
+- **Linux x86_64/ARM64** (ex.: Ubuntu 24.04 LTS ou Debian 12) com o locale **`pt_BR.UTF-8`** gerado (`sudo locale-gen pt_BR.UTF-8`), exigido pelo `setlocale(LC_ALL, 'pt_BR.UTF-8')` em `AppServiceProvider`
 - **PHP 8.5** (`php8.5-fpm`, `php8.5-cli`) com as extensões:
   - Obrigatórias pelo Laravel 13: `bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `filter`, `hash`, `mbstring`, `openssl`, `pcre`, `pdo`, `session`, `tokenizer`, `xml`
   - Específicas do SGE: `pdo_pgsql`, `pgsql` (PostgreSQL), `zip` (PHPWord e Spatie Backup), `intl` (formatação `pt_BR` e moeda), `gd` ou `imagick` (Media Library), `pcntl` e `posix` (gerenciamento de sinais nos workers)
@@ -88,18 +88,11 @@ GRANT ALL PRIVILEGES ON DATABASE sge_prod TO sge_app;
 > [!danger] Nunca exponha o Gotenberg publicamente
 > O Gotenberg não possui autenticação própria por padrão. Ele deve escutar **exclusivamente** em `127.0.0.1:3000` ou em uma rede Docker interna sem publicação pública.
 
-Exemplo mínimo com Docker Compose dedicado ao serviço auxiliar:
+O repositório já inclui um Docker Compose pronto para produção em `deploy/gotenberg/compose.yaml` (escutando apenas em `127.0.0.1:3000`, com `restart: unless-stopped` e healthcheck). Suba o serviço usando um usuário com permissão Docker (não dê acesso ao Docker para o `www-data`):
 
-```yaml
-services:
-  gotenberg:
-    image: gotenberg/gotenberg:8.38.1-libreoffice
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:3000:3000"
-    environment:
-      API_TIMEOUT: 90s
-      API_BODY_LIMIT: 25MB
+```bash
+cd /var/www/sge
+docker compose -f deploy/gotenberg/compose.yaml up -d
 ```
 
 No `.env` da aplicação, aponte:
@@ -107,6 +100,9 @@ No `.env` da aplicação, aponte:
 ```dotenv
 DOCUMENT_PDF_CONVERTER_URL=http://127.0.0.1:3000
 ```
+
+> [!tip] Conferência de fontes nos modelos `.docx`
+> Fontes proprietárias do Windows (como Calibri, Arial ou Times New Roman) não vêm instaladas por padrão na imagem Linux do Gotenberg/LibreOffice, o que pode alterar quebras de página no PDF. Antes de ir para produção, gere um PDF de teste de cada template institucional real e valide a diagramação.
 
 Consulte detalhes de tuning e segurança em [Gotenberg Documentation](https://gotenberg.dev/docs/getting-started/installation).
 
@@ -267,6 +263,8 @@ user=www-data
 numprocs=2
 redirect_stderr=true
 stdout_logfile=/var/www/sge/storage/logs/worker-default.log
+stdout_logfile_maxbytes=20MB
+stdout_logfile_backups=5
 stopwaitsecs=120
 
 [program:sge-worker-mail]
@@ -280,6 +278,8 @@ user=www-data
 numprocs=1
 redirect_stderr=true
 stdout_logfile=/var/www/sge/storage/logs/worker-mail.log
+stdout_logfile_maxbytes=20MB
+stdout_logfile_backups=5
 stopwaitsecs=90
 
 [program:sge-worker-backups]
@@ -293,6 +293,8 @@ user=www-data
 numprocs=1
 redirect_stderr=true
 stdout_logfile=/var/www/sge/storage/logs/worker-backups.log
+stdout_logfile_maxbytes=20MB
+stdout_logfile_backups=5
 stopwaitsecs=1000
 ```
 
@@ -423,31 +425,38 @@ sudo chmod 750 /var/www/sge/storage/app/backups
 
 ## 10. Primeiro deploy e rotina de atualização
 
+O SGE oferece automação pronta para o primeiro deploy e para atualizações contínuas, evitando passos esquecidos e executando cada etapa Artisan pós-atualização em um subprocesso PHP novo (sem manter código antigo em memória):
+
+- **`./scripts/bootstrap.sh`** — script inicial para servidores sem `vendor/`: valida PHP 8.5+ e Composer, cria `.env` a partir de `.env.example` (pausando para configuração se ainda não existir), instala as dependências PHP e dispara `php artisan sge:deploy --skip-composer`.
+- **`php artisan sge:deploy`** — valida binários, extensões PHP, configurações de produção e conectividade (PostgreSQL, Meilisearch e Gotenberg), garante as permissões dos diretórios internos (`0700`/`0750`), compila os assets, gera `APP_KEY` (somente se ausente), cria o link do storage, executa migrations, sincroniza índices do Meilisearch, roda os seeders idempotentes (cidades IBGE e feriados), otimiza os caches e oferece a criação do primeiro Administrador do Sistema (`admin:create`).
+- **`php artisan sge:update`** — atualiza **por release (tags SemVer `vX.Y.Z`) por padrão**, fazendo todas as pré-checagens antes de ativar o modo de manutenção (working tree limpo, conectividade e busca das tags via `git fetch --tags`), opcionalmente gera backup do banco (`--with-backup`), entra em `down --refresh=15`, aplica a tag da release em detached HEAD (ou `git pull --ff-only` quando `--branch=` é informado para homologação), atualiza Composer e Vite, executa `optimize:clear`, `migrate --force`, `scout:sync-index-settings`, `optimize`, `queue:restart`, tenta recarregar o `php8.5-fpm` (OPcache) e mantém o modo de manutenção se houver falha após alterar código/banco (ou reativa automaticamente se nada foi alterado).
+
 ### 10.1. Primeiro deploy
 
 ```bash
 cd /var/www/sge
 
-# 1. Dependências PHP e assets frontend
-composer install --no-dev --optimize-autoloader --no-interaction
-npm ci
-npm run build
+# 1. Na primeira execução sem .env, cria o arquivo e pausa para configuração
+./scripts/bootstrap.sh
 
-# 2. Chave da aplicação, link de storage e banco de dados
-php artisan key:generate --force
-php artisan storage:link
-php artisan migrate --force
-
-# 3. Sincronização de índices do Meilisearch e população inicial obrigatória (cidades e feriados)
-php artisan scout:sync-index-settings --no-interaction
-php artisan db:seed --force
-
-# 4. Otimização de caches do Laravel (config, routes, views, events)
-php artisan optimize
-
-# 5. Criação do primeiro Administrador do Sistema (terminal interativo)
-php artisan admin:create
+# 2. Após configurar o .env, instala o vendor/ e executa o deploy inicial completo
+./scripts/bootstrap.sh
 ```
+
+Se a pasta `vendor/` já estiver instalada, você pode executar o comando Artisan diretamente:
+
+```bash
+php artisan sge:deploy
+```
+
+Opções úteis do `sge:deploy`:
+
+- `--skip-build` — pula `npm ci` e `npm run build` (quando os assets já vêm compilados de CI/CD)
+- `--skip-seed` — pula `db:seed --force`
+- `--skip-admin` — pula a etapa interativa de `admin:create`
+- `--skip-checks` — ignora falhas de conectividade com Meilisearch e Gotenberg
+- `--force-key` — regenera a `APP_KEY` mesmo que já exista uma definida
+- `--no-interaction` — executa sem prompts interativos (útil em automações)
 
 > [!important] Por que executar `db:seed --force` (ou `migrate --force --seed`) em produção?
 > O `DatabaseSeeder` executa `CitySeeder` (catálogo oficial de municípios brasileiros do IBGE em `database/data/cities.json`) e `HolidaySeeder` (população inicial de feriados via `holidays:prepare`), ambos idempotentes e já sincronizados com o Meilisearch. Sem o seed inicial, não haverá cidades cadastradas para criação de campus, endereços de usuários ou concedentes.
@@ -457,29 +466,68 @@ php artisan admin:create
 
 ### 10.2. Rotina de atualização (novas versões)
 
+Em produção, o `sge:update` atualiza **apenas por tags de release estáveis (`vX.Y.Z`)** por padrão, evitando subir commits intermediários da `master`:
+
 ```bash
 cd /var/www/sge
 
-php artisan down --refresh=15
+# Atualiza para a última release estável (ex.: v1.2.0)
+php artisan sge:update
 
+# Atualiza para a última release gerando backup do banco antes
+php artisan sge:update --with-backup
+
+# Aplica uma release específica (inclusive para rollback)
+php artisan sge:update --release=v1.2.0
+
+# Homologação: acompanha uma branch específica em vez de releases
+php artisan sge:update --branch=master
+```
+
+Opções úteis do `sge:update`:
+
+- `--release=<tag>` — aplica uma tag SemVer específica (padrão: última tag estável `vX.Y.Z` no remoto)
+- `--branch=<nome>` — acompanha uma branch específica via `git pull --ff-only` (recomendado apenas para homologação; mutuamente exclusivo com `--release`)
+- `--remote=<nome>` — define o remote Git (padrão: `origin`)
+- `--with-backup` — executa `php artisan backup:run --only-db` antes de entrar em manutenção
+- `--force` — executa build, migrations, otimizações e reinício dos workers mesmo já estando na versão alvo
+- `--skip-build` — pula `npm ci` e `npm run build`
+- `--skip-checks` — ignora falhas de conectividade com o Meilisearch
+- `--no-reload-fpm` — não tenta recarregar o serviço PHP-FPM ao final
+- `--secret=<token>` — define segredo de bypass para acessar a aplicação durante a manutenção (`down --secret=...`)
+- `--no-interaction` — encerra sem prompts se já estiver na versão alvo (a menos que `--force` seja informado)
+
+> [!important] Sempre execute `php artisan queue:restart` após cada deploy
+> O `sge:update` já executa `php artisan queue:restart` automaticamente. Caso faça uma atualização manual, não esqueça desse passo: os workers de fila mantêm o código PHP carregado em memória e, sem `queue:restart`, continuam executando a versão anterior até expirar `--max-time`.
+
+### 10.3. Passos manuais equivalentes (referência)
+
+Caso prefira executar cada etapa manualmente em vez de usar os scripts:
+
+```bash
+# Primeiro deploy manual
+composer install --no-dev --optimize-autoloader --no-interaction
+npm ci && npm run build
+php artisan key:generate --force
+php artisan storage:link
+php artisan migrate --force
+php artisan scout:sync-index-settings --no-interaction
+php artisan db:seed --force
+php artisan optimize
+php artisan admin:create
+
+# Atualização manual
+php artisan down --refresh=15
 git pull --ff-only origin master
 composer install --no-dev --optimize-autoloader --no-interaction
-npm ci
-npm run build
-
+npm ci && npm run build
 php artisan migrate --force
 php artisan scout:sync-index-settings --no-interaction
 php artisan optimize
-
-# Reinicia workers de fila de forma graciosa e recarrega o OPcache do PHP-FPM
 php artisan queue:restart
 sudo systemctl reload php8.5-fpm
-
 php artisan up
 ```
-
-> [!important] Sempre execute `php artisan queue:restart` após cada deploy
-> Os workers de fila mantêm o código PHP carregado em memória. Sem `queue:restart`, eles continuam executando a versão anterior da aplicação até expirar `--max-time`.
 
 ---
 
@@ -490,9 +538,12 @@ php artisan up
 - O SGE usa [Spatie Laravel Backup](https://spatie.be/docs/laravel-backup/v9/introduction) com agendamentos diários (`backup:clean`, `backup:run`, `backup:monitor`) e disparo manual pela interface administrativa (fila `backups`).
 - **Armazenamento externo:** em produção, configure pelo menos um disco fora do servidor principal (ex.: `s3` compatível com AWS S3 / MinIO / Cloudflare R2) em `BACKUP_DISKS=backups,s3` para que falhas no disco local não destruam os backups.
 - Defina `BACKUP_ARCHIVE_PASSWORD` para criptografar os arquivos `.zip` gerados e `BACKUP_NOTIFICATION_EMAIL` para receber alertas de falha.
-- Teste periodicamente a restauração em um ambiente de homologação.
+- Teste periodicamente a restauração em um ambiente de homologação com `php artisan sge:restore-backup` e guarde `APP_KEY` e `BACKUP_ARCHIVE_PASSWORD` em um cofre de senhas fora do servidor (sem a senha do arquivo `.zip`, o backup criptografado não pode ser restaurado).
 
-### Monitoramento operacional
+### Monitoramento operacional e rede
+
+- **Healthcheck HTTP:** o SGE expõe nativamente `GET /up` (configurado em `bootstrap/app.php`), ideal para monitoramento externo (Uptime Kuma, Zabbix ou monitor institucional) combinado com alerta de espaço em disco.
+- **Firewall (`ufw`):** libere publicamente apenas as portas `80` e `443` (e `22` restrita para SSH por chave); mantenha `5432` (PostgreSQL), `7700` (Meilisearch) e `3000` (Gotenberg) bloqueadas externamente.
 
 Comandos úteis no dia a dia:
 
@@ -522,17 +573,21 @@ Para falhas de entrega de e-mail, o histórico administrativo do próprio SGE (t
 
 ## 12. Checklist pré-produção
 
+- [ ] Locale `pt_BR.UTF-8` gerado no servidor (`locale-gen pt_BR.UTF-8`)
+- [ ] Firewall (`ufw`) liberando apenas `22` (SSH restrito), `80` e `443` — portas `5432`, `7700` e `3000` fechadas externamente
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, `BLAZE_DEBUG=false`, `APP_URL=https://...`
 - [ ] HTTPS ativo com redirecionamento `80 → 443`, `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true` e `TRUSTED_PROXIES` configurado caso haja proxy reverso/load balancer à frente
 - [ ] PostgreSQL 18 acessível apenas localmente/rede privada, com `pg_dump` disponível no `PATH`
 - [ ] Meilisearch em modo `production`, com `MEILISEARCH_KEY` configurado e `scout:sync-index-settings` executado
-- [ ] Gotenberg `8.38.1-libreoffice` acessível **somente** em rede privada (`DOCUMENT_PDF_CONVERTER_URL`)
+- [ ] Gotenberg `8.38.1-libreoffice` rodando via `deploy/gotenberg/compose.yaml` **somente** em `127.0.0.1:3000`, com PDFs de teste validados (fontes e quebras de página)
 - [ ] Diretório `storage/app/private/generated-documents-tmp` com permissão `0700` e dono `www-data`
 - [ ] SMTP configurado com SPF/DKIM/DMARC e limites `MAIL_RATE_LIMIT_*` adequados ao provedor
-- [ ] Supervisor rodando `sge-worker-default`, `sge-worker-mail` (`--queue=mail,mail-bulk`, `numprocs=1`) e `sge-worker-backups`
+- [ ] Supervisor rodando `sge-worker-default`, `sge-worker-mail` (`--queue=mail,mail-bulk`, `numprocs=1`) e `sge-worker-backups`, com rotação de logs configurada (`stdout_logfile_maxbytes` e `stdout_logfile_backups`)
 - [ ] Cron executando `php artisan schedule:run` a cada minuto
-- [ ] `php artisan migrate --force`, `scout:sync-index-settings`, `db:seed --force` (cidades e feriados), `php artisan optimize` e `php artisan admin:create` concluídos
-- [ ] Backup diário testado com `BACKUP_ARCHIVE_PASSWORD` e cópia fora do servidor
+- [ ] Deploy inicial concluído (`./scripts/bootstrap.sh` / `php artisan sge:deploy`), incluindo migrations, `scout:sync-index-settings`, `db:seed --force`, `optimize` e `admin:create`
+- [ ] Backup diário testado com `BACKUP_ARCHIVE_PASSWORD`, cópia fora do servidor (`BACKUP_DISKS=backups,s3`), restauração validada em homologação (`sge:restore-backup`) e segredos (`APP_KEY` e `BACKUP_ARCHIVE_PASSWORD`) guardados fora do servidor
+- [ ] Monitoramento externo apontado para `GET /up` + alerta de espaço em disco
+- [ ] Primeira tag de release criada no Git (ex.: `v1.0.0`) para atualizações controladas via `php artisan sge:update`
 
 ---
 

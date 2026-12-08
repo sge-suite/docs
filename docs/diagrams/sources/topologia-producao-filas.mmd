@@ -1,0 +1,13 @@
+flowchart LR
+    Internet["HTTPS (Navegador)"] --> Nginx["Nginx + TLS"]
+    Nginx --> PHP["PHP-FPM 8.5 (SGE)"]
+    PHP --> PG["PostgreSQL 18"]
+    PHP --> Meili["Meilisearch (127.0.0.1)"]
+    PHP --> Gotenberg["Gotenberg Isolado (127.0.0.1)"]
+    PHP --> Queue["Tabela jobs (PostgreSQL)"]
+    Cron["Cron (schedule:run)"] --> PHP
+    Queue --> WDefault["Worker default"]
+    Queue --> WMail["Worker mail / mail-bulk (numprocs=1)"]
+    Queue --> WBackups["Worker backups"]
+    WMail --> SMTP["SMTP (RateLimited)"]
+    WBackups --> Storage["Backups cifrados (private)"]

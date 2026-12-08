@@ -24,7 +24,7 @@
     },
     "relationships": [
       { "from": "USERS", "to": "AFFILIATIONS", "label": "possui", "fromPort": { "side": "right", "field": "id" }, "toPort": { "side": "left", "field": "user_id" } },
-      { "from": "AFFILIATIONS", "to": "INTERNSHIP_REQUESTS", "label": "autoriza", "fromPort": { "side": "right", "field": "id" }, "toPort": { "side": "left", "field": "submitted_by_affiliation_id" } },
+      { "from": "AFFILIATIONS", "to": "INTERNSHIP_REQUESTS", "label": "autoriza", "fromPort": { "side": "right", "field": "id" }, "toPort": { "side": "left", "field": "affiliation_id" } },
       { "from": "INTERNSHIP_REQUESTS", "to": "INTERNSHIPS", "label": "origina", "fromPort": { "side": "bottom", "field": "internship_id" }, "toPort": { "side": "top", "field": "id" }, "showLabel": false, "showCardinality": false },
       { "from": "INTERNSHIPS", "to": "GENERATED_DOCUMENTS", "label": "gera", "fromPort": { "side": "right", "field": "id" }, "toPort": { "side": "left", "field": "internship_id" }, "showLabel": false, "showCardinality": false }
     ]

@@ -36,6 +36,7 @@ updated: 2026-10-28
 | `activities` | texto nullable em `Draft`; obrigatório no envio. |
 | `internship_sector` | texto nullable em Draft; setor/área de realização obrigatório no envio. |
 | `weekly_hours` | JSONB nullable em `Draft`; mapa validado com domingo a sábado. |
+| `planned_pauses` | JSONB nullable; pausas planejadas informadas pelo discente na abertura e consideradas no cálculo inicial de término. |
 | `planned_start_date` | data nullable em `Draft`; obrigatória no envio e usada para calcular o término. |
 | `projected_end_date` | data nullable calculada no servidor; nunca editável pelo discente. |
 | `is_remunerated` | boolean nullable em `Draft`; obrigatório no envio. |

@@ -18,7 +18,6 @@ source_refs:
 | --- | --- |
 | `id` | bigint, chave primária. |
 | `internship_id` | FK obrigatória para o estágio que se pretende cancelar. |
-
 | `reason` | texto obrigatório informado pelo discente (preservado como histórico imutável). |
 | `report_reason` | nullable, string(255); motivo consolidado pelo Setor para agrupamento nos indicadores sem alterar `reason`. |
 | `status` | [`InternshipCancellationRequestStatus`](doc:enum-internshipcancellationrequeststatus). |

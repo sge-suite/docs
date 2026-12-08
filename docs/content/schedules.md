@@ -25,11 +25,14 @@ O sincronizador ignora campi desativados na seleção e confere o estado novamen
 | Comando | Horário | Seleção e efeito | Não faz |
 | --- | --- | --- | --- |
 | `internships:sync-execution-status` | diariamente, 00:05 | Em campus ativo, move `Released` para `InProgress` quando a data planejada chegou e ajusta para `Paused` ou `InProgress` conforme pausas vigentes. Notifica o discente quando o status muda. | Não conclui, cancela nem recalcula a previsão. |
+| `backup:clean` | diariamente, 01:00 | Remove arquivos antigos de backup do banco conforme a política de retenção (`spatie/laravel-backup`). | Não cria novo dump nem altera registros do banco. |
+| `backup:run --only-db` | diariamente, 01:30 | Gera dump compactado e cifrado do PostgreSQL quando `BACKUP_ENABLED=true`. | Não inclui mídia/uploads nem sobrescreve backups anteriores. |
 | `holidays:prepare` | diariamente, 03:00 | Importa feriados nacionais e estaduais e gera feriados municipais por recorrência para o ano atual e os dois seguintes. | Não recalcula estágios. |
 | `internship-requests:notify-office` | diariamente, 08:00 | Envia ao Setor o resumo interno das solicitações e pedidos de cancelamento pendentes, agrupado por campus e destinatário. | Não resume eventos da execução dos estágios nem envia e-mail ao Setor. |
 | `internships:notify-projected-end` | diariamente, 08:05 | Reserva o e-mail ao Discente de estágio elegível cuja previsão persistida esteja entre amanhã e sete dias à frente. | Não recalcula a previsão, muda o status ou cria notificação interna. |
+| `backup:monitor` | diariamente, 08:10 | Verifica integridade, idade e tamanho dos backups monitorados. | Não dispara backup automaticamente. |
 
-As quatro rotinas diárias estão registradas em `routes/console.php`, no fuso institucional, com `onOneServer()` e `withoutOverlapping()`. Em produção, o servidor executa `php artisan schedule:run` a cada minuto; `schedule:work` é a alternativa de desenvolvimento local.
+As rotinas diárias estão registradas em `routes/console.php`, no fuso institucional, com `onOneServer()` e `withoutOverlapping()`. Em produção, o servidor executa `php artisan schedule:run` a cada minuto; `schedule:work` é a alternativa de desenvolvimento local.
 
 ## Limpeza de documentos temporários
 

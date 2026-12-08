@@ -18,9 +18,10 @@ source_refs:
 | --- | --- |
 | `id` | bigint, chave primária. |
 | `internship_request_id` | FK obrigatória para a solicitação devolvida. |
-
 | `message` | orientação obrigatória e legível ao discente. |
+| `general_message` | `text` nullable com observação geral complementar da devolução. |
 | `affected_sections` | JSONB com códigos estáveis das seções editáveis do formulário, como `granting_party`, `supervisor`, `schedule` e `planned_start_date`. |
+| `section_messages` | JSONB nullable com orientações específicas por seção afetada. |
 | `status` | [`InternshipRequestCorrectionStatus`](doc:enum-internshiprequestcorrectionstatus): aberta, respondida, resolvida ou cancelada. |
 | `responded_at` / `resolved_at` | marcos temporais do reenvio do discente e da decisão do Setor. |
 | timestamps | auditoria temporal. |

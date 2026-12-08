@@ -36,6 +36,7 @@ O estágio guarda `student_affiliation_id` como FK direta do vínculo discente a
 | `granting_party_snapshot`          | JSONB com os dados aprovados da concedente.                                         |
 | `supervisor_snapshot`              | JSONB com os dados aprovados do supervisor.                                         |
 | `weekly_hours`                    | JSONB obrigatório com a jornada inicial pactuada, de domingo a sábado.             |
+| `planned_pauses`                  | JSONB nullable com pausas planejadas registradas na formalização.                  |
 | `activities`                       | texto obrigatório com as atividades previstas.                                     |
 | `internship_sector`                | setor/área de realização, nullable.                                                |
 | `planned_start_date`               | data proposta pelo discente, no mínimo sete dias corridos após cada envio.          |
@@ -55,6 +56,9 @@ O estágio guarda `student_affiliation_id` como FK direta do vínculo discente a
 | `presentation_graded_at`           | `timestamp(0)` nullable do lançamento da nota da apresentação.                      |
 | `consolidated_grade`               | decimal nullable, valor derivado das componentes exigidas e seus pesos congelados. |
 | `status`                           | [`InternshipStatus`](doc:enum-internshipstatus), inicial `pending_formalization`. |
+| `evaluation_released_at`           | `timestamp(0)` nullable; adicionada pela [Migration 18](doc:migration-18-supervisor-evaluations). |
+| `evaluation_released_by_affiliation_id` | FK nullable para `affiliations` (`RESTRICT`); adicionada pela [Migration 18](doc:migration-18-supervisor-evaluations). |
+| `current_supervisor_evaluation_id` | FK nullable para `supervisor_evaluations` (`RESTRICT`); adicionada pela [Migration 18](doc:migration-18-supervisor-evaluations). |
 | timestamps                         | auditoria.                                                                         |
 
 Toda informação histórica mantém a FK de origem quando ela existe e também o snapshot do estado usado no processo. A migration cria índices B-tree nas FKs e colunas de filtro principais (`course_id`, `student_affiliation_id`, `advisor_affiliation_id`, `supervisor_affiliation_id`, `granting_party_id`, `internship_type_id`, `status`, `student_address_id` e `workplace_address_id`). O endereço do local do estágio não fica em JSONB: `workplace_address_id` aponta para a linha de `addresses` criada na formalização. A jornada inicial fica em `weekly_hours`; vigências posteriores só surgem de aditivo formalizado na Migration 23. A data prevista de término continua calculada automaticamente a partir da carga horária e dos limites congelados em `internship_type_snapshot`, da jornada aplicável em cada data, dos feriados pertinentes ao endereço histórico e das pausas. O estágio persiste o resultado em `projected_end_date`, sem JSONB de fórmula, versão de algoritmo ou entradas do cálculo.

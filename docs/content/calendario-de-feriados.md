@@ -11,7 +11,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/app/Console/Commands/I
 ---
 ## Calendário local
 
-O SGE usa ocorrências persistidas. Todos os eventos aceitos, inclusive pontos facultativos, são tratados operacionalmente como feriados. Eventos na mesma data mantêm seus nomes e fontes, mas bloqueiam a data apenas uma vez. Recessos e suspensões de um estágio continuam em pausas; exceções individuais permanecem em `InternshipCalendarOverride`. A calculadora e o fluxo de exceções não foram implementados nesta entrega.
+O SGE usa ocorrências persistidas. Todos os eventos aceitos, inclusive pontos facultativos, são tratados operacionalmente como feriados. Eventos na mesma data mantêm seus nomes e fontes, mas bloqueiam a data apenas uma vez. Recessos e suspensões de um estágio continuam em pausas; exceções individuais permanecem em `InternshipCalendarOverride`. A calculadora (`InternshipEndDateCalculator`) e o fluxo de exceções estão implementados.
 
 ## Calendário único
 
@@ -62,7 +62,7 @@ Recorrências também possuem exclusão lógica e restauração explícita. Excl
 Administrador do Sistema mantém toda a base e consulta sua auditoria. O Setor de Estágio tem leitura completa do calendário e das recorrências (sem gravar diretamente em `holidays` ou `holiday_recurrences`), mas, quando vinculado a um campus ativo, pode **solicitar o cadastro de feriado ou recorrência municipal** (`HolidayRegistrationRequest` via `ManageHolidayRegistrationRequest`) na tela dedicada **Solicitações de feriado** (`route('holiday-requests.index')`, menu **Configurações → Solicitações de feriado**, autorizada por `HolidayPolicy::requestRegistration`).
 
 - **Envio pelo Setor (`submit`):** em **Solicitações de feriado**, o modal **Solicitar feriado** pré-seleciona o município/UF do campus do Setor (permitindo selecionar qualquer outro município em que haja local de estágio), permite escolher entre **Ocorrência em data específica (móvel ou única)** ou **Recorrência anual fixa (mesmo dia e mês todo ano)** e registrar a referência legal ou observação. A submissão adquire `HolidayCalendar::lock()` em transação, verifica duplicidade com feriados/recorrências ativos ou pedidos pendentes equivalentes e enfileira e-mail administrativo (`RequestEmailDelivery::administrativeChange`) aos vínculos ativos de Administrador do Sistema. O Setor acompanha na própria tela de **Solicitações de feriado** o histórico dos pedidos enviados pelo seu campus (`Submitted`, `Approved`, `Rejected`).
-- **Decisão pelo Administrador do Sistema (`approve` / `reject`):** o Administrador vê na sua **Dashboard** um card de métrica (**Solicitações de feriado**, ao lado de *Campi cadastrados*) informando quantas solicitações estão aguardando análise e levando diretamente para **Solicitações de feriado** (`holiday-requests.index`). Nessa tela, ao clicar em **Aprovar e cadastrar**, `approve()` executa todo o fluxo em uma única transação atômica (`HolidayAccess::asAdministrator`), revalidando `status === Submitted` sob `lockForUpdate()`, criando o feriado municipal (`ManageHoliday`) ou a recorrência municipal com geração das ocorrências anuais (`ManageHolidayRecurrence`), vinculando o registro criado ao pedido e enviando notificação interna e e-mail ao vínculo solicitante do Setor. Ao **Recusar**, exige o motivo da recusa e notifica o vínculo solicitante no sistema e por e-mail. `HolidayRegistrationRequest` valida invariantes de tipo/data/mês-dia e bloqueia exclusão física via `booted()`.
+- **Decisão pelo Administrador do Sistema (`approve` / `reject`):** o Administrador vê na sua **Dashboard** um card de métrica (**Solicitações de feriado**, ao lado de *Campi cadastrados*) informando quantas solicitações estão aguardando análise e levando diretamente para **Solicitações de feriado** (`holiday-requests.index`). Nessa tela, ao clicar em **Aprovar e cadastrar**, `approve()` executa todo o fluxo em uma única transação atômica (`HolidayAccess::asAdministrator`), revalidando `status === Submitted` sob `lockForUpdate()`, criando o feriado municipal (`ManageHoliday`) ou a recorrência municipal com geração das ocorrências anuais (`ManageHolidayRecurrence`), vinculando o registro criado ao pedido e registrando notificação interna (`DatabaseNotification`) para o vínculo solicitante do Setor (sem disparo de e-mail). Ao **Recusar**, exige o motivo da recusa e notifica o vínculo solicitante na central interna (`DatabaseNotification`, sem e-mail). `HolidayRegistrationRequest` valida invariantes de tipo/data/mês-dia e bloqueia exclusão física via `booted()`.
 
 Vínculos desativados não concedem acesso; campus inativo conserva apenas leitura do Setor (bloqueando novas solicitações). Outros perfis não recebem acesso.
 
@@ -70,11 +70,13 @@ Lixeiras são individuais por tipo de cadastro, sem separação por campus. Seus
 
 ## Uso no cálculo da previsão
 
+{{diagram:calculo-previsao-termino}}
+
 `HolidayCalendar::occurrences(city, startsOn, endsOn)` seleciona os escopos nacional, estadual e municipal aplicáveis à cidade do local de execução, sem argumento de campus. `blockedDates` deduplica datas. Os fluxos de leitura e projeção (`ProjectInternshipEndDate`, `ProjectInternshipRequestEndDate`) usam `HolidayCalendar::lockShared()` (`pg_advisory_xact_lock_shared`), permitindo consultas paralelas entre si enquanto mantêm exclusão mútua contra escritas no calendário (`HolidayCalendar::lock()`). A listagem administrativa e a consulta do Setor não impõem essa seleção territorial. O serviço usa o calendário local no cálculo de término durante o envio da solicitação, no aceite e nos recálculos após alterações relevantes do estágio, pausas e exceções, sem chamadas externas. Alterações no catálogo global não recalculam automaticamente estágios; o histórico reproduzível das entradas e vigências de calendário/jornada permanece pendente.
 
 ## Validação
 
-Os arquivos de testes foram removidos por decisão do projeto. Não criar nem executar testes nesta tarefa. A validação de código usa formatação e compilação, sem aplicar migrations nem recriar o banco por iniciativa do agente.
+As regras de validação de feriados, solicitações de feriado (incluindo rejeição de data passada em `ManageHolidayRegistrationRequest`) e projeção de calendário são cobertas pela suíte Pest do repositório (`./vendor/bin/sail artisan test`).
 
 ## Padrões de interação
 

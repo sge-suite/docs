@@ -100,7 +100,7 @@ O painel mostra até cinco estágios por fila: documentos efetivamente em `Await
 - liberar a avaliação do supervisor, aprovar ou devolver a resposta com motivo e validar a carga horária exigida;
 - consultar supervisor, relatório, apresentação e nota consolidada dos estágios autorizados do próprio campus, no detalhe e nos resumos da listagem e do painel, inclusive responsivos; valores e pesos são os registrados no estágio, sem novo cálculo, com “Pendente” para ausências e zero válido;
 - consultar o histórico operacional autorizado e emitir o resumo interno agrupado de pendências;
-- utilizar a busca rápida em desktop (`Ctrl+K` / `⌘K`) para navegar entre páginas, ações rápidas (como cadastros, backups e importações/exportações CSV) e registros do campus autorizado via Meilisearch, alternando grupos com `Tab` / `Shift+Tab`, filtrando apenas páginas/ações com o prefixo `>` e consultando as palavras-chave disponíveis no modal de atalhos (`?`).
+- utilizar a busca rápida em desktop (`Ctrl+K` / `⌘K`) para navegar entre páginas, ações rápidas (como cadastros e importações/exportações CSV) e registros do campus autorizado via Meilisearch, alternando grupos com `Tab` / `Shift+Tab`, filtrando apenas páginas/ações com o prefixo `>` e consultando as palavras-chave disponíveis no modal de atalhos (`?`).
 
 ### Limites e proibições
 
@@ -217,7 +217,7 @@ Recebe e-mail sobre fatos temporais do próprio estágio, devoluções, decisõe
 
 ### Implementação e validação
 
-`InternshipRequestPolicy`, `InternshipPolicy`, `EmancipationEvidencePolicy` e `InternshipCancellationRequestPolicy` verificam posse pelo `affiliation_id`, curso, estado e seções liberadas. Testar acesso cruzado entre discentes, envio incompleto fora de `Draft`, edição após envio e leitura de Activity Log.
+`InternshipRequestPolicy`, `InternshipPolicy` e `EmancipationEvidencePolicy` verificam posse pelo `affiliation_id`, curso, estado e seções liberadas. Testar acesso cruzado entre discentes, envio incompleto fora de `Draft`, edição após envio e leitura de Activity Log.
 
 `GrantingPartyPolicy::viewStudentLocations` autoriza a consulta de locais pelo vínculo ativo selecionado. A troca de vínculo invalida novas requisições Livewire da página aberta no contexto anterior. A consulta usa o cadastro oficial e fica separada da gestão do Setor e da seleção de concedentes na solicitação. Propostas pendentes e detalhes administrativos ficam fora da tela.
 
@@ -288,8 +288,8 @@ Não há notificações operacionais definidas. Consultas a relatórios ou dados
 | --- | --- | --- |
 | conta, vínculo, campus, curso e tipo | `AffiliationPolicy`, `CampusPolicy`, `CoursePolicy`, `InternshipTypePolicy` | tipo do vínculo e mesmo campus/curso |
 | solicitação e evidência de emancipação | `InternshipRequestPolicy`, `EmancipationEvidencePolicy` | posse do discente ou análise pelo Setor |
-| estágio, pausa, aditivo e cancelamento | `InternshipPolicy`, `InternshipPausePolicy`, `InternshipCancellationRequestPolicy` | relação com estágio, estado e fluxo documental |
-| documentos e assinaturas | `GeneratedDocumentPolicy`, `TemplatePolicy` | Setor no escopo; destinatário apenas visualiza o que lhe foi disponibilizado |
+| estágio, pausa, aditivo e cancelamento | `InternshipPolicy` | relação com estágio, estado e fluxo documental |
+| documentos e assinaturas | `GeneratedDocumentPolicy`, `DocumentTemplatePolicy` | Setor no escopo; destinatário apenas visualiza o que lhe foi disponibilizado |
 | avaliação e notas | `SupervisorEvaluationPolicy`, `InternshipPolicy` | supervisor, Setor ou orientador correto; estado e relação válidos; Setor consulta notas do próprio campus e somente Orientador autorizado lança notas acadêmicas |
 | relatórios institucionais | Policy específica de relatório | somente quando o vínculo e o escopo tiverem sido definidos |
 

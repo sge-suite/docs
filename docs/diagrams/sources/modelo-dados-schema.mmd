@@ -7,6 +7,7 @@ erDiagram
     USERS {
         bigint id PK
         varchar name
+        varchar cpf UK
         varchar email UK
         varchar password
         timestamp created_at
@@ -20,14 +21,15 @@ erDiagram
     }
     INTERNSHIP_REQUESTS {
         bigint id PK
-        bigint submitted_by_affiliation_id FK
+        bigint affiliation_id FK
         bigint course_id FK
         bigint internship_type_id FK
+        bigint internship_id FK
         varchar status
     }
     INTERNSHIPS {
         bigint id PK
-        bigint student_user_id FK
+        bigint student_affiliation_id FK
         bigint advisor_affiliation_id FK
         bigint supervisor_affiliation_id FK
         varchar status

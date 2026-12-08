@@ -1,0 +1,18 @@
+{
+  "id": "pipeline-documentos-docx-pdf",
+  "kind": "flowchart",
+  "title": "Pipeline DOCX para PDF e ciclo de assinatura",
+  "description": "Da validação do template DOCX até a conversão temporária via Gotenberg e o acompanhamento de assinatura.",
+  "summary": "Templates validados geram versões imutáveis. Cada emissão grava snapshot JSONB, converte para PDF temporário via Gotenberg com remoção em finally e segue o ciclo Gerado, Aguardando assinatura e Assinado ou Cancelado.",
+  "source": {
+    "language": "mermaid",
+    "path": "diagrams/sources/pipeline-documentos-docx-pdf.mmd"
+  },
+  "presentation": {
+    "width": 1360,
+    "height": 520
+  },
+  "sourceRefs": [
+    "content/geracao-de-documentos-docx-e-variaveis.md"
+  ]
+}

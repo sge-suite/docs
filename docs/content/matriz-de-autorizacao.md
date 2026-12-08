@@ -110,3 +110,7 @@ Somente o vínculo selecionado de Orientador exatamente associado ao estágio co
 ## Operações de ciclo e assinatura
 
 Somente o Setor ativo selecionado do campus pode disponibilizar documentos, conferir assinaturas, liberar, concluir ou cancelar o estágio. Toda gravação relê e bloqueia vínculo, estágio, curso e campus, revalida a Policy e registra autoria. Liberação exige documentos principais vigentes assinados; conclusão manual exige confirmação da carga horária. Discente só solicita/retira cancelamento do próprio estágio não encerrado. Assinados, cancelados e pedidos finais não são reabertos por este fluxo.
+
+## Backups do banco de dados
+
+O Gate `manage-backups` autoriza exclusivamente o vínculo ativo selecionado de **Administrador do Sistema** a acessar `backups.index`, disparar geração manual de backup e baixar arquivos (`backups.download`). Setor de Estágio e demais perfis não têm acesso às rotas de backup.

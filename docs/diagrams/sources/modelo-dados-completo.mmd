@@ -1,0 +1,292 @@
+erDiagram
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string cpf UK
+        string phone
+    }
+    PASSWORD_RESET_TOKENS {
+        string email PK
+        string token
+    }
+    SESSIONS {
+        string id PK
+        bigint user_id FK
+    }
+    CACHE {
+        string key PK
+    }
+    CACHE_LOCKS {
+        string key PK
+    }
+    JOBS {
+        bigint id PK
+        string queue
+    }
+    JOB_BATCHES {
+        string id PK
+    }
+    FAILED_JOBS {
+        bigint id PK
+        string uuid UK
+    }
+    ACTIVITY_LOG {
+        bigint id PK
+        string subject_type
+        bigint subject_id
+        string causer_type
+        bigint causer_id
+    }
+    MEDIA {
+        bigint id PK
+        string model_type
+        bigint model_id
+    }
+    CITIES {
+        bigint id PK
+        string ibge_code UK
+        string name
+        string state_code
+    }
+    ADDRESSES {
+        bigint id PK
+        bigint city_id FK
+        string postal_code
+    }
+    CAMPUSES {
+        bigint id PK
+        bigint address_id FK
+        string name
+        string cnpj UK
+    }
+    COURSES {
+        bigint id PK
+        bigint campus_id FK
+        string name
+    }
+    AFFILIATIONS {
+        bigint id PK
+        bigint user_id FK
+        bigint campus_id FK
+        bigint course_id FK
+        string type
+    }
+    USER_PERSONAL_DATA {
+        bigint id PK
+        bigint user_id FK
+        bigint address_id FK
+        date birth_date
+    }
+    SUPERVISOR_QUALIFICATIONS {
+        bigint id PK
+        bigint user_id FK
+        string type
+    }
+    INTERNSHIP_TYPES {
+        bigint id PK
+        bigint course_id FK
+        string name
+        int required_hours
+    }
+    GRANTING_PARTIES {
+        bigint id PK
+        bigint campus_id FK
+        bigint address_id FK
+        string document_number
+    }
+    SUPERVISOR_REGISTRATION_REQUESTS {
+        bigint id PK
+        bigint campus_id FK
+        bigint requested_by_affiliation_id FK
+        bigint resolved_affiliation_id FK
+        string status
+    }
+    GRANTING_PARTY_REGISTRATION_REQUESTS {
+        bigint id PK
+        bigint campus_id FK
+        bigint address_id FK
+        bigint requested_by_affiliation_id FK
+        bigint resolved_granting_party_id FK
+        string status
+    }
+    INTERNSHIPS {
+        bigint id PK
+        bigint campus_id FK
+        bigint course_id FK
+        bigint internship_type_id FK
+        bigint granting_party_id FK
+        bigint student_affiliation_id FK
+        bigint advisor_affiliation_id FK
+        bigint supervisor_affiliation_id FK
+        bigint workplace_address_id FK
+        string status
+    }
+    INTERNSHIP_REQUESTS {
+        bigint id PK
+        bigint affiliation_id FK
+        bigint course_id FK
+        bigint internship_type_id FK
+        bigint advisor_affiliation_id FK
+        bigint granting_party_id FK
+        bigint granting_party_registration_request_id FK
+        bigint supervisor_affiliation_id FK
+        bigint supervisor_registration_request_id FK
+        bigint student_address_id FK
+        bigint workplace_address_id FK
+        bigint internship_id FK
+        string status
+    }
+    EMANCIPATION_EVIDENCES {
+        bigint id PK
+        bigint internship_request_id FK
+        bigint reviewed_by_affiliation_id FK
+        string status
+    }
+    INTERNSHIP_REQUEST_CORRECTIONS {
+        bigint id PK
+        bigint internship_request_id FK
+        bigint requested_by_affiliation_id FK
+        string status
+    }
+    INTERNSHIP_WORK_SCHEDULES {
+        bigint id PK
+        bigint internship_id FK
+        date effective_from
+    }
+    INTERNSHIP_PAUSES {
+        bigint id PK
+        bigint internship_id FK
+        date starts_on
+        date ends_on
+    }
+    INTERNSHIP_CALENDAR_OVERRIDES {
+        bigint id PK
+        bigint internship_id FK
+        date date
+        string type
+    }
+    INTERNSHIP_CANCELLATION_REQUESTS {
+        bigint id PK
+        bigint internship_id FK
+        string status
+    }
+    SUPERVISOR_EVALUATIONS {
+        bigint id PK
+        bigint internship_id FK
+        bigint supervisor_affiliation_id FK
+        string status
+    }
+    DOCUMENT_TEMPLATES {
+        bigint id PK
+        bigint campus_id FK
+        string type
+    }
+    TEMPLATE_VERSIONS {
+        bigint id PK
+        bigint document_template_id FK
+        int version_number
+    }
+    GENERATED_DOCUMENTS {
+        bigint id PK
+        bigint internship_id FK
+        bigint template_version_id FK
+        string type
+        string status
+    }
+    HOLIDAY_RECURRENCES {
+        bigint id PK
+        bigint city_id FK
+        string name
+    }
+    HOLIDAYS {
+        bigint id PK
+        bigint city_id FK
+        bigint holiday_recurrence_id FK
+        date date
+        string scope
+    }
+    HOLIDAY_IMPORT_RUNS {
+        bigint id PK
+        int year
+        string territory
+        string status
+    }
+    HOLIDAY_SOURCES {
+        bigint id PK
+        bigint holiday_import_run_id FK
+        bigint holiday_id FK
+        string status
+    }
+    HOLIDAY_REGISTRATION_REQUESTS {
+        bigint id PK
+        bigint campus_id FK
+        bigint city_id FK
+        bigint requested_by_affiliation_id FK
+        bigint decided_by_affiliation_id FK
+        bigint holiday_id FK
+        bigint holiday_recurrence_id FK
+        string status
+    }
+    NOTIFICATIONS {
+        uuid id PK
+        string notifiable_type
+        bigint notifiable_id
+    }
+    EMAIL_MESSAGES {
+        bigint id PK
+        uuid notification_id FK
+        string purpose
+    }
+    EMAIL_DELIVERY_ATTEMPTS {
+        bigint id PK
+        bigint email_message_id FK
+        bigint requested_by_affiliation_id FK
+        string status
+    }
+
+    USERS ||--o{ SESSIONS : "sessoes"
+    USERS ||--o{ AFFILIATIONS : "vinculos"
+    USERS ||--o| USER_PERSONAL_DATA : "dados_pessoais"
+    USERS ||--o{ SUPERVISOR_QUALIFICATIONS : "qualificacoes"
+    CITIES ||--o{ ADDRESSES : "enderecos"
+    CITIES ||--o{ HOLIDAYS : "feriados_municipais"
+    CITIES ||--o{ HOLIDAY_RECURRENCES : "recorrencias"
+    CITIES ||--o{ HOLIDAY_REGISTRATION_REQUESTS : "pedidos_feriado"
+    ADDRESSES ||--o| CAMPUSES : "sede"
+    ADDRESSES ||--o| GRANTING_PARTIES : "endereco_concedente"
+    ADDRESSES ||--o| USER_PERSONAL_DATA : "endereco_atual"
+    CAMPUSES ||--o{ COURSES : "cursos"
+    CAMPUSES ||--o{ AFFILIATIONS : "vinculos_campus"
+    CAMPUSES ||--o{ GRANTING_PARTIES : "concedentes"
+    CAMPUSES ||--o{ DOCUMENT_TEMPLATES : "templates"
+    CAMPUSES ||--o{ INTERNSHIPS : "estagios"
+    CAMPUSES ||--o{ SUPERVISOR_REGISTRATION_REQUESTS : "propostas_supervisor"
+    CAMPUSES ||--o{ GRANTING_PARTY_REGISTRATION_REQUESTS : "propostas_concedente"
+    CAMPUSES ||--o{ HOLIDAY_REGISTRATION_REQUESTS : "solicitacoes_feriado"
+    COURSES ||--o{ AFFILIATIONS : "vinculos_curso"
+    COURSES ||--o{ INTERNSHIP_TYPES : "tipos"
+    COURSES ||--o{ INTERNSHIP_REQUESTS : "solicitacoes"
+    COURSES ||--o{ INTERNSHIPS : "estagios_curso"
+    INTERNSHIP_TYPES ||--o{ INTERNSHIP_REQUESTS : "tipo_solicitacao"
+    INTERNSHIP_TYPES ||--o{ INTERNSHIPS : "tipo_estagio"
+    GRANTING_PARTIES ||--o{ INTERNSHIP_REQUESTS : "concedente_solicitacao"
+    GRANTING_PARTIES ||--o{ INTERNSHIPS : "concedente_estagio"
+    AFFILIATIONS ||--o{ INTERNSHIP_REQUESTS : "discente_solicita"
+    AFFILIATIONS ||--o{ INTERNSHIPS : "participa"
+    INTERNSHIP_REQUESTS ||--o| INTERNSHIPS : "origina"
+    INTERNSHIP_REQUESTS ||--o{ EMANCIPATION_EVIDENCES : "evidencias"
+    INTERNSHIP_REQUESTS ||--o{ INTERNSHIP_REQUEST_CORRECTIONS : "correcoes"
+    INTERNSHIPS ||--o{ INTERNSHIP_WORK_SCHEDULES : "jornadas"
+    INTERNSHIPS ||--o{ INTERNSHIP_PAUSES : "pausas"
+    INTERNSHIPS ||--o{ INTERNSHIP_CALENDAR_OVERRIDES : "overrides"
+    INTERNSHIPS ||--o{ INTERNSHIP_CANCELLATION_REQUESTS : "cancelamentos"
+    INTERNSHIPS ||--o{ SUPERVISOR_EVALUATIONS : "avaliacoes"
+    INTERNSHIPS ||--o{ GENERATED_DOCUMENTS : "documentos"
+    DOCUMENT_TEMPLATES ||--o{ TEMPLATE_VERSIONS : "versoes"
+    TEMPLATE_VERSIONS ||--o{ GENERATED_DOCUMENTS : "base_emissao"
+    HOLIDAY_RECURRENCES ||--o{ HOLIDAYS : "gera_ocorrencias"
+    HOLIDAY_IMPORT_RUNS ||--o{ HOLIDAY_SOURCES : "itens_importados"
+    HOLIDAYS ||--o{ HOLIDAY_SOURCES : "vincula_fonte"
+    NOTIFICATIONS ||--o{ EMAIL_MESSAGES : "mensagens"
+    EMAIL_MESSAGES ||--o{ EMAIL_DELIVERY_ATTEMPTS : "tentativas"

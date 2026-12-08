@@ -17,6 +17,8 @@ PHPWord 1.4 fornece a escrita dos trechos OOXML preenchidos. O motor preserva o 
 
 ## Autorização e ciclo de vida
 
+{{diagram:pipeline-documentos-docx-pdf}}
+
 O Setor de Estágio com vínculo ativo selecionado consulta e mantém somente templates do próprio campus. O campus é derivado do vínculo no backend, sem seletor, campo de escopo ou campus recebido pelo formulário. A listagem e a Policy de acesso direto usam esse mesmo recorte. Registros antigos com `campus_id` nulo continuam preservados no schema, mas não são exibidos nem acessíveis neste fluxo. Campus desativado permite somente consulta autorizada.
 
 O template lógico é ativo ou desativado (`deactivated_at`). Desativar preserva versões e vigente, mas impede novos uploads. Desativar exige confirmação e senha atual, conforme os demais cadastros. Reativar exige campus ativo. Nome/descrição podem mudar; tipo e escopo ficam congelados ao receber a primeira versão. A exclusão física exige campus ativo, autorização, senha atual e ausência de documentos que utilizem qualquer versão. Arquivos e versões sem uso são removidos junto com o template, sem exigir exclusão manual prévia. A Action verifica o uso sob lock, remove as versões pela mesma operação segura usada na exclusão individual e só então exclui o catálogo; o Model impede exclusão direta com versões remanescentes. A mídia é limpa após o commit. Auditoria histórica não impede a exclusão e é preservada.
@@ -152,11 +154,11 @@ O legado exigia os oito valores abaixo. Essa correspondência é uma referência
 
 Atenção ao homônimo: `DATA_EMISSAO` nos termos era a emissão do RG; no atestado era a data atual por extenso. Os nomes canônicos distinguem essas duas informações.
 
-A revisão 7 do catálogo preserva a correspondência do atestado com `DISCENTE_*`, usa modelos separados por remuneração e aceita os modificadores documentados. Não inclui variável de numeração pública. Não modifica schema de variáveis nem relatório de versões já persistidas; novos uploads usam o catálogo atual, sem restrição por tipo ou remuneração. A emissão e o congelamento dos dados estão implementados, inclusive para o atestado.
+A revisão 9 do catálogo preserva a correspondência do atestado com `DISCENTE_*`, usa modelos separados por remuneração e aceita os modificadores documentados. Não inclui variável de numeração pública. Não modifica schema de variáveis nem relatório de versões já persistidas; novos uploads usam o catálogo atual, sem restrição por tipo ou remuneração. A emissão e o congelamento dos dados estão implementados, inclusive para o atestado.
 
 ## Catálogo canônico fechado
 
-O guia do aplicativo usa o mesmo catálogo fixo do código (`TemplateVariableCatalog`, revisão 7). Exemplos abaixo são estáticos e fictícios; não há leitura de dados reais no guia. “Disponível” significa que o resolver possui fonte de domínio para o marcador; a autorização da emissão ainda pode restringir seu uso. “Reservada” é rejeitada no upload enquanto a fonte/contrato faltar. Nenhuma variável lê comprovante de emancipação, token, senha, log ou caminho privado.
+O guia do aplicativo usa o mesmo catálogo fixo do código (`TemplateVariableCatalog`, revisão 9). Exemplos abaixo são estáticos e fictícios; não há leitura de dados reais no guia. “Disponível” significa que o resolver possui fonte de domínio para o marcador; a autorização da emissão ainda pode restringir seu uso. “Reservada” é rejeitada no upload enquanto a fonte/contrato faltar. Nenhuma variável lê comprovante de emancipação, token, senha, log ou caminho privado.
 
 Todos os valores resolvidos e os trechos transformados são congelados em `generated_documents.snapshot` na emissão. Snapshots existentes não são substituídos por cadastros atuais. Campus, curso e orientador ainda não possuem snapshot próprio no estágio; essa lacuna é explicitada por variável. Campos operacionais são congelados na emissão. Datas usam DateHelper; valores monetários CurrencyHelper/NumberToWordsHelper, decimais sem float.
 

@@ -22,6 +22,8 @@ Este guia cobre a implantação completa do **Sistema de Gestão de Estágios (S
 
 ## 1. Arquitetura em produção
 
+{{diagram:topologia-producao-filas}}
+
 O SGE é uma aplicação **Laravel 13 / PHP 8.5 / Livewire 4** que depende de serviços complementares obrigatórios em produção:
 
 | Componente | Papel no SGE | Exposição de rede |
@@ -46,7 +48,7 @@ O SGE é uma aplicação **Laravel 13 / PHP 8.5 / Livewire 4** que depende de se
   - Específicas do SGE: `pdo_pgsql`, `pgsql` (PostgreSQL), `zip` (PHPWord e Spatie Backup), `intl` (formatação `pt_BR` e moeda), `gd` ou `imagick` (Media Library), `pcntl` e `posix` (gerenciamento de sinais nos workers)
 - **Composer 2** (para build/deploy)
 - **Node.js 22 LTS + NPM** (somente para compilar assets com `npm run build`, seja no servidor ou em pipeline CI/CD)
-- **Cliente PostgreSQL (`postgresql-client-18`)**: necessário para os binários `pg_dump` e `pg_restore` usados pelo Spatie Laravel Backup e pela restauração
+- **Cliente PostgreSQL (`postgresql-client-18`)**: necessário para os binários `pg_dump` e `psql` usados pelo Spatie Laravel Backup e pela restauração de dumps SQL
 - **Docker Engine** (recomendado para rodar o **Gotenberg** isolado em rede interna, e opcionalmente o Meilisearch)
 - **Supervisor** (ou `systemd`) para manter os workers de fila ativos
 - **Nginx** (ou Caddy) + **Certbot** para terminação TLS/HTTPS
@@ -535,7 +537,7 @@ php artisan up
 
 ### Backups
 
-- O SGE usa [Spatie Laravel Backup](https://spatie.be/docs/laravel-backup/v9/introduction) com agendamentos diários (`backup:clean`, `backup:run`, `backup:monitor`) e disparo manual pela interface administrativa (fila `backups`).
+- O SGE usa [Spatie Laravel Backup](https://spatie.be/docs/laravel-backup/v10/introduction) com agendamentos diários (`backup:clean`, `backup:run`, `backup:monitor`) e disparo manual pela interface administrativa (fila `backups`).
 - **Armazenamento externo:** em produção, configure pelo menos um disco fora do servidor principal (ex.: `s3` compatível com AWS S3 / MinIO / Cloudflare R2) em `BACKUP_DISKS=backups,s3` para que falhas no disco local não destruam os backups.
 - Defina `BACKUP_ARCHIVE_PASSWORD` para criptografar os arquivos `.zip` gerados e `BACKUP_NOTIFICATION_EMAIL` para receber alertas de falha.
 - Teste periodicamente a restauração em um ambiente de homologação com `php artisan sge:restore-backup` e guarde `APP_KEY` e `BACKUP_ARCHIVE_PASSWORD` em um cofre de senhas fora do servidor (sem a senha do arquivo `.zip`, o backup criptografado não pode ser restaurado).
@@ -610,6 +612,6 @@ Para falhas de entrega de e-mail, o histórico administrativo do próprio SGE (t
   - [Nginx Documentation](https://nginx.org/en/docs/)
   - [Supervisor Documentation](http://supervisord.org/configuration.html)
   - [Certbot (Let's Encrypt)](https://certbot.eff.org/)
-  - [Spatie Laravel Backup](https://spatie.be/docs/laravel-backup/v9/introduction)
+  - [Spatie Laravel Backup](https://spatie.be/docs/laravel-backup/v10/introduction)
   - [Google Workspace — SMTP Relay Service](https://support.google.com/a/answer/2956491)
   - [Google Workspace — Gmail Sending Limits](https://support.google.com/a/answer/166852)

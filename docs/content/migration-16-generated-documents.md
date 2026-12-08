@@ -30,7 +30,6 @@ source_refs: https://github.com/sge-suite/sge/blob/master/app/Actions/RegisterEx
 | `generated_at` | instante da geração bem-sucedida pelo SGE; a autoria é registrada no Activity Log. |
 | `cancelled_at`        | timestamp nullable, obrigatório quando o documento for cancelado.     |
 | `cancellation_reason` | texto nullable, obrigatório quando o documento for cancelado.         |
-
 | timestamps            | auditoria.                                                            |
 
 O SGE registra a geração ou a existência, mas não armazena PDF, DOCX de saída ou documentos assinados. Cada geração pelo SGE referencia a versão vigente selecionada no momento da geração; não cria uma linha em `template_versions`. A FK para a versão deve restringir sua exclusão física após uso, e a versão usada não pode ser alterada de forma destrutiva. Versões nunca usadas podem ser excluídas com sua mídia. O SGE armazena apenas templates, versões e snapshots. Para documento de origem `sge`, a `snapshot` preserva o catálogo/valores resolvidos, os valores monetários e os textos transformados por modificador; as cláusulas fixas são preservadas pela versão imutável do DOCX. Nunca inclui prova de emancipação, token, senha ou log. O status de assinatura é do documento; cancelar o documento não cancela automaticamente o estágio.

@@ -1,0 +1,18 @@
+{
+  "id": "topologia-producao-filas",
+  "kind": "flowchart",
+  "title": "Topologia de produção e filas",
+  "description": "Fluxo entre Nginx, PHP-FPM 8.5, PostgreSQL 18, serviços locais isolados, workers separados e agendador.",
+  "summary": "Requisições HTTPS passam pelo Nginx até o PHP-FPM 8.5, que conversa com PostgreSQL, Meilisearch e Gotenberg em localhost. Workers dedicados processam filas default, mail/mail-bulk e backups.",
+  "source": {
+    "language": "mermaid",
+    "path": "diagrams/sources/topologia-producao-filas.mmd"
+  },
+  "presentation": {
+    "width": 1360,
+    "height": 540
+  },
+  "sourceRefs": [
+    "content/guia-de-deploy.md"
+  ]
+}

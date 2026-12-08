@@ -14,6 +14,12 @@ Esta é a referência visual do modelo lógico relacional. Cada caixa representa
 
 {{diagram:modelo-dados-schema}}
 
+## Modelo completo (todas as 41 tabelas)
+
+O diagrama abaixo consolida as 31 tabelas de domínio e as 10 tabelas base do PostgreSQL em uma única visão navegável.
+
+{{diagram:modelo-dados-completo}}
+
 > [!info] Nível de detalhe
 > Os diagramas mostram a estrutura e as colunas que orientam as relações. O contrato completo de cada tabela — tipos, nulabilidade, índices, unicidade, exclusão e regras condicionais — está nas notas de [Migrations](doc:migrations), que são a fonte de verdade para implementação.
 

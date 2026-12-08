@@ -24,8 +24,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/database/migrations/20
 | `birth_date` | nullable; exigida quando a regra pedir.               |
 | `phone`      | `varchar(255)`, nullable, validado e normalizado pelo `PhoneCast` com `celular_com_ddd`; contato atual compartilhado pela conta, exigido para discente no envio da solicitação de estágio. |
 | `job_role` | `varchar(255)` nullable; cargo ou função atual do supervisor, compartilhado pela conta. |
-| `emancipation_verified_at` | `timestamp(0)` nullable; preenchido somente após validação do Setor de Estágio. |
-| `emancipation_verified_by_affiliation_id` | FK nullable para o vínculo que confirmou a prova; adicionada pela Migration 19A, depois de `affiliations`, para não criar dependência circular. |
+| `emancipation_verified_at` | `timestamp(0)` nullable; preenchido somente após validação do Setor de Estágio (a autoria fica no `activity_log`, sem FK de revisor nesta tabela). |
 | `address_id` | nullable, FK para `addresses` com exclusão `RESTRICT`. |
 | timestamps   | obrigatórios.                                         |
 

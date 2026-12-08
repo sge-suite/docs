@@ -1,0 +1,11 @@
+flowchart LR
+    Upload["Upload DOCX (Setor)"] --> Inspect["TemplateInspector + SHA-256"]
+    Inspect --> Version["TemplateVersion imutavel"]
+    Version --> Render["DocxRenderer + Snapshot JSONB"]
+    Render --> Gotenberg["Gotenberg (DocxToPdf)"]
+    Gotenberg --> Temp["Arquivo temporario 0600 (removido em finally)"]
+    Temp --> Generated["GeneratedDocument: Gerado"]
+    Generated --> Awaiting["Aguardando assinatura + Local"]
+    Awaiting --> Signed["Assinado (imutavel)"]
+    Generated --> Cancelled["Cancelado com motivo"]
+    Awaiting --> Cancelled

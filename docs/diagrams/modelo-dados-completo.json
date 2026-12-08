@@ -1,0 +1,24 @@
+{
+  "id": "modelo-dados-completo",
+  "kind": "db-schema",
+  "title": "Modelo de dados completo (41 tabelas)",
+  "description": "Mapa relacional completo das 31 tabelas de domínio e 10 tabelas base do PostgreSQL do SGE.",
+  "summary": "Reúne identidade, estrutura acadêmica, solicitações e formalização de estágio, documentos DOCX/PDF, calendário nacional/estadual/municipal de feriados, notificações, entregas de e-mail e infraestrutura Laravel/Spatie.",
+  "source": {
+    "language": "mermaid",
+    "path": "diagrams/sources/modelo-dados-completo.mmd"
+  },
+  "presentation": {
+    "width": 2200,
+    "height": 1600,
+    "initialZoom": 0.9
+  },
+  "sourceRefs": [
+    "content/modelagem-de-dados.md",
+    "content/migrations.md"
+  ],
+  "data": {
+    "notation": "logical relational database schema",
+    "scope": "complete database (41 tables)"
+  }
+}

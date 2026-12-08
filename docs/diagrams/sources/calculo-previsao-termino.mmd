@@ -1,0 +1,8 @@
+flowchart LR
+    Start["Data de inicio + Carga horaria"] --> Schedule["Jornada inicial e aditivos (work_schedules)"]
+    Schedule --> Pauses["Pausas planejadas e executadas"]
+    Pauses --> Holidays["Feriados (nacional, estadual, municipal)"]
+    Holidays --> Overrides["Overrides manuais de calendario"]
+    Overrides --> Calc["InternshipEndDateCalculator"]
+    Calc --> Margin["Margem de seguranca (safety_margin_days)"]
+    Margin --> EndDate["projected_end_date persistido"]

@@ -1,0 +1,19 @@
+{
+  "id": "calculo-previsao-termino",
+  "kind": "flowchart",
+  "title": "Cálculo de previsão de término e calendário",
+  "description": "Entradas combinadas pelo InternshipEndDateCalculator para projetar a data final do estágio.",
+  "summary": "A projeção cruza data de início, carga horária exigida, jornada e aditivos, pausas, feriados do município de execução, overrides manuais e margem de segurança até persistir projected_end_date.",
+  "source": {
+    "language": "mermaid",
+    "path": "diagrams/sources/calculo-previsao-termino.mmd"
+  },
+  "presentation": {
+    "width": 1320,
+    "height": 480
+  },
+  "sourceRefs": [
+    "content/calendario-de-feriados.md",
+    "content/service-internshipenddatecalculator.md"
+  ]
+}

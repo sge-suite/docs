@@ -77,6 +77,8 @@ Os métodos nativos `markAsRead()` e `markAsUnread()` preservam UUID, destinatá
 | `internship-requests.show` | `internship_request_id`, inteiro positivo | Solicitação existente e autorizada por `InternshipRequestPolicy::viewableQuery`, também usada por `view`: vínculo discente proprietário. |
 | `internship-review.index` | Nenhum | `InternshipRequestPolicy::viewReviewList`. |
 | `internships.index` | Nenhum | `InternshipPolicy::viewAny`. |
+| `holidays.index` | Nenhum | `HolidayPolicy::viewAny`. |
+| `holiday-requests.index` | Nenhum | `HolidayPolicy::viewAny` / `HolidayPolicy::requestRegistration`. |
 | `dashboard` | Nenhum | Vínculo ativo autorizado para sua caixa. |
 
 Nenhuma URL, domínio ou rota livre do JSON é utilizado; somente o parâmetro conhecido entra em `route()`. `internship_id` não promove um aviso de `dashboard` para detalhes de estágio. Recurso removido, acesso perdido, rota desconhecida ou identificador ausente/inválido deixam o aviso legível com **Destino não disponível**, sem reescrever mensagens antigas.

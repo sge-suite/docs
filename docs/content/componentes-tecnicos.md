@@ -24,7 +24,7 @@ Esta nota é o inventário do código transversal do projeto novo. Cada componen
 | Providers              | 🟡 Em uso | [Providers](doc:providers)                |
 | Schedules              | 🟡 Planejado | [Schedules](doc:schedules)              |
 | Seeders                | 🟢 Implementado | [Migration 01A — cities](doc:migration-01a-cities) |
-| Testes                 | 🟡 Suíte de segurança ativa (50 testes Pest em `tests/Feature/`) | [Testes automatizados](doc:testes-existentes) |
+| Testes                 | 🟡 Suíte ativa (77 testes Pest em `tests/Feature/`) | [Testes automatizados](doc:testes-existentes) |
 | Bootstrap/configuração | 🟡 Em uso | [Configuração e bootstrap](doc:configuracao-e-bootstrap) |
 
 ## Componentes Blade

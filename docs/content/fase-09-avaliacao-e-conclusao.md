@@ -37,7 +37,7 @@ O formulário de avaliação exibe o e-mail institucional do Setor de Estágio d
 - [x] Validar campos obrigatórios e condicionais antes do envio conforme o ramo da carga horária.
 - [x] Exibir ao supervisor sua lista de avaliações por estágio, sem exclusão física ou acesso ao Activity Log.
 - [x] Congelar a resposta após o envio e reabrir o mesmo registro quando houver devolução.
-- [x] Permitir aprovar ou devolver pelo Setor de Estágio, sem alterar respostas.
+- [x] Permitir aprovar ou devolver pelo Setor de Estágio, sem alterar respostas, enquanto o estágio estiver em `Released`, `InProgress` ou `Paused` e o campus/curso estiverem ativos (em estágios já concluídos, a tela exibe aviso explicando que a análise está indisponível).
 - [x] Devolver a resposta com motivo quando a carga horária não estiver cumprida e permitir cancelamento auditável pelo supervisor.
 - [x] Selecionar em transação a avaliação aprovada mais recente.
 - [x] Calcular nota do supervisor usando snapshot do tipo.

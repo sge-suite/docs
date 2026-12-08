@@ -130,7 +130,7 @@ Sequência física dos arquivos em `database/migrations`; os números permanecem
 - [Service — InternshipEndDateCalculator](doc:service-internshipenddatecalculator) — **in-progress** — Cálculo e recálculo da previsão ao salvar alterações do estágio implementados; base reproduzível dos novos cálculos e vigência formal de jornada implementadas; validação operacional pendente.
 - [Service — InternshipGradeCalculator](doc:service-internshipgradecalculator) — **implemented** — Cálculo das contribuições do supervisor e consolidação das notas.
 - [Services](doc:services) — **in-progress** — Índice dos serviços de domínio existentes; funções ainda sem integração estão identificadas como pendentes.
-- [Testes automatizados](doc:testes-existentes) — **maintained** — Suíte de segurança retomada em `tests/Feature/` (50 testes Pest); expansão funcional segue pendente.
+- [Testes automatizados](doc:testes-existentes) — **maintained** — Suíte retomada em `tests/Feature/` (77 testes Pest cobrindo segurança e regressões de QA); expansão funcional segue pendente.
 
 ## Integrações
 

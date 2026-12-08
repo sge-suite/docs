@@ -6,6 +6,6 @@
     "dev": "aurelius dev --site docs"
   },
   "devDependencies": {
-    "@avw/aurelius": "git+https://github.com/ArthurWillers/Aurelius.git#v0.5.1"
+    "@avw/aurelius": "git+https://github.com/ArthurWillers/Aurelius.git#v0.6.1"
   }
 }

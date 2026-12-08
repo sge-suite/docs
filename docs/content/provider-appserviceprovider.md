@@ -16,11 +16,13 @@ Registra `ActiveAffiliationContext`, `SearchQuery` e `SectorCommandPaletteItems`
 ## Boot atual
 
 - Ativa `Blaze::optimize()->in(resource_path('views/components'))` para otimização de compilação/renderização de componentes Blade.
+- Registra `Illuminate\Auth\Middleware\RequirePassword` em `Livewire::addPersistentMiddleware()` para manter `password.confirm` ativo nas chamadas `POST /livewire/update`.
 - Configura `RateLimiter::for('smtp-mail', ...)` com janelas por minuto, hora e dia (`config/mail.php` em `mail.delivery`) para cadência de envio SMTP.
 - Registra `View::composer('*::app.sidebar', ...)` compartilhando `navigationAffiliations` e `activeNavigationAffiliation` a partir de `ActiveAffiliationContext`.
 
 - Associa `Activity` a `ActivityPolicy`, instala observers Eloquent para `DatabaseNotification` e `Media` e acrescenta ator, conta e vínculo às propriedades de cada evento. O ator vem do vínculo ativo, da conta, de `terminal` ou de `system` conforme o contexto.
 - Bloqueia atualização e exclusão de `Activity` pelo Model e impede `activitylog:clean` para preservar o histórico sem recursão. A proteção não cobre SQL direto.
+- Bloqueia `backup:run` em produção quando `BACKUP_ARCHIVE_PASSWORD` não estiver configurado (`BackupManager::assertProductionEncryptionConfigured()`).
 - Guarda de comandos `migrate*`: bloqueia migrations, rollback, refresh, reset e instalação fora de PostgreSQL.
 - `Model::preventLazyLoading(! app()->isProduction())`: denuncia lazy loading em desenvolvimento/testes e deixa produção sem essa proteção.
 - `setlocale(LC_ALL, config('app.locale').'.UTF-8')`: define locale do processo.

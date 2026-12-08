@@ -8,7 +8,7 @@ visibility: public
 tags: sge/operacao, sge/deploy, sge/filas, sge/email, sge/backup
 related: ambiente-de-desenvolvimento, guia-para-desenvolvedores, e-mails-notificacoes-e-entregas, schedules, configuracao-e-bootstrap
 source_refs: https://github.com/sge-suite/sge/blob/master/deploy/gotenberg/compose.yaml, https://github.com/sge-suite/sge/blob/master/scripts/bootstrap.sh, https://github.com/sge-suite/sge/blob/master/app/Console/Commands/DeployInitialCommand.php, https://github.com/sge-suite/sge/blob/master/app/Console/Commands/UpdateApplicationCommand.php, https://github.com/sge-suite/sge/blob/master/app/Support/DeploymentRunner.php, https://github.com/sge-suite/sge/blob/master/config/mail.php, https://github.com/sge-suite/sge/blob/master/config/queue.php, https://github.com/sge-suite/sge/blob/master/config/trustedproxy.php, https://github.com/sge-suite/sge/blob/master/config/blaze.php, https://github.com/sge-suite/sge/blob/master/config/scout.php, https://github.com/sge-suite/sge/blob/master/config/documents.php, https://github.com/sge-suite/sge/blob/master/config/backup.php, https://github.com/sge-suite/sge/blob/master/routes/console.php
-updated: 2026-12-06
+updated: 2026-12-08
 ---
 
 ## Para quem esta página serve
@@ -88,7 +88,7 @@ GRANT ALL PRIVILEGES ON DATABASE sge_prod TO sge_app;
 > [!danger] Nunca exponha o Gotenberg publicamente
 > O Gotenberg não possui autenticação própria por padrão. Ele deve escutar **exclusivamente** em `127.0.0.1:3000` ou em uma rede Docker interna sem publicação pública.
 
-O repositório já inclui um Docker Compose pronto para produção em `deploy/gotenberg/compose.yaml` (escutando apenas em `127.0.0.1:3000`, com `restart: unless-stopped` e healthcheck). Suba o serviço usando um usuário com permissão Docker (não dê acesso ao Docker para o `www-data`):
+O repositório já inclui um Docker Compose pronto para produção em `deploy/gotenberg/compose.yaml` (escutando apenas em `127.0.0.1:3000`, com `cap_drop: [ALL]`, `no-new-privileges:true`, filesystem `read_only` com `tmpfs` em `/tmp`, limites de memória/PIDs, `dns: [127.0.0.1]` para bloquear resolução DNS externa via DOCX, `restart: unless-stopped` e healthcheck). Para bloqueio total de saída por IP, restrinja também o *egress* desse container no firewall do host. Suba o serviço usando um usuário com permissão Docker (não dê acesso ao Docker para o `www-data`):
 
 ```bash
 cd /var/www/sge
@@ -196,8 +196,8 @@ BACKUP_ARCHIVE_PASSWORD=SENHA_FORTE_PARA_CRIPTOGRAFIA_ZIP
 BACKUP_NOTIFICATION_EMAIL=ti@sua-instituicao.edu.br
 ```
 
-> [!warning] `APP_DEBUG=false` e `SESSION_SECURE_COOKIE=true`
-> Em produção, `APP_DEBUG` **deve** ser `false` para não vazar variáveis de ambiente e stack traces. Com HTTPS ativo, mantenha `SESSION_SECURE_COOKIE=true` e `SESSION_ENCRYPT=true`.
+> [!warning] `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true` e `BACKUP_ARCHIVE_PASSWORD`
+> Em produção, `APP_DEBUG` **deve** ser `false` para não vazar variáveis de ambiente e stack traces (também forçado em código via `config/app.php`). Com HTTPS ativo, mantenha `SESSION_SECURE_COOKIE=true` e `SESSION_ENCRYPT=true`. Além disso, `BACKUP_ARCHIVE_PASSWORD` é **obrigatório** em produção: o SGE recusa gerar backups (`backup:run` e `RunSystemBackup`) sem criptografia AES-256 configurada.
 
 ---
 

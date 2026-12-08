@@ -14,7 +14,7 @@ source_refs:
 
 Este índice é uma fotografia editorial da documentação publicada. Os documentos vinculados continuam sendo a fonte de verdade; os status servem para navegação e acompanhamento, não substituem o contrato técnico.
 
-**Como interpretar os status:** `implemented` indica que o artefato já existe no código; a integração com o domínio, as migrations e as Policies podem continuar pendentes. Não há testes automatizados atualmente; uma retomada depende de nova decisão conforme [Testes automatizados](doc:testes-existentes). `defined` indica contrato aprovado ainda não implementado; `planned` indica trabalho ainda não iniciado.
+**Como interpretar os status:** `implemented` indica que o artefato já existe no código; a integração com o domínio, as migrations e as Policies podem continuar pendentes. A suíte de testes atual cobre as fronteiras de segurança (`tests/Feature/`), conforme [Testes automatizados](doc:testes-existentes). `defined` indica contrato aprovado ainda não implementado; `planned` indica trabalho ainda não iniciado.
 
 ## Fases
 
@@ -130,7 +130,7 @@ Sequência física dos arquivos em `database/migrations`; os números permanecem
 - [Service — InternshipEndDateCalculator](doc:service-internshipenddatecalculator) — **in-progress** — Cálculo e recálculo da previsão ao salvar alterações do estágio implementados; base reproduzível dos novos cálculos e vigência formal de jornada implementadas; validação operacional pendente.
 - [Service — InternshipGradeCalculator](doc:service-internshipgradecalculator) — **implemented** — Cálculo das contribuições do supervisor e consolidação das notas.
 - [Services](doc:services) — **in-progress** — Índice dos serviços de domínio existentes; funções ainda sem integração estão identificadas como pendentes.
-- [Testes automatizados](doc:testes-existentes) — **maintained** — A suíte foi removida durante a implementação; a retomada depende de nova decisão do responsável.
+- [Testes automatizados](doc:testes-existentes) — **maintained** — Suíte de segurança retomada em `tests/Feature/` (50 testes Pest); expansão funcional segue pendente.
 
 ## Integrações
 

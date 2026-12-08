@@ -11,12 +11,15 @@ related: desenvolvimento-checklist-de-funcionalidade, fases-de-desenvolvimento
 
 ## Estado atual
 
-A suíte de testes foi removida por decisão explícita do projeto. Não há arquivos de testes de calendário ou das demais funcionalidades no repositório atual. As dependências existentes não significam que haja uma suíte implementada.
+A suíte de testes foi retomada com foco nas fronteiras de segurança em `tests/Feature/` usando **Pest 5** e `LazilyRefreshDatabase` (`tests/Pest.php`), totalizando **50 testes (185 asserções)** executados com `./vendor/bin/sail artisan test --compact`.
 
-A instrução explícita do responsável é não criar nem executar testes nesta etapa; ela prevalece sobre a orientação geral do `AGENTS.md` para testes de cada alteração.
+### Cobertura implementada
 
-## Conferências atuais
+- **Headers HTTP e proteção de sessão:** `SecurityHeadersTest` (headers globais, `HSTS` em produção HTTPS e preservação de headers restritos) e `Livewire/Settings/SecurityTest` (`session()->regenerate()` ao trocar senha e throttling de senha atual).
+- **Rate limiting e confirmação de senha:** `ThrottledCurrentPasswordTest`, `SecurityRateLimitingTest` (`throttle:15,1` em CSVs, `throttle:20,1` em downloads de documentos, `throttle:10,1` em backups) e `Livewire/Users/FormFieldsTest` (`lookupCpf` com limite de 20 consultas/min e ocultação de PII cross-campus).
+- **Autorização, isolamento cross-campus e Livewire:** `SectorCommandPaletteSearchTest` (exclusão de `draft`/`withdrawn` no índice e reautorização via `Gate` no PostgreSQL), `CreateCampusAffiliationTest` e `SyncSupervisorQualificationsTest` (preservação não destrutiva de dados/qualificações fora do escopo `UserPolicy::update`), e `Livewire/Backups/IndexTest` (`RequirePassword` persistente e `#[Locked]` em `$deletingFilename`).
+- **Backups e exposição de dados:** `BackupManagerTest`, `RunSystemBackupTest` (exigência de `BACKUP_ARCHIVE_PASSWORD` em produção) e `SensitiveAttributesHiddenTest` (`#[Hidden]` em `Internship`, `GeneratedDocument`, `UserPersonalData` e `SupervisorRegistrationRequest`, além da allowlist `allowed_extensions` na Media Library).
 
-Usar formatação com Pint, conferência de sintaxe PHP, compilação de views Blade e build do frontend, conforme os arquivos alterados. Essas conferências não comprovam regras funcionais ou autorização em execução.
+## Conferências complementares
 
-Não aplicar migrations nem recriar bancos por iniciativa do agente. Uma futura retomada de testes exige nova decisão do responsável.
+Manter formatação com `./vendor/bin/sail composer run lint:check` (Pint), compilação de views Blade (`php artisan view:cache`), `composer audit` / `npm audit` e build do frontend (`npm run build`). A cobertura funcional ampla dos demais módulos acadêmicos e fluxos de estágio segue pendente de expansão incremental.

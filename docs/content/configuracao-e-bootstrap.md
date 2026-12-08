@@ -8,6 +8,7 @@ visibility: public
 tags: sge/desenvolvimento, sge/configuracao, sge/autenticacao, sge/operacao
 related: schedules, provider-appserviceprovider, provider-fortifyserviceprovider, migration-base-02-cache, migration-base-03-jobs, geracao-de-documentos-docx-e-variaveis, helper-numbertowordshelper, ambiente-de-desenvolvimento, componentes-tecnicos, providers, testes-existentes, fase-00-preparacao
 source_refs: https://github.com/sge-suite/sge/blob/master/bootstrap/app.php, https://github.com/sge-suite/sge/blob/master/bootstrap/providers.php, https://github.com/sge-suite/sge/blob/master/routes/console.php, https://github.com/sge-suite/sge/blob/master/routes/web.php, https://github.com/sge-suite/sge/blob/master/routes/settings.php, https://github.com/sge-suite/sge/blob/master/config/auth.php, https://github.com/sge-suite/sge/blob/master/config/fortify.php, https://github.com/sge-suite/sge/blob/master/config/app.php, https://github.com/sge-suite/sge/blob/master/config/cache.php, https://github.com/sge-suite/sge/blob/master/config/session.php, https://github.com/sge-suite/sge/blob/master/config/queue.php
+updated: 2026-12-08
 ---
 Este mapa descreve os pontos de entrada que não são Models, Helpers ou migrations, mas alteram o comportamento global do projeto.
 
@@ -18,7 +19,7 @@ Este mapa descreve os pontos de entrada que não são Models, Helpers ou migrati
 - Define a raiz da aplicação.
 - Registra rotas web em `routes/web.php` e comandos em `routes/console.php`.
 - Registra o endpoint de health check `/up`.
-- Mantém middleware padrão no estado atual.
+- Anexa os middlewares `SecurityHeaders` (headers globais de segurança: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy` base e `HSTS` em produção HTTPS) e `SetAuditActor` ao grupo `web`.
 - Renderiza exceções como JSON quando a rota é `api/*` ou quando a requisição espera JSON.
 
 ### `routes/console.php`
@@ -73,13 +74,13 @@ Em produção (`APP_ENV=production`), `config/app.php` força `debug => false` i
 - `config/cache.php`: default `database`, usando `cache`/`cache_locks` da [migration base de cache](doc:migration-base-02-cache).
 - `config/session.php`: default `database`, tabela `sessions`, lifetime padrão de 120 minutos, serialização JSON, criptografia ativada por padrão (`SESSION_ENCRYPT=true`) e cookie `secure` ativado automaticamente quando `APP_ENV === 'production'` (sobrescrevível por `SESSION_SECURE_COOKIE`).
 - `config/queue.php`: default `database`, tabela `jobs`, `retry_after` padrão de 90 segundos, `after_commit = false`, além da conexão dedicada `database_backups` (`DB_BACKUP_QUEUE_RETRY_AFTER=1020`, fila `backups`) usada por `RunSystemBackup`; `batching` e `failed` usam `DB_CONNECTION` com fallback `pgsql`. Os envios operacionais que dependem de uma transação despacham seus Jobs explicitamente com `afterCommit()`; isso não altera o default global.
-- `config/media-library.php`: `disk_name` usa fallback privado `local` (`MEDIA_DISK`).
-- `config/backup.php`: inclui apenas `storage_path('app/private')` (excluindo `.env`, `.git`, `vendor`, `node_modules`, `storage/app/backup-temp`, `storage/framework` e `storage/logs`), usa `databases` com fallback `pgsql`, `verify_backup => true`, e `notifications.mail.to` via `BACKUP_NOTIFICATION_EMAIL` com fallback para `MAIL_FROM_ADDRESS`.
+- `config/media-library.php`: `disk_name` usa fallback privado `local` (`MEDIA_DISK`) e aplica allowlist explícita em `allowed_extensions` (`pdf`, `docx`, `png`, `jpg`, `jpeg`) além da denylist padrão em `disallowed_extensions`.
+- `config/backup.php`: inclui apenas `storage_path('app/private')` (excluindo `.env`, `.git`, `vendor`, `node_modules`, `storage/app/backup-temp`, `storage/framework` e `storage/logs`), usa `databases` com fallback `pgsql`, `verify_backup => true`, e `notifications.mail.to` via `BACKUP_NOTIFICATION_EMAIL` com fallback para `MAIL_FROM_ADDRESS`. Em produção (`APP_ENV=production`), `BackupManager::assertProductionEncryptionConfigured()` exige `BACKUP_ARCHIVE_PASSWORD` definido (falha fechada tanto no job `RunSystemBackup` quanto no comando `backup:run`).
 - [Migration base de Jobs](doc:migration-base-03-jobs) é a infraestrutura; tentativas de e-mail do domínio ficam em `email_delivery_attempts`.
 
 ## Buscas Meilisearch
 
-O ambiente inspecionado usa Laravel 13.24.0, Scout 11.5.0, Livewire 4.3.5, Flux 2.15.1 e Meilisearch PHP SDK 1.16.1. O binding original de Scout instancia o SDK sem cliente HTTP; a descoberta PSR-18 resolveu `GuzzleHttp\Client` 7.15.3, sem `timeout` nem `connect_timeout` explícitos. Opções adicionais em `config/scout.php` só têm efeito porque `AppServiceProvider::register()` substitui esse binding por um SDK que recebe `MeilisearchHttpClient`.
+O ambiente inspecionado usa Laravel 13.45.0, Scout 11.11.0, Livewire 4.4.12, Flux 2.22.0 e Meilisearch PHP SDK 1.17.0. O binding original de Scout instancia o SDK sem cliente HTTP; a descoberta PSR-18 resolveu `GuzzleHttp\Client` 7.17.4, sem `timeout` nem `connect_timeout` explícitos. Opções adicionais em `config/scout.php` só têm efeito porque `AppServiceProvider::register()` substitui esse binding por um SDK que recebe `MeilisearchHttpClient`.
 
 | Variável de ambiente | Configuração em `scout.meilisearch` | Padrão em segundos |
 | --- | --- | --- |
@@ -102,7 +103,7 @@ Os estados e a cobertura de telas estão descritos na [Fase 05 — Índices e in
 
 ## Rotas existentes
 
-`routes/web.php` registra a página pública, dashboard, configurações e rotas autenticadas para avaliações, solicitações e estágios, documentos/templates, feriados e recorrências, campus (incluindo middleware `can:` por ação nas rotas HTTP de `campuses.*`), cursos, tipos de estágio, concedentes e importações, usuários/vínculos, auditoria e consulta de e-mails. Os grupos usam Policies e o vínculo ativo selecionado para limitar campus, curso e registro. A definição completa e os nomes são mantidos no próprio arquivo; não se trata apenas das rotas de configuração.
+`routes/web.php` registra a página pública, dashboard, configurações e rotas autenticadas para avaliações, solicitações e estágios, documentos/templates, feriados e recorrências, campus (incluindo middleware `can:` por ação nas rotas HTTP de `campuses.*`), cursos, tipos de estágio, concedentes e importações, usuários/vínculos, auditoria, backups e consulta de e-mails. Os grupos usam Policies e o vínculo ativo selecionado para limitar campus, curso e registro. Downloads custosos aplicam rate limiting dedicado: `throttle:20,1` em `internships.documents.download` (conversão Gotenberg), `throttle:15,1` nas exportações CSV (`internships.export`, `internship-indicators.export`, `granting-parties.export`) e `throttle:10,1` em `backups.download` (protegido também por `password.confirm`, persistido nas ações Livewire). A definição completa e os nomes são mantidos no próprio arquivo; não se trata apenas das rotas de configuração.
 
 O Fortify registra as rotas de autenticação. As views atuais ficam em `resources/views/pages/auth/`.
 

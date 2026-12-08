@@ -13,7 +13,7 @@ source_refs:
 
 Esta página é destinada a quem prepara o ambiente de desenvolvimento do SGE. Para entender a arquitetura, o papel de cada pasta, a origem dos dados e como usar agentes de IA na manutenção, consulte também o [Guia para desenvolvedores](doc:guia-para-desenvolvedores). Pessoas que apenas usam o sistema não precisam executar estes comandos: para entender o processo, devem começar em [Visão geral](doc:visao-geral) ou [Pessoas e responsabilidades](doc:pessoas-e-responsabilidades).
 
-Os comandos abaixo criam uma cópia local do sistema para desenvolvimento; eles não devem ser executados em um computador institucional de produção sem orientação da equipe técnica. Não há suíte automatizada nesta etapa; veja [Testes automatizados](doc:testes-existentes).
+Os comandos abaixo criam uma cópia local do sistema para desenvolvimento; eles não devem ser executados em um computador institucional de produção sem orientação da equipe técnica. A suíte de testes de segurança em Pest pode ser executada via `./vendor/bin/sail artisan test --compact`; veja [Testes automatizados](doc:testes-existentes).
 
 ## Por que usar Docker e Laravel Sail é indispensável
 
@@ -166,7 +166,7 @@ Para a implantação em servidor de produção (Nginx, PHP-FPM, Supervisor, SMTP
 | Meilisearch | `http://localhost:7700` | Busca local.                                  |
 | PostgreSQL  | `localhost:5432`        | Banco local, conforme as variáveis do `.env`. |
 
-As portas podem ser alteradas no `.env` por `APP_PORT`, `VITE_PORT`, `FORWARD_DB_PORT`, `FORWARD_MAILPIT_DASHBOARD_PORT` e `FORWARD_MEILISEARCH_PORT`.
+As portas podem ser alteradas no `.env` por `APP_PORT`, `VITE_PORT`, `FORWARD_DB_PORT`, `FORWARD_MAILPIT_DASHBOARD_PORT` e `FORWARD_MEILISEARCH_PORT`. No `compose.yaml`, `pgsql`, `meilisearch` e `mailpit` são publicados exclusivamente em `127.0.0.1` para não expor serviços locais sem autenticação na rede.
 
 ## Geração DOCX e PDF
 

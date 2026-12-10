@@ -8,7 +8,7 @@ visibility: public
 tags: sge/desenvolvimento, sge/arquitetura, sge/manutencao
 related: ambiente-de-desenvolvimento, arquitetura-atual, dominio-e-modelo-de-dados, modelagem-de-dados, matriz-de-autorizacao, componentes-tecnicos, helpers
 source_refs: https://github.com/sge-suite/sge/blob/master/composer.json, https://github.com/sge-suite/sge/blob/master/package.json, https://github.com/sge-suite/sge/blob/master/compose.yaml, https://github.com/sge-suite/sge/blob/master/AGENTS.md, https://github.com/sge-suite/sge/blob/master/routes/web.php
-updated: 2026-12-01
+updated: 2026-12-10
 ---
 ## 1. Como rodar o projeto (Docker, Sail e Sistemas Operacionais)
 
@@ -102,8 +102,8 @@ Ao clonar o repositório da aplicação (`sge`), você encontrará a seguinte es
 | Pasta / Arquivo | O que representa |
 | --- | --- |
 | `resources/views/pages/` | **Páginas Livewire (Single-File Components).** Os arquivos têm o prefixo `⚡` no nome (ex.: `resources/views/pages/internships/⚡indicators.blade.php`, `⚡index.blade.php`, `⚡show.blade.php`). No topo do arquivo fica a classe PHP anônima (`new class extends Component { ... }`) e logo abaixo fica o template Blade da tela. |
-| `resources/views/components/` | **Componentes Blade reutilizáveis** (`<x-select>`, `<x-file-upload>`, `<x-dashboard-metric>`, `<x-internships.indicator-chart>`, `<x-academic-internships-table>`, etc.). |
-| `resources/views/layouts/` | Layouts da área autenticada (`app/sidebar.blade.php`, onde fica o menu lateral por vínculo) e das telas públicas/autenticação. |
+| `resources/views/components/` | **Componentes Blade reutilizáveis** (`<x-select>`, `<x-file-upload>`, `<x-dashboard-metric>`, `<x-theme-toggle>`, `<x-internships.indicator-chart>`, `<x-academic-internships-table>`, etc.). |
+| `resources/views/layouts/` | Layouts da área autenticada (`app/sidebar.blade.php`, onde fica o menu lateral por vínculo) e das telas públicas/autenticação (`auth/simple`, `auth/split`). O alternador global de tema (`<x-theme-toggle>`) fica no cabeçalho da sidebar e nas telas de autenticação; ver [Tema claro, escuro e do sistema](doc:fase-02-conta-e-contexto#tema-claro-escuro-e-do-sistema). |
 | `resources/css/` e `resources/js/` | Estilos Tailwind v4 (`app.css`, `select.css`, `accordion.css`) e scripts globais (`unsaved-changes.js`, `csv-import.js`). |
 | `routes/web.php` | Mapeamento de todas as URLs web para páginas Livewire (`Route::livewire(...)`) ou controllers de download, protegidas por middlewares `auth`, `RequireActiveAffiliation`, `password.confirm`, `throttle:*` e `can:...`, além dos middlewares globais `SecurityHeaders`, `RejectEmojiInput` e `SetAuditActor`. |
 | `database/migrations/` | Histórico completo de criação e evolução das tabelas do PostgreSQL. Veja [Migrations](doc:migrations). |

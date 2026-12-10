@@ -8,7 +8,7 @@ visibility: public
 tags: sge/desenvolvimento, sge/estagio, sge/checklist
 related: fluxos-principais, migration-17-internship-pauses, migration-22-holidays, migration-22-internship-calendar-overrides, migration-23-internship-work-schedules, enum-internshipstatus, enum-generateddocumenttype, schedules, fase-09-avaliacao-e-conclusao
 source_refs: https://github.com/sge-suite/sge/blob/master/routes/console.php, https://github.com/sge-suite/sge/blob/master/app/Actions/ProjectInternshipEndDate.php, https://github.com/sge-suite/sge/blob/master/app/Actions/UpdateInternshipData.php, https://github.com/sge-suite/sge/blob/master/app/Console/Commands/SyncInternshipExecutionStatuses.php
-updated: 2026-10-28
+updated: 2026-12-10
 ---
 Base: [acompanhamento do estágio](doc:fluxos-principais#4-estagio-em-andamento).
 
@@ -126,15 +126,15 @@ O seletor de indicador usa o componente personalizado `<x-select>` pesquisável 
 
 ### Gráficos, modais e exportação
 
-As visualizações são renderizadas em **SVG + Alpine.js** (`resources/views/components/internships/indicator-chart.blade.php`), sem biblioteca externa de gráficos, acompanhando o tema claro/escuro do Flux e a cor da marca (`--color-brand`):
+As visualizações são renderizadas em **SVG + Alpine.js** (`resources/views/components/internships/indicator-chart.blade.php`), sem biblioteca externa de gráficos, acompanhando o tema selecionado pelo alternador global (claro, escuro ou do sistema — ver [Tema claro, escuro e do sistema](doc:fase-02-conta-e-contexto#tema-claro-escuro-e-do-sistema)) e a cor da marca (`--color-brand`):
 
 - **Rosca (`donut`):** *Situação geral dos estágios* e *Cancelamentos por motivo*, com destaque sincronizado entre fatia e lista e total/percentual exibido no centro.
 - **Linha com área (`line`):** *Tempo médio de tramitação por mês* e *Tramitação dos aditivos por mês*, com tooltip no cabeçalho de altura fixa e 4 cartões de estatísticas (**Tramitação média**, **Mediana** via `PERCENTILE_CONT(0.5)`, **Menor tempo** e **Maior tempo**).
-- **Histograma colorido (`column`):** *Distribuição das notas finais*, com cores por faixa de desempenho, tooltip fixo e 4 cartões (**Média geral**, **Nota máxima**, **Nota mínima** e **Concluídos com nota**, exibidos também em *Desempenho (notas médias) por curso*).
+- **Histograma colorido (`column`):** *Distribuição das notas finais*, com cores pela faixa da nota — verde (9,0 a 10), azul (7,0 a menos de 9,0), âmbar (6,0 a menos de 7,0), vermelho (abaixo de 6,0) e cinza (sem nota) —, tooltip fixo e 4 cartões (**Média geral**, **Nota máxima**, **Nota mínima** e **Concluídos com nota**, exibidos também em *Desempenho (notas médias) por curso*).
 - **Rosca consolidada + barras empilhadas por curso (`stacked`):** *Encaminhamento dentro do prazo por curso* e *Conclusão dentro do prazo por curso*, combinando o percentual geral no centro da rosca, os 3 cartões (*No prazo*, *Fora do prazo*, *Sem dados*) e o comparativo por curso.
 - **Barras horizontais (`bar`):** *Estagiários por curso*, *Carga de orientação por docente*, *Principais concedentes*, *Concedentes por curso*, *Supervisores com mais estagiários (top 5)* e *Desempenho (notas médias) por curso*.
 
-Clicar diretamente em qualquer linha, fatia, coluna, ponto ou cartão abre o **modal de Consulta de registros** (`max-w-7xl`), com tabela paginada de células alinhadas ao topo (`align-top`) e linhas clicáveis para navegar direto ao estágio (`Livewire.navigate`). O botão **Exportar dados** abre o modal de CSV com escolha entre **Registros detalhados** e **Resumo consolidado por grupo**, respeitando todos os filtros ativos. O botão **Como é calculado** (`InternshipIndicators::methodology`) abre um modal em linguagem acessível explicando, para o indicador ativo, quais dados entram na conta, como o cálculo é feito, qual data o período filtra e observações relevantes.
+Clicar diretamente em qualquer linha, fatia, coluna, ponto ou cartão abre o **modal de Consulta de registros** (`max-w-7xl`), com tabela paginada de células alinhadas ao topo (`align-top`) e linhas clicáveis para navegar direto ao estágio (`Livewire.navigate`). O botão **Exportar dados** abre o modal de CSV com escolha entre **Registros detalhados** e **Resumo consolidado por grupo**, respeitando todos os filtros ativos. O botão **Como é calculado** (`InternshipIndicators::methodology`) abre um modal em linguagem acessível explicando, para o indicador ativo, quais dados entram na conta, como o cálculo é feito, qual data o período filtra, o significado das cores das faixas e das médias de nota e observações relevantes.
 
 | Indicador | Unidade, período e fontes |
 | --- | --- |
@@ -143,8 +143,8 @@ Clicar diretamente em qualquer linha, fatia, coluna, ponto ou cartão abre o **m
 | Principais concedentes | Estágios por unidade do cadastro de concedentes. A ausência de associação aparece em grupo próprio. Período pelo início previsto. |
 | Concedentes por curso | Unidades do cadastro de concedentes distintas por curso, junto ao total de estágios do curso. Período pelo início previsto. |
 | Supervisores com mais estagiários (top 5) | Até cinco supervisores em ordem de estudantes únicos (sem cálculo de média), agrupados por conta. Período pelo início previsto. |
-| Distribuição das notas finais | Estágios atualmente Concluídos, pelo início previsto. Usa `consolidated_grade` (0 a 10), agrupando em faixas inteiras (`0 a <1` … `9 a <10`), grupo próprio para `10` e coluna separada para `Sem nota`. |
-| Desempenho (notas médias) por curso | Média de `consolidated_grade` dos estágios Concluídos por curso, pelo início previsto. Zeros entram na média; estágios sem nota são contabilizados à parte. |
+| Distribuição das notas finais | Estágios atualmente Concluídos, pelo início previsto. Usa `consolidated_grade` (0 a 10), agrupando em faixas inteiras (`0 a <1` … `9 a <10`), grupo próprio para `10` e coluna separada para `Sem nota`. As colunas são coloridas pela faixa: verde (9,0 a 10), azul (7,0 a <9,0), âmbar (6,0 a <7,0), vermelho (abaixo de 6,0) e cinza (sem nota), conforme a metodologia exibida na tela. |
+| Desempenho (notas médias) por curso | Média de `consolidated_grade` dos estágios Concluídos por curso, pelo início previsto. Zeros entram na média; estágios sem nota são contabilizados à parte. As barras seguem a mesma escala pela média do curso: verde (9,0 ou mais), azul (7,0 a <9,0), âmbar (6,0 a <7,0), vermelho (abaixo de 6,0) e cinza (sem média). |
 | Situação geral dos estágios | Um estágio por situação atual, com período pelo início previsto. |
 | Cancelamentos por motivo | Estágios Cancelados agrupados pelo motivo consolidado (`report_reason`) ou pela justificativa original (`reason`) normalizada (sem diferenciar maiúsculas/minúsculas ou espaços extras). Período pela data efetiva. O Setor pode selecionar motivos semelhantes e unificá-los via `UnifyCancellationReasons` sem sobrescrever a justificativa original. |
 | Encaminhamento dentro do prazo por curso | Estágios por curso e total consolidado, com período pelo início previsto. Combina a liberação inicial (`released_at <= planned_start_date`) e a conferência tempestiva de eventuais aditivos assinados. |

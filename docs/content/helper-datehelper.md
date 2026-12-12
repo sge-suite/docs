@@ -22,6 +22,9 @@ Classe final para apresentação de `string|DateTimeInterface|null`. Toda data n
 | `formatDateTime()`      | `d/m/Y às H:i`.                                           |
 | `formatMonthYear()`     | `MM/YYYY`.                                                |
 | `formatMonthYearFull()` | `MMMM YYYY` com título em português.                      |
+| `isAdult()`             | Verifica se a pessoa tem 18 anos ou mais na data de referência (`CarbonImmutable`, timezone da app). |
+| `minimumAgeDate()`      | Calcula a data exata em que a pessoa completa a idade mínima (padrão `16` anos). |
+| `hasMinimumAgeOn()`     | Valida se a pessoa tem a idade mínima na data informada (usado por `InternshipMinimumAge` contra a `planned_start_date`). |
 | entrada `null` ou em branco (`blank()`) | `-` em todos os métodos (evitando que strings vazias ou só de espaços sejam interpretadas como `now()`). |
 
 ## Cuidados

@@ -20,6 +20,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/database/migrations/20
 | `city_id` | `bigint` | não | `FK`, índice | Referencia `cities.id`; exclusão `RESTRICT`. A UF é obtida da cidade. |
 | `street` | `varchar(255)` | não | — | Rua ou logradouro obrigatório. |
 | `number` | `varchar(255)` | não | — | Número textual obrigatório; aceita `123 A`, `0` e `s/n`. |
+| `complement` | `varchar(255)` | sim | — | Complemento textual opcional (apto, sala, bloco); strings em branco são normalizadas para `null`. |
 | `neighborhood` | `varchar(255)` | não | — | Bairro obrigatório. |
 | `zip_code` | `varchar(255)` | não | — | Obrigatório; validado com PT-BR Validator e persistido somente com oito dígitos, preservando zeros à esquerda. |
 | `created_at` | `timestamp(0)` | sim | — | Timestamp nativo do Laravel; preenchido pelo Eloquent no timezone institucional. |
@@ -27,7 +28,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/database/migrations/20
 
 A migration usa `$table->timestamps()`, com a nulabilidade padrão do Laravel. O Eloquent converte esses campos automaticamente em datas, sem casts explícitos no model. Inserções diretas que não passem pelo Eloquent podem deixar os timestamps nulos. O `down()` remove a tabela. A obrigatoriedade de CEP foi incluída na migration original, sem nova migration; bancos já migrados não recebem essa mudança de schema automaticamente.
 
-A cidade é obrigatória e selecionada no [catálogo local](doc:migration-01a-cities), criado antes desta tabela. Não há `complement`, UF duplicada, tabela de snapshots, `copied_from_address_id` ou campos de autoria. A tabela não usa `SoftDeletes` nem Scout/Searchable; o endereço é removido fisicamente quando seu proprietário é excluído e não há outras referências.
+A cidade é obrigatória e selecionada no [catálogo local](doc:migration-01a-cities), criado antes desta tabela. O campo `complement` é opcional em todos os cadastros com endereço (discente, campus, concedente, proposta de concedente e local de estágio), formatado por `Address::streetLine()` nas telas, recibo, CSV, auditoria e documentos (`ENDERECO` e variáveis `*_COMPLEMENTO`). Não há UF duplicada, tabela de snapshots, `copied_from_address_id` ou campos de autoria. A tabela não usa `SoftDeletes` nem Scout/Searchable; o endereço é removido fisicamente quando seu proprietário é excluído e não há outras referências.
 
 ## Propriedade dos endereços
 

@@ -18,7 +18,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/database/migrations/20
 | `campus_id` | bigint obrigatório, FK para `campuses.id` com `RESTRICT` e índice; escopo imutável após criação. |
 | `document_type` / `document_number` | tipo CPF/CNPJ e número validado pelo cast correspondente, normalizado sem pontuação; nulos em `Draft`, obrigatórios nos demais estados. |
 | `name` | nome ou razão social, obrigatório fora de `Draft`. |
-| `street`, `number`, `neighborhood`, `zip_code` | endereço proposto para CPF; obrigatórios fora de `Draft` para pessoa física e nulos para CNPJ. CEP é validado com `FormatoCep` e guarda oito dígitos em coluna textual. |
+| `street`, `number`, `complement`, `neighborhood`, `zip_code` | endereço proposto para CPF; `street`, `number`, `neighborhood` e `zip_code` são obrigatórios fora de `Draft` para pessoa física e nulos para CNPJ; `complement` é sempre opcional. CEP é validado com `FormatoCep` e guarda oito dígitos em coluna textual. |
 | `city`, `uf`, `city_id` | município e UF obrigatórios fora de `Draft` para ambos os documentos; `city_id` é FK nullable em Draft para `cities.id` com `RESTRICT`, validada contra a UF. |
 | `representative_name` / `representative_role` | obrigatórios fora de `Draft` para CNPJ e nulos para CPF. |
 | `phone` / `email` | obrigatórios fora de `Draft` para CPF e CNPJ; telefone e e-mail validados. |

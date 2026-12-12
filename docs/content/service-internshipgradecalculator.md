@@ -18,7 +18,9 @@ supervisor_grade = round(sum(valor(conceito_1..10)) / 10, 1)
 consolidated_grade = round(supervisor_grade + report_grade + presentation_grade, 1)
 ```
 
-Cada valor de conceito já está na escala do peso do supervisor. Relatório e apresentação também são informados diretamente entre zero e seu peso. Peso zero produz contribuição zero e remove a obrigatoriedade. O serviço retorna consolidação nula enquanto faltar contribuição de peso positivo.
+Cada valor de conceito já está na escala do peso do supervisor. Relatório e apresentação também são informados diretamente entre zero e seu peso. Os três pesos aceitam valores inteiros de **0 a 10** (somando exatamente 10); peso zero produz contribuição zero, dispensa a nota correspondente e não gera divisão por zero. O serviço retorna consolidação nula enquanto faltar contribuição de peso positivo.
+
+O método `previewSupervisorGrade(array $rules, array $criteriaValues)` compartilha a mesma resolução de conceitos e arredondamento de `calculate()` para exibir a média ao vivo no formulário de avaliação do supervisor antes do envio.
 
 ## Erros de domínio
 

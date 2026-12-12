@@ -419,6 +419,21 @@ A representação é uma lista de dois trechos com `text` e `italic`, nunca HTML
 | Disponibilidade | Disponível para template |
 | Exemplo fictício | 10 |
 
+### `${CAMPUS_COMPLEMENTO}`
+
+| Atributo | Contrato |
+| --- | --- |
+| Descrição | Complemento do endereço — campus |
+| Tipo | string |
+| Origem | campuses.address.complement |
+| Snapshot | Endereço histórico independente no estágio, quando DISCENTE/CONCEDENTE; campus é copiado na geração. |
+| Formato | texto |
+| Sensibilidade | institucional |
+| Condição | Campo opcional; vazio quando não informado. |
+| Vazio | Campo opcional; permanece vazio quando não informado. |
+| Disponibilidade | Disponível para template |
+| Exemplo fictício | Bloco A |
+
 ### `${CAMPUS_BAIRRO}`
 
 | Atributo | Contrato |
@@ -524,6 +539,21 @@ A representação é uma lista de dois trechos com `text` e `italic`, nunca HTML
 | Disponibilidade | Disponível para template |
 | Exemplo fictício | 10 |
 
+### `${DISCENTE_COMPLEMENTO}`
+
+| Atributo | Contrato |
+| --- | --- |
+| Descrição | Complemento do endereço — discente |
+| Tipo | string |
+| Origem | internships.studentAddress.complement |
+| Snapshot | Endereço histórico independente no estágio, quando DISCENTE/CONCEDENTE; campus é copiado na geração. |
+| Formato | texto |
+| Sensibilidade | pessoal |
+| Condição | Campo opcional; vazio quando não informado. |
+| Vazio | Campo opcional; permanece vazio quando não informado. |
+| Disponibilidade | Disponível para template |
+| Exemplo fictício | Apto 201 |
+
 ### `${DISCENTE_BAIRRO}`
 
 | Atributo | Contrato |
@@ -628,6 +658,21 @@ A representação é uma lista de dois trechos com `text` e `italic`, nunca HTML
 | Vazio | Se o marcador estiver presente, valor ausente bloqueia a emissão, salvo as exceções de vazio documentadas no fluxo; não se presume zero. |
 | Disponibilidade | Disponível para template |
 | Exemplo fictício | 10 |
+
+### `${CONCEDENTE_COMPLEMENTO}`
+
+| Atributo | Contrato |
+| --- | --- |
+| Descrição | Complemento do endereço — concedente |
+| Tipo | string |
+| Origem | internships.workplaceAddress.complement |
+| Snapshot | Endereço histórico independente no estágio, quando DISCENTE/CONCEDENTE; campus é copiado na geração. |
+| Formato | texto |
+| Sensibilidade | pessoal ou empresarial |
+| Condição | Campo opcional; vazio quando não informado. |
+| Vazio | Campo opcional; permanece vazio quando não informado. |
+| Disponibilidade | Disponível para template |
+| Exemplo fictício | Sala 304 |
 
 ### `${CONCEDENTE_BAIRRO}`
 

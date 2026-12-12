@@ -29,11 +29,14 @@ source_refs:
 | `job_role` / `experience_time` | Cargo obrigatório no envio com carga cumprida; tempo de experiência obrigatório somente no ramo sem formação. |
 | Dez colunas de critérios | Conceitos de `EvaluationConcept`, obrigatórios no envio com carga cumprida e nulos no ramo “Não”. |
 | Quatro colunas de comentários | Pareceres opcionais, cada um em `text` nullable. |
-| `hours_requirement_met`      | boolean nullable no preenchimento parcial; obrigatório no envio e precisa ser `true` para aprovação. |
+| `hours_requirement_met`      | boolean nullable no preenchimento parcial; obrigatório no envio. Quando `true`, aprovar conclui o estágio; quando `false`, o Setor pode devolver ou aceitar para prorrogar o término previsto. |
 | `estimated_hours_remaining`  | smallint nullable; horas informadas pelo supervisor, positivas e limitadas à carga exigida no snapshot; obrigatório no envio do ramo “Não”. |
 | `submitted_at`               | Preenchido quando o rascunho é congelado e enviado.                           |
 | `reviewed_at`                | Preenchido quando o Setor de Estágio aprova ou devolve.                       |
+| `reviewed_by_affiliation_id` | FK nullable (`nullOnDelete`) para o vínculo do Setor que aprovou ou devolveu. |
 | `review_notes`               | Justificativa nullable, obrigatória na devolução.                             |
+| `extended_from_end_date`     | `date` nullable; término previsto anterior quando o Setor aceita avaliação com carga faltante. |
+| `extended_to_end_date`       | `date` nullable; novo término previsto após prorrogação pelo saldo de horas faltantes. |
 | `cancelled_at` / `cancellation_reason` | Nulos até o cancelamento; motivo obrigatório e sem exclusão física. |
 | timestamps                   | Auditoria técnica; ações relevantes também devem ir para o Activity Log.      |
 
@@ -66,14 +69,15 @@ A Action `PrepareSupervisorEvaluationReference` prepara uma cópia explícita do
 
 No envio, `hours_requirement_met` é obrigatório; a edição em `Returned` pode ser salva parcialmente e o cancelamento preserva esse conteúdo. Quando for falso, somente `estimated_hours_remaining` é preenchido: obrigatório, positivo e limitado à carga exigida no snapshot. Os demais campos da resposta ficam nulos. A identificação do discente vem do estágio, não de texto livre na avaliação.
 
-`reviewed_at` registra quando o Setor de Estágio devolveu ou aprovou a avaliação. Não há `reviewed_by_affiliation_id`: as alterações Eloquent já registram no Activity Log o vínculo ativo como *causer* e a conta nos metadados. A revisão usa `SupervisorEvaluationPolicy` e `ManageSupervisorEvaluation`, com autoria do vínculo validado e bloqueado na transação.
+`reviewed_at` e `reviewed_by_affiliation_id` registram quando e qual vínculo do Setor de Estágio devolveu ou aprovou a avaliação. Além dessas colunas, as alterações Eloquent continuam registrando no Activity Log o vínculo ativo como *causer* e os metadados da decisão. Na aceitação com carga faltante, `extended_from_end_date` e `extended_to_end_date` preservam a prorrogação na própria avaliação, o evento `incomplete_hours_accepted` é gravado no `activity_log` e o snapshot completo do cálculo é salvo no **Histórico de cálculos** do estágio (`end_date_calculated`). A revisão usa `SupervisorEvaluationPolicy` e `ManageSupervisorEvaluation`, com autoria do vínculo validado e bloqueado na transação.
 
 ## Regras de ciclo e validade
 
 - O supervisor pode salvar o mesmo `Draft` quantas vezes precisar antes do envio.
 - `Draft` e a edição em `Returned` aceitam preenchimento parcial. O envio exige os campos do ramo escolhido. Em “Não”, somente horas faltantes; em “Sim”, qualificação e dez critérios, com comentários opcionais.
 - `Submitted` e `Approved` bloqueiam edição. `Returned` reabre o mesmo registro para edição completa e novo envio.
-- O Setor de Estágio pode aprovar ou devolver, mas não editar a resposta do supervisor. Se `hours_requirement_met` for falso, deve devolver com motivo; não pode aprovar.
+- O Setor de Estágio pode aprovar ou devolver, mas não editar a resposta do supervisor. Quando `hours_requirement_met` for falso, há duas opções: **devolver com justificativa** (sem alterar a data final) ou **aceitar e prorrogar estágio**, que aprova a avaliação, mantém o estágio *Em andamento*, prorroga `projected_end_date` pelo saldo `estimated_hours_remaining` (respeitando jornada vigente, feriados, pausas e exceções via `ProjectInternshipEndDate::projectFromDate()`), registra a auditoria e grava o snapshot no histórico de cálculos.
+- O supervisor visualiza a média calculada ao vivo durante o preenchimento dos critérios via `InternshipGradeCalculator::previewSupervisorGrade()` (mesma regra do servidor, respeitando peso zero).
 - O supervisor pode cancelar um `Submitted` ou `Returned`; `Cancelled` preserva os dados e exige motivo.
 - A avaliação vigente é o `Approved` mais recente por `submitted_at` e `id`.
 - Um envio pendente, devolvido ou cancelado não substitui a avaliação vigente anterior.

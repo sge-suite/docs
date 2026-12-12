@@ -26,6 +26,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/database/migrations/20
 | `legal_representative_position`       | `varchar(255)`, obrigatório no cadastro; cargo exibido no documento. |
 | `insurance_company_name`             | `varchar(255)`, obrigatório no cadastro. |
 | `insurance_policy_number`            | `varchar` padrão do Laravel, obrigatório no cadastro. |
+| `min_start_lead_days`                | `integer` sem sinal, default `7`; prazo mínimo em dias corridos entre o envio da solicitação e a data de início do estágio (0 a 365). |
 | `deactivated_at`                      | `timestamp(0)` nullable e indexado; desativa o campus e bloqueia alterações em seus recursos. |
 | timestamps                            | `timestamp(0)` para criação e atualização; não há `deleted_at`. |
 
@@ -41,7 +42,7 @@ Campus inativo permanece consultável para leitura autorizada e sua tela global 
 
 Os campos cadastrais acima são obrigatórios no Model, nos Form Requests e na migration original. `internship_office_email` aceita até 254 caracteres, é validado como e-mail e normalizado com trim e letras minúsculas. O CEP do endereço também é obrigatório, validado com `FormatoCep` do PT-BR Validator e armazenado somente com oito dígitos. Se uma atualização enviar endereço, deve incluir CEP; atualizações de outros dados podem omitir o endereço. Atualizações parciais continuam permitidas, mas não podem limpar esses campos. `CampusFactory` fornece e-mail institucional, representante e seguro completos; mantém os estados `withInsurance()` e `deactivated()`.
 
-O Setor de Estágio do campus consulta e altera esse endereço pela tela **Meu campus**, limitado ao próprio vínculo ativo e selecionado; o Administrador do Sistema administra o campo na gestão global do campus. O endereço também é exibido como contato copiável nos formulários de abertura e avaliação do supervisor. Esse campo não substitui atualmente o e-mail individual usado como destinatário das notificações.
+O Setor de Estágio do campus consulta e altera esses dados e o prazo mínimo de antecedência (`min_start_lead_days`, padrão `7` dias corridos, com fallback em `config/internships.php`) pela tela **Meu campus**, limitado ao próprio vínculo ativo e selecionado; o Administrador do Sistema administra os campos na gestão global do campus. `InternshipStartLeadTime` centraliza o cálculo da data mínima, o texto auxiliar e as mensagens de validação no formulário do discente e no envio. O e-mail institucional do Setor também é exibido como contato copiável nos formulários de abertura e avaliação do supervisor. Esse campo não substitui atualmente o e-mail individual usado como destinatário das notificações.
 
 `Campus` usa Scout com Meilisearch para busca tolerante a erros pelo nome. O índice contém apenas ID, nome e `deactivated_at`; a situação é filtrada no próprio mecanismo de busca. A sincronização usa fila após o commit, evitando publicar registros descartados. O índice é auxiliar: a persistência, a autorização e a auditoria continuam no PostgreSQL. Pode haver um intervalo entre a gravação e a atualização da busca.
 

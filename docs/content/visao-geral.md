@@ -61,7 +61,7 @@ Durante o estágio, o Setor registra pausas, acompanha a execução e pode trata
 
 O supervisor preenche a avaliação quando ela é disponibilizada. O orientador registra as notas de relatório e apresentação. Esses registros acompanham a parte acadêmica do estágio.
 
-O estágio é concluído quando sua carga horária é integralmente cumprida. A previsão de término serve como referência de planejamento e não substitui essa confirmação.
+O estágio é concluído quando sua carga horária é integralmente cumprida. A previsão de término é referência de planejamento e não substitui essa confirmação.
 
 ## Avisos e histórico
 

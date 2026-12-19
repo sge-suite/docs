@@ -165,7 +165,7 @@ A remoção de endereços é compartilhada por Campus, Concedente, dados pessoai
 
 ## Histórico de auditoria nas telas de detalhes
 
-Além do índice compartilhado **Auditoria**, o histórico relacionado aparece nos detalhes dos recursos autorizados ao perfil: campus para Administrador do Sistema; Meu campus, cursos, tipos de estágio e partes concedentes para Setor de Estágio; contas e vínculos locais conforme o escopo de cada perfil. A lista de uma concedente ou campus inclui também eventos do respectivo endereço e identifica o cadastro proprietário, mesmo após substituição ou exclusão do endereço. O Setor não consulta outro campus; o Administrador não ganha acesso a cadastros locais de cursos, tipos ou concedentes por meio da auditoria.
+Além do índice compartilhado **Auditoria**, o histórico relacionado aparece nos detalhes dos recursos autorizados ao perfil: campus para Administrador do Sistema; Meu campus, cursos, tipos de estágio e partes concedentes para Setor de Estágio; contas e vínculos locais conforme o escopo de cada perfil. A lista de uma concedente ou campus inclui também eventos do respectivo endereço e identifica o cadastro proprietário, mesmo após substituição ou exclusão do endereço. O Setor não consulta outro campus; o Administrador não ganha acesso a cadastros locais de cursos, tipos ou concedentes pela auditoria.
 
 ## Filtros dos índices administrativos
 

@@ -14,7 +14,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/app/Enums/BrazilianSta
 
 Os valores persistidos são as siglas oficiais em maiúsculas. `label()` apresenta o nome da unidade federativa em português e `options()` serve diretamente aos campos de seleção.
 
-O model `City` persiste `state` como sigla e o expõe como `BrazilianState` por meio do cast Eloquent. A validação do `CitySeeder` aceita somente as 27 siglas definidas neste enum.
+O model `City` persiste `state` como sigla e o expõe como `BrazilianState` pelo cast Eloquent. A validação do `CitySeeder` aceita somente as 27 siglas definidas neste enum.
 
 | Case | Valor | Rótulo |
 | --- | --- | --- |

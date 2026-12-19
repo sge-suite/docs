@@ -61,7 +61,7 @@ Consulte os requisitos oficiais de servidor em [Laravel 13 — Deployment](https
 
 ### 3.1. PostgreSQL 18
 
-O SGE **exige PostgreSQL** — inclusive há proteção em `AppServiceProvider` bloqueando migrations em outros drivers.
+O SGE **exige PostgreSQL**. O `AppServiceProvider` bloqueia migrations em outros drivers.
 
 1. Instale o PostgreSQL 18 pelo repositório oficial PGDG ([PostgreSQL Downloads](https://www.postgresql.org/download/)).
 2. Crie usuário dedicado e banco com encoding `UTF8`:
@@ -199,7 +199,7 @@ BACKUP_NOTIFICATION_EMAIL=ti@sua-instituicao.edu.br
 ```
 
 > [!warning] `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true` e `BACKUP_ARCHIVE_PASSWORD`
-> Em produção, `APP_DEBUG` **deve** ser `false` para não vazar variáveis de ambiente e stack traces (também forçado em código via `config/app.php`). Com HTTPS ativo, mantenha `SESSION_SECURE_COOKIE=true` e `SESSION_ENCRYPT=true`. Além disso, `BACKUP_ARCHIVE_PASSWORD` é **obrigatório** em produção: o SGE recusa gerar backups (`backup:run` e `RunSystemBackup`) sem criptografia AES-256 configurada.
+> Em produção, `APP_DEBUG` **deve** ser `false` para não vazar variáveis de ambiente e stack traces (também forçado em código via `config/app.php`). Com HTTPS ativo, mantenha `SESSION_SECURE_COOKIE=true` e `SESSION_ENCRYPT=true`. `BACKUP_ARCHIVE_PASSWORD` é **obrigatório** em produção: o SGE recusa gerar backups (`backup:run` e `RunSystemBackup`) sem criptografia AES-256 configurada.
 
 ---
 

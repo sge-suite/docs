@@ -40,7 +40,7 @@ A auditoria e o histórico de e-mails compartilham telas entre Administrador do 
 - [x] Aplicar `CpfCast` no estado atual.
 - [x] Criar relações com `Affiliation` e `UserPersonalData` e habilitar notificações nativas do Laravel. A conta não possui relação direta com `EmailMessage`; seu histórico é separado.
 - [x] Manter CPF em `$fillable`, docblock e casts de `User`.
-- [x] Disponibilizar configuração própria de dados pessoais de Discente e Supervisor por meio do perfil único da conta, com campos restritos ao vínculo ativo selecionado.
+- [x] Disponibilizar configuração própria de dados pessoais de Discente e Supervisor no perfil único da conta, com campos restritos ao vínculo ativo selecionado.
 - [ ] Testar conta sem dados pessoais completos.
 - [ ] Testar conta com múltiplos vínculos em PostgreSQL.
 - [x] Permitir a administração de nome, CPF e e-mail de login por `UserController`, preservando as notificações de troca de e-mail e a auditoria sem senha.

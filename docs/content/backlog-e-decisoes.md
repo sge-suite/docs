@@ -51,7 +51,7 @@ As decisões abaixo são preservadas como registro. As notas de pendências de D
 ### D-006 — Canvas espacial para diagramas Mermaid
 
 - **Status:** definido.
-- **Decisão:** manter os diagramas Mermaid em notas Markdown independentes e organizá-los em um canvas específico por meio de cards de arquivo.
+- **Decisão:** manter os diagramas Mermaid em notas Markdown independentes e organizá-los em um canvas específico com cards de arquivo.
 - **Motivo:** preserva a renderização e a exportação dos diagramas, ao mesmo tempo que permite organizar fontes e artefatos no repositório.
 
 ### D-007 — Canvas do fluxograma com cards padronizados

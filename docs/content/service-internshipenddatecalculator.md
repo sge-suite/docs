@@ -35,7 +35,7 @@ Essa validação é aplicada ao preenchimento da jornada e ao salvamento/envio d
 
 O cálculo ocorre no envio e no aceite da solicitação. A Action `ProjectInternshipEndDate` também atualiza e persiste a previsão ao salvar alterações relevantes do estágio, pausas ou exceções de calendário (e na edição a prévia é atualizada ao vivo via `wire:model.live`). A conferência do aditivo assinado integra a nova vigência e o recálculo na mesma transação. Novos cálculos salvos possuem entradas completas e revisão do algoritmo no evento imutável `end_date_calculated`.
 
-Além disso, `ProjectInternshipEndDate::projectFromDate()` atende dois fluxos de recálculo a partir de uma data específica e de uma quantidade de horas restantes (margem `0`, respeitando jornada vigente, feriados, pausas e exceções):
+`ProjectInternshipEndDate::projectFromDate()` também atende dois fluxos de recálculo a partir de uma data específica e de uma quantidade de horas restantes (margem `0`, respeitando jornada vigente, feriados, pausas e exceções):
 - **Botão "Recalcular data de término"** no detalhe do estágio (`ManageInternship`, operação `recalculate_remaining`), registrando `end_date_recalculated_from_remaining_hours` e o `calculationSnapshot` reproduzível.
 - **Aceitar avaliação com carga horária faltante** (`ManageSupervisorEvaluation`), prorrogando `projected_end_date` a partir do dia seguinte ao término atual e gravando `incomplete_hours_accepted` + `calculationSnapshot`.
 

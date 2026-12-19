@@ -90,7 +90,7 @@ Seguindo os limites do SGE legado, o botão **Exportar CSV** (`InternshipCsvCont
 - **Coordenador de Curso:** exporta os estágios visíveis ao vínculo (cursos coordenados e próprios orientandos no campus) conforme os filtros ativos.
 - **Orientador:** exporta os estágios dos próprios orientandos conforme os filtros ativos.
 
-Além disso, em **Partes concedentes**, o **Setor de Estágio** dispõe do botão **Exportar CSV** (`GrantingPartyCsvController`, rota `granting-parties.export`), que exporta `partes-concedentes.csv` com as 4 colunas de contato do legado (**Nome/Razão Social**, **Cidade**, **Telefone**, **Email**), respeitando todos os filtros ativos da listagem (`GrantingPartyListing`).
+Em **Partes concedentes**, o **Setor de Estágio** também dispõe do botão **Exportar CSV** (`GrantingPartyCsvController`, rota `granting-parties.export`), que exporta `partes-concedentes.csv` com as 4 colunas de contato do legado (**Nome/Razão Social**, **Cidade**, **Telefone**, **Email**), respeitando todos os filtros ativos da listagem (`GrantingPartyListing`).
 
 O CSV de estágios mantém as 14 colunas do legado, nesta ordem.
 

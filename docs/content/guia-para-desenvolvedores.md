@@ -146,7 +146,7 @@ Ao editar ou criar qualquer arquivo, consulte sempre os arquivos vizinhos da mes
 
 ## 4. De onde vêm os dados e como o sistema funciona por dentro
 
-Para dar manutenção sem quebrar regras de negócio, é fundamental compreender **5 pilares** do fluxo de dados do SGE:
+Para dar manutenção sem quebrar regras de negócio, conheça os **5 pilares** do fluxo de dados do SGE:
 
 ### 4.1. Conta (`User`) vs. Vínculo ativo (`Affiliation`)
 
@@ -154,7 +154,7 @@ No SGE, uma mesma pessoa (`users`, identificada pelo CPF e e-mail de login) pode
 
 - **Toda permissão e listagem depende do vínculo ativo selecionado na sessão**, e não apenas do `User` logado.
 - O serviço `App\Support\ActiveAffiliationContext` (com escopo por requisição) recupera e valida na sessão qual `Affiliation` está ativo (`$context->resolve(auth()->user(), session())`), enquanto `StudentInternshipContext` fornece o recorte para consultas acadêmicas/discentes.
-- Cada página Livewire guarda `#[Locked] public int $affiliationId;` no `mount()` e confere no `hydrate()` se o vínculo da sessão não mudou — impedindo que uma aba antiga execute ações com permissões de outro perfil.
+- Cada página Livewire guarda `#[Locked] public int $affiliationId;` no `mount()` e confere no `hydrate()` se o vínculo da sessão não mudou. Isso impede que uma aba antiga execute ações com permissões de outro perfil.
 
 ### 4.2. Caminho de uma requisição (Rota → Policy → Livewire → Action → Model)
 

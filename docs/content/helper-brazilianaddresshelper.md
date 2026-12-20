@@ -20,7 +20,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/app/Helpers/BrazilianA
 - [x] Implementar formatação de CEP com oito dígitos.
 - [x] Reutilizar [DigitsHelper](doc:helper-digitshelper).
 - [x] Expor `formatCep()` como fachada global.
-- [ ] Cobrir CEP mascarado, vazio e inválido em teste unitário direto.
+- Cobrir CEP mascarado, vazio e inválido em teste unitário direto (implementação concluída; lacuna apenas de teste unitário em `tests/Unit/`).
 
 ## Relacionamentos
 

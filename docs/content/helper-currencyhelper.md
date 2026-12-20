@@ -32,9 +32,9 @@ Exemplo esperado em `pt_BR`: `formatCurrency(1234.5)` → `R$ 1.234,50`, conform
 - [x] Implementar `format()` com `Number::currency`.
 - [x] Tratar `null` como zero.
 - [x] Expor `formatCurrency()` em `app/helpers.php`.
-- [ ] Cobrir o helper diretamente com testes de BRL, locale alternativo, zero, negativo e `null`.
-- [ ] Confirmar se falha deve retornar `''` ou gerar erro observável.
-- [ ] Documentar o formato monetário adotado no domínio quando valores forem adicionados.
+- [x] Retornar `''` quando `Number::currency()` retorna `false`.
+- [x] Adotar formato decimal de 2 casas nos campos monetários do domínio (`grant_value`, `transportation_allowance`).
+- Cobrir o helper diretamente com testes unitários em `tests/Unit/` para BRL, locale alternativo, zero, negativo e `null` (implementação concluída; lacuna apenas de teste unitário direto).
 
 ## Relacionamentos
 

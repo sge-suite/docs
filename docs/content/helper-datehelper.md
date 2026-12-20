@@ -36,13 +36,13 @@ Classe final para apresentação de `string|DateTimeInterface|null`. Toda data n
 
 ## Checklist
 
-- [x] Implementar os seis formatos.
+- [x] Implementar os sete formatos.
 - [x] Tratar `null` com placeholder `-`.
-- [x] Aplicar timezone configurado.
+- [x] Aplicar timezone configurado (`APP_TIMEZONE=America/Sao_Paulo` e `APP_LOCALE=pt_BR` já estão configurados).
 - [x] Expor funções correspondentes em `app/helpers.php`.
-- [ ] Testar `DateTimeImmutable` e conversão de UTC para `America/Sao_Paulo`.
-- [ ] Adicionar testes para mês por extenso, relativo, entrada inválida e mudança de timezone.
-- [ ] Confirmar locale de `Carbon` em todos os ambientes.
+- Testar `DateTimeImmutable` e conversão de UTC para `America/Sao_Paulo` (lacuna de teste unitário direto).
+- Adicionar testes para mês por extenso, relativo, entrada inválida e mudança de timezone (lacuna de teste unitário direto).
+- [x] Configurar locale de `Carbon` com `APP_LOCALE=pt_BR` e timezone `America/Sao_Paulo`.
 
 ## Relacionamentos
 

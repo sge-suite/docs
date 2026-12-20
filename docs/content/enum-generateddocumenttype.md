@@ -36,11 +36,10 @@ Esta regra não amplia acesso entre campi nem concede manutenção global a novo
 - [x] Definir catálogo e nomes conforme a decisão aprovada.
 - [x] Definir que aditivo não terá entidade própria inicialmente.
 - [x] Criar enum string e rótulos.
-- [x] Implementar `options()` e `values()`.
+- [x] Implementar `options()`.
 - [x] Adicionar cast em `DocumentTemplate`.
 - [x] Impedir segundo template lógico de atestado no sistema, inclusive por conversão de tipo, preservando o cadastro desativado e o versionamento do arquivo.
 - [x] Adicionar cast em `GeneratedDocument`.
 - [x] Usar o enum na [migration de generated_documents](doc:migration-16-generated-documents).
 - [x] Validar no Model as combinações de tipo, origem e status.
-- [ ] Testar todos os cases, valores, opções, rótulos e conversão de valores.
-- [ ] Validar a emissão do documento principal na preparação para produção.
+- Validar a emissão do documento principal e a conversão de valores na preparação para produção (atualmente não há testes unitários dedicados de enums).

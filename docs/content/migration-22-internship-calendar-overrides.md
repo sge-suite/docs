@@ -10,7 +10,7 @@ related: migration-15-internships, migration-22-holidays, migration-base-04-acti
 source_refs:
 ---
 > [!success] Estado
-> Migration, Model, factory, relação e unicidade por estágio/data implementados. Autorização e recálculo da previsão permanecem no fluxo funcional.
+> Migration, Model, factory, relação e unicidade por estágio/data implementados. Autorização e recálculo da previsão estão implementados (`InternshipPolicy::manageCalendar`, `ManageInternship`).
 
 ## Contrato
 
@@ -31,6 +31,6 @@ Uma exceção não modifica `holidays` e não é um escopo territorial. O cálcu
 
 - [x] Criar migration com `UNIQUE (internship_id, date)` e `RESTRICT`.
 - [x] Criar Model, factory, relação, validações e Activity Log.
-- [ ] Criar Policy e autorização exclusiva do Setor de Estágio.
-- [ ] Recalcular a previsão após alteração autorizada.
-- [ ] Na preparação para produção, validar liberação de feriado, bloqueio de dia comum e datas duplicadas no fluxo de cálculo, além das regras do registro e da unicidade.
+- [x] Criar Policy e autorização exclusiva do Setor de Estágio (`InternshipPolicy::manageCalendar`).
+- [x] Recalcular a previsão após alteração autorizada (`ManageInternship`).
+- Na preparação para produção, validar liberação de feriado, bloqueio de dia comum e datas duplicadas no fluxo de cálculo, além das regras do registro e da unicidade.

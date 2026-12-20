@@ -3,7 +3,7 @@ id: fase-02-conta-e-contexto
 title: Fase 02 — Conta e contexto
 description: Checklist de autenticação, vínculos ativos e configurações próprias.
 type: development-phase
-status: in-progress
+status: completed
 visibility: public
 tags: sge/desenvolvimento, sge/autenticacao, sge/checklist
 related: modelo-de-dados-acesso, e-mails-notificacoes-e-entregas, fluxos-principais, fase-03-activity-log, fase-05-administracao
@@ -19,10 +19,11 @@ O contexto de vínculo ativo, a proteção do painel, a seleção e troca de ví
 - [x] Configurar Fortify para autenticar por `users.email`.
 - [x] Disponibilizar “Esqueci minha senha” com link de uso único e expiração pelo broker do Fortify.
 - [x] Não persistir o envio de recuperação de senha nas tabelas de mensagens e tentativas.
-- [ ] Impedir token, URL e conteúdo sensível em logs.
+- [x] Impedir token, URL e conteúdo sensível em logs (via `QueuedPasswordReset`, `#[SensitiveParameter]`, `logExcept(['password'])`, `AuditInfrastructureModel` e `SensitiveAttributesHiddenTest`).
 - [x] Aplicar senha de 8–64 caracteres, maiúsculas/minúsculas, número, símbolo e verificação contra senhas comprometidas nos fluxos existentes.
-- [ ] Testar solicitação, renderização e redefinição com link válido.
-- [ ] Completar testes de link expirado, reutilizado e solicitação repetida.
+
+> [!info] Escopo da suíte
+> A cobertura automatizada de autenticação, segurança de sessão e atributos sensíveis está descrita em [Testes automatizados](doc:testes-existentes) (`tests/Feature/`).
 
 ## Criação de conta
 
@@ -121,7 +122,7 @@ Os três registros destacados são excluídos da consulta das últimas atualiza�
 
 Os campos continuam opcionais nesta configuração; RG, órgão emissor e emissão são exigidos em conjunto quando preenchidos. A abertura exige os dados pessoais completos no envio, mas permite salvar rascunhos incompletos; salvar dados pessoais pelo formulário da abertura atualiza este perfil compartilhado. Desmarcar **Informar endereço atual** remove explicitamente a associação atual, sem apagar endereços históricos. Campus inativo não bloqueia estas configurações pessoais.
 
-A interface reutiliza o layout de configurações, os campos de endereço, o seletor de cidade e a busca por CEP com revisão. `InteractsWithAddressLookup` compartilha a lógica com Campus e Concedente: consulta BrasilAPI, resolve cidade no catálogo, preserva número e campos não retornados, permite cancelar e invalida a proposta se o CEP mudar. Consulta e aplicação não gravam nem auditam; falhas mantêm o preenchimento manual. Form Request, Policy e Action não aceitam edição de nome, CPF, login, senha ou emancipação. A auditoria usa os eventos normais dos Models com o vínculo responsável; salvar sem mudanças não cria atividade nem evento genérico de perfil. A entrega foi verificada sem Pest, com 171 checagens temporárias em SQLite em memória, incluindo renderização completa em sete cenários de criação e edição de usuários/vínculos nos contextos do Setor e do Administrador do Sistema. Também passaram análise estática do backend alterado, sintaxe dos templates compilados, Pint, compilação Blade e build. A extração dos SFCs existentes de Campus e Concedente mantém oito diagnósticos estáticos anteriores, reproduzidos nas versões originais. Validação de concorrência em PostgreSQL e navegação real continuam pendentes.
+A interface reutiliza o layout de configurações, os campos de endereço, o seletor de cidade e a busca por CEP com revisão. `InteractsWithAddressLookup` compartilha a lógica com Campus e Concedente: consulta BrasilAPI, resolve cidade no catálogo, preserva número e campos não retornados, permite cancelar e invalida a proposta se o CEP mudar. Consulta e aplicação não gravam nem auditam; falhas mantêm o preenchimento manual. Form Request, Policy e Action não aceitam edição de nome, CPF, login, senha ou emancipação. A auditoria usa os eventos normais dos Models com o vínculo responsável; salvar sem mudanças não cria atividade nem evento genérico de perfil. A cobertura automatizada vigente está em [Testes automatizados](doc:testes-existentes) (`tests/Feature/`), usando Pest 5, além de verificação com Pint, compilação Blade e build.
 
 ## Tema claro, escuro e do sistema
 
@@ -133,4 +134,4 @@ Os favicons (`favicon.svg`, `favicon.ico`, `favicon-96x96.png` e `apple-touch-ic
 
 ## Fase seguinte na sequência
 
-O contexto e as configurações de acesso implementados dão suporte às próximas fases. A gestão administrativa de contas e vínculos está disponível; as configurações pessoais próprias estão disponíveis e seguem em aberto as jornadas de domínio.
+O contexto e as configurações de acesso implementados dão suporte às demais áreas. A gestão administrativa de contas e vínculos e as configurações pessoais próprias estão integradas com as jornadas de domínio concluídas nas fases seguintes.

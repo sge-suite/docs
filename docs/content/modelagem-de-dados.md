@@ -53,7 +53,7 @@ Detalhes dos contratos: [granting_parties](doc:migration-12-granting-parties), [
 
 ## Execução do estágio
 
-Depois do aceite, o estágio concentra a jornada inicial, pausas, exceções de calendário, o cálculo baseado no calendário nacional/estadual/municipal aplicável ao endereço histórico do local de trabalho, pedidos de cancelamento e avaliação do supervisor. A tabela para novas vigências de jornada existe, mas sua integração após aditivo assinado permanece pendente.
+Depois do aceite, o estágio concentra a jornada inicial, pausas, exceções de calendário, o cálculo baseado no calendário nacional/estadual/municipal aplicável ao endereço histórico do local de trabalho, pedidos de cancelamento e avaliação do supervisor. Novas vigências de jornada por aditivo assinado são aplicadas e recalculam a previsão.
 
 {{diagram:modelo-nucleo-execucao}}
 

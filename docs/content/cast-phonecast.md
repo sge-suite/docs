@@ -10,7 +10,7 @@ related: migration-02-user-personal-data, casts, helper-digitshelper
 source_refs: https://github.com/sge-suite/sge/blob/master/app/Casts/PhoneCast.php
 ---
 > [!success] Estado atual
-> Implementado em `app/Casts/PhoneCast.php` e usado por `UserPersonalData::$phone`, `Campus::$phone` e `GrantingParty::$phone`.
+> Implementado em `app/Casts/PhoneCast.php` e usado por `UserPersonalData::$phone`, `Campus::$phone`, `GrantingParty::$phone`, `GrantingPartyRegistrationRequest::$phone` e `SupervisorRegistrationRequest::$phone` (além da validação via `set()` em `GrantingPartyValidationRules`, `OwnPersonalDataValidationRules`, `CampusFormRequest` e `GrantingPartyImportValidator`).
 
 ## Responsabilidade
 
@@ -28,6 +28,8 @@ source_refs: https://github.com/sge-suite/sge/blob/master/app/Casts/PhoneCast.ph
 A coluna `user_personal_data.phone` é `varchar(255)`; o cast define o formato aceito e não impõe limite próprio de tamanho textual.
 
 ## Testes
+
+Não há cobertura unitária direta para `PhoneCast` em `tests/` (lacuna de teste atual).
 
 
 ## Relacionamentos

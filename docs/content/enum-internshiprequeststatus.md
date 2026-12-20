@@ -48,12 +48,12 @@ O discente consulta uma lista das próprias solicitações, com status e última
 
 ## Checklist de implementação
 
-- [x] Criar enum string, rótulos, `options()` e `values()`.
+- [x] Criar enum string, rótulos e `options()`.
 - [x] Adicionar cast em `InternshipRequest`.
 - [x] Usar o valor inicial do enum na [migration de internship_requests](doc:migration-19-internship-requests).
 - [x] Implementar guardas de transição e Policies do discente e do Setor.
-- [ ] Testar cases, valores, rótulos e opções.
-- [ ] Testar primeiro envio, pendência, reenvio, aceite inicial, reaprovação e desistência no fluxo de domínio.
+- Testar cases, valores, rótulos e opções.
+- Testar primeiro envio, pendência, reenvio, aceite inicial, reaprovação e desistência no fluxo de domínio.
 
 ## Referências
 

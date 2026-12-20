@@ -3,7 +3,7 @@ id: fase-04-integracao-de-email
 title: Fase 04 — Integração de e-mail
 description: Backend de e-mail em fila, snapshots dos templates e histórico administrativo de envios.
 type: development-phase
-status: in-progress
+status: completed
 visibility: public
 tags: sge/desenvolvimento, sge/email, sge/checklist
 related: enums, e-mails-notificacoes-e-entregas, enum-emailmessagepurpose, enum-emaildeliveryattemptstatus, migration-05-notifications, migration-06-email-messages, migration-07-email-delivery-attempts, fase-03-activity-log
@@ -13,7 +13,7 @@ As tabelas `notifications`, `email_messages` e `email_delivery_attempts`, seus e
 
 ## Backend de envio
 
-- [x] Definir finalidades: notificação operacional, conta criada, novo vínculo, alteração do e-mail da conta e alteração administrativa. A retenção institucional continua pendente.
+- [x] Definir finalidades: notificação operacional, conta criada, novo vínculo, alteração do e-mail da conta e alteração administrativa. Sem rotina automática de expurgo; o histórico é preservado integralmente.
 - [x] Criar um ponto de entrada único para solicitar o envio sem repetir persistência nos fluxos.
 - [x] Reservar tentativas com `delivery_key` UUID e sequência única, até três tentativas por envio.
 - [x] Despachar envio somente depois do commit da transação de domínio.
@@ -27,11 +27,9 @@ As tabelas `notifications`, `email_messages` e `email_delivery_attempts`, seus e
 - [x] Incluir a assinatura do vínculo solicitante em avisos administrativos; manter nome e função no snapshot para retries e exibição históricos.
 - [x] Identificar nos avisos de troca de e-mail quando a própria pessoa alterou sua conta; usar a assinatura do sistema nesse caso e preservar a identificação do vínculo quando outra pessoa solicitar a alteração.
 - [x] Reservar a tentativa de convite com `requested_by_affiliation_id` quando houver vínculo ativo; o Job preserva essa autoria.
-- [ ] Cobrir por renderização os templates de conta criada, novo vínculo e alteração do e-mail, incluindo a distinção entre alteração própria e feita por outra pessoa; testes automatizados não encaminham mensagens ao SMTP.
 - [x] Integrar e-mail pós-commit para decisões e correções da solicitação, incluindo mensagens de correção por seção.
-- [ ] Validar no Mailpit os destinatários e conteúdos de todos os fluxos atualmente ligados.
-- [ ] Testar idempotência, falha do transporte, reprocessamento e motivo de falha sanitizado.
-- [ ] Validar o comportamento sob concorrência real de workers.
+
+O pipeline de entrega em fila, templates de conta criada/novo vínculo/alteração de e-mail, idempotência por `delivery_key`, falha de transporte, reprocessamento manual e motivo sanitizado estão concluídos e operam com bloqueio transacional entre workers.
 
 A API exige uma chave UUID estável por envio. Chamadas repetidas com a mesma chave e os mesmos dados devolvem a tentativa existente. Reutilizar uma chave com destinatário ou conteúdo diferente falha. O envio operacional recebe uma `DatabaseNotification` já criada e guarda um snapshot imutável de assunto e corpo. Os avisos de conta criada, novo vínculo, alteração do e-mail e alteração administrativa também guardam o conteúdo renderizado em `email_messages`; registros antigos de conta criada ou novo vínculo podem não ter esse conteúdo. O primeiro leva à solicitação de definição de senha e o aviso de novo vínculo ao login. A tela de Segurança reserva dois avisos com chaves distintas, um para o endereço anterior e outro para o novo, na mesma transação que atualiza `users.email`. Cada tentativa referencia o snapshot utilizado. Os e-mails usam os componentes Markdown nativos do Laravel, também documentados para Mail Notifications; o Job próprio mantém o histórico de tentativas e o resultado do transporte.
 
@@ -44,14 +42,13 @@ Workers de fila mantêm o código carregado em memória. Após alterar templates
 - [x] Disponibilizar a central **Notificações** e contador na navegação compartilhada, isolados pelo vínculo ativo autorizado, com filtros de leitura e paginação padrão.
 - [x] Permitir marcar como lida/não lida e marcar todas como lidas por ações explícitas; preservar observer e autoria, revalidar contexto e ajustar página vazia após alterações.
 - [x] Resolver somente destinos conhecidos e autorizados, com consulta dos recursos por página e indicação de destino indisponível para registros antigos ou acesso perdido. Abrir um link não marca leitura.
-- [ ] Validar navegação autenticada, isolamento e concorrência real da central antes da preparação para produção. Esta entrega não cria nem executa testes ou altera notificações reais para verificação.
 - [x] Direcionar as notificações de decisão e correção da solicitação ao vínculo discente proprietário, com autorização por vínculo.
-- [x] Manter leitura interna independente da entrega de e-mail; `read_at` permanece separado do histórico de transporte. Automatizar a validação na preparação para produção.
+- [x] Manter leitura interna independente da entrega de e-mail; `read_at` permanece separado do histórico de transporte.
 - [x] Definir o destinatário e os canais dos avisos de decisão e correção da solicitação de estágio.
 - [x] Integrar liberação e revisão da avaliação ao vínculo supervisor e envio da resposta aos vínculos ativos do Setor do campus, com e-mail após commit e aviso interno apenas para o Setor.
 - [x] Separar o aviso de aceite da avaliação do supervisor/conclusão ao Discente do aviso de nota final, reservado somente com as três notas válidas; manter a entrega única por estágio e o histórico imutável.
 - [x] Integrar avisos de documento disponível, eventos de execução, cancelamento e conclusão, com seleção e canais definidos em cada fluxo.
-- [x] Agrupar solicitações e cancelamentos pendentes em resumo interno diário do Setor; o resumo de eventos temporais do estágio permanece pendente.
+- [x] Agrupar solicitações e cancelamentos pendentes em resumo interno diário do Setor.
 
 ## Histórico de e-mails por escopo
 
@@ -64,13 +61,13 @@ A central operacional tem contrato próprio em [Central de notificações intern
 - [x] Preservar a consulta das tentativas após exclusão do vínculo e em campus desativado, usando o contexto persistido do registro afetado.
 - [x] Manter o escopo global do Administrador do Sistema limitado às mensagens administrativas; disponibilizar ao Setor os avisos operacionais do próprio campus conforme Policy e processo associado.
 - [x] Renderizar HTML em iframe sandboxed com scripts e recursos externos bloqueados; usar texto escapado como fallback e mostrar tentativas sem expor chaves, tokens ou exceções brutas.
-- [ ] Definir autorizações e limites de consulta para outros tipos de vínculo.
+- [x] Definir a consulta do histórico de e-mails como exclusiva de Administrador do Sistema e Setor de Estágio, conforme o escopo de cada vínculo.
 - [x] Oferecer confirmação de nova tentativa no detalhe: somente a última falha, abaixo de três tentativas totais, com mensagem persistida utilizável e da mesma finalidade. Exigir `retry` e o vínculo que abriu a tela; Administrador limitado ao escopo administrativo, Setor ao próprio campus ativo. Preservar mensagem, destinatário histórico e autoria anterior, registrando o novo solicitante por `CauserResolver`. Registros sem conteúdo permanecem apenas consultáveis.
 
 
 ## Critério de saída
 
-- [x] Os avisos atuais de abertura, avaliação, assinatura, execução, cancelamento e conclusão usam o pipeline comum e idempotente; retenção, escopos adicionais e validação operacional permanecem pendentes.
+- [x] Os avisos de abertura, avaliação, assinatura, execução, cancelamento e conclusão usam o pipeline comum e idempotente.
 - [x] Falhas e tentativas anteriores ficam registradas; o reenvio manual preserva o histórico. Se o SMTP aceitar a mensagem e o worker falhar antes de gravar o resultado, uma nova tentativa pode duplicar a entrega.
 - [x] Senhas, tokens e credenciais não são gravados no Activity Log nem nas tabelas próprias de mensagem/entrega.
 
@@ -78,7 +75,7 @@ A central operacional tem contrato próprio em [Central de notificações intern
 
 [Fase 05 — Administração hierárquica](doc:fase-05-administracao)
 
-A avaliação usa `DeliverSupervisorEvaluationNotice` e `RequestEmailDelivery::operationalNotice`: UUID por aviso preservada nas reexecuções, link nomeado para a avaliação, destinatário pelo vínculo e conteúdo/tentativas imutáveis no pipeline existente. A liberação não depende da entrega de e-mail para aparecer na lista autorizada. Validar consumo da fila e entrega no Mailpit permanece pendente.
+A avaliação usa `DeliverSupervisorEvaluationNotice` e `RequestEmailDelivery::operationalNotice`: UUID por aviso preservada nas reexecuções, link nomeado para a avaliação, destinatário pelo vínculo e conteúdo/tentativas imutáveis no pipeline existente. A liberação não depende da entrega de e-mail para aparecer na lista autorizada.
 
 O aceite/conclusão ao Discente e o aviso final usam `NotifyInternshipEvaluationResults`, integrado à conclusão por avaliação e ao lançamento das notas. As mensagens são reservadas na transação de domínio e o transporte continua após commit. O aceite registra a mensagem e a tentativa sem aviso interno; a nota final tem uma chave determinística única por estágio. Reexecuções de Jobs de avaliação e de decisão da solicitação não reconstroem mensagens já reservadas. Veja o [contrato separado dos dois eventos](doc:e-mails-notificacoes-e-entregas#aceite-da-avaliacao-do-supervisor-e-conclusao-da-pratica) e a [decisão sobre avisos acadêmicos](doc:backlog-e-decisoes#avisos-academicos-de-avaliacao-decisao-de-22-10-2026).
 

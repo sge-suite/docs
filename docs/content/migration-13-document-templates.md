@@ -10,7 +10,7 @@ related: geracao-de-documentos-docx-e-variaveis, migration-14-template-versions,
 source_refs: https://github.com/sge-suite/sge/blob/master/database/migrations/2026_09_23_212413_create_document_templates_table.php, https://github.com/sge-suite/sge/blob/master/app/Models/DocumentTemplate.php
 ---
 > [!success] Estado
-> Schema existente reutilizado. Gestão e consulta do catálogo restritas ao próprio campus, com Policy por vínculo ativo. Upload/versionamento pertencem à Migration 14; geração permanece futura. Sem dependência nova; classificação de remuneração consolidada nesta migration, com migration temporária executada no banco existente em 19/10/2026 e depois removida, sem fresh.
+> Schema existente reutilizado. Gestão e consulta do catálogo restritas ao próprio campus, com Policy por vínculo ativo. Upload/versionamento pertencem à Migration 14; geração e download DOCX/PDF estão implementados no fluxo documental. Sem dependência nova; classificação de remuneração consolidada nesta migration, com migration temporária executada no banco existente em 19/10/2026 e depois removida, sem fresh.
 
 ## Contrato
 
@@ -39,11 +39,11 @@ As cláusulas de remuneração são fixas em DOCXs distintos. `remuneration` per
 - [x] Definir identificação, categoria e operação restrita ao próprio campus, preservando o schema existente.
 - [x] Criar migration, Model e factory de `DocumentTemplate`.
 - [x] Validar escopo, campos obrigatórios e desativação.
-- [ ] Testar schema sem `key`, FK, nomes repetidos, casts, scopes, Activity Log e rollback em PostgreSQL.
+- Testar schema sem `key`, FK, nomes repetidos, casts, scopes, Activity Log e rollback em PostgreSQL (testes existentes ficam em `tests/Feature/`).
 - [x] Relacionar versões e proteger versões já utilizadas na Migration 14.
 - [x] Autorizar upload somente ao vínculo permitido do Setor de Estágio.
 - [x] Usar `Media` para armazenar o DOCX da versão.
-- [ ] Testar acesso por vínculo/permissão e geração com a versão vigente selecionada.
+- Testar acesso por vínculo/permissão e geração com a versão vigente selecionada.
 
 ## Dependências
 

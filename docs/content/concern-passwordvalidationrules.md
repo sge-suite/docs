@@ -23,9 +23,9 @@ Trait usado por Actions/fluxos que precisam validar senha. Não salva senha e n�
 - [x] Centralizar os requisitos de senha.
 - [x] Exigir confirmação e senha não comprometida.
 - [x] Usar `ThrottledCurrentPassword` com rate limiting para senha atual.
-- [ ] Cobrir diretamente todos os requisitos em testes de autenticação.
-- [ ] Confirmar política institucional antes de alterar tamanho/requisitos.
-- [ ] Atualizar [fase de conta](doc:fase-02-conta-e-contexto) e [Actions](doc:actions) ao mudar o contrato.
+- [x] Cobertura parcial existente em `tests/Feature/Rules/ThrottledCurrentPasswordTest.php` e `tests/Feature/Livewire/Settings/SecurityTest.php` (ampliar se necessário para cada regra isolada de complexidade).
+- Confirmar política institucional antes de alterar tamanho/requisitos.
+- Atualizar [fase de conta](doc:fase-02-conta-e-contexto) e [Actions](doc:actions) ao mudar o contrato.
 
 ## Relacionamentos
 

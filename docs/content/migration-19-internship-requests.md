@@ -11,7 +11,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/database/migrations/20
 updated: 2026-10-28
 ---
 > [!success] Estado
-> Migration, Model, factory e relações implementados. A tabela vem depois de `internships` por causa da FK única `internship_id`; o fluxo de envio, análise, aceite e criação transacional está implementado, conforme a atualização funcional ao final desta página. Não há testes automatizados no repositório atualmente; a validação fica para a preparação para produção.
+> Migration, Model, factory e relações implementados. A tabela vem depois de `internships` por causa da FK única `internship_id`; o fluxo de envio, análise, aceite e criação transacional está implementado, conforme a atualização funcional ao final desta página. A suíte automatizada atual fica em `tests/Feature/` (sem testes unitários dedicados para este model).
 
 ## Contrato
 
@@ -100,7 +100,7 @@ As duas solicitações pendentes de cadastro são estruturas de domínio própri
 - [x] Definir o histórico privado de evidências e o aceite das normas por data e hora.
 - [x] Criar migration, Model, factory, relações, índices por vínculo/status, FKs principais (`course_id`, `advisor_affiliation_id`, `supervisor_affiliation_id`, `granting_party_id`, `student_address_id`, `workplace_address_id`, `status`) e FK única para o estágio.
 - [x] Criar Policies e fluxos de envio, análise, aceite e reenvio.
-- [ ] Testar no Model a compatibilidade de curso/tipo, os limites de carga horária e os ramos condicionais.
+- Testar no Model a compatibilidade de curso/tipo, os limites de carga horária e os ramos condicionais.
 - [x] Implementar seleção, previsão inicial e análise privada da evidência com autorização por vínculo.
 
 ## Dependências
@@ -132,6 +132,6 @@ A migration original de criação de `internship_requests` inclui também:
 
 Os snapshots são independentes dos cadastros atuais e protegidos após envio. Correções atualizam somente os grupos autorizados; mudanças posteriores do perfil não os sincronizam. Campos pessoais sensíveis e arquivos privados não entram no Activity Log. Mudanças dos atributos operacionais e decisões usam os eventos normais dos Models com o vínculo ativo como autor.
 
-Dados pessoais completos, orientador, período permitido, setor/área, contatos e campos obrigatórios dos caminhos escolhidos são exigidos ao enviar; o rascunho aceita incompletude. Pedidos tipados completos podem seguir à análise junto com a abertura; o aceite fica bloqueado até o Setor aprovar e associar as referências. Para supervisor existente, o Setor seleciona uma qualificação cadastrada. Bolsa positiva é exigida se remunerado; auxílio é opcional; sem remuneração, ambos permanecem nulos. O início exige sete dias corridos após cada envio.
+Dados pessoais completos, orientador, período permitido, setor/área, contatos e campos obrigatórios dos caminhos escolhidos são exigidos ao enviar; o rascunho aceita incompletude. Pedidos tipados completos podem seguir à análise junto com a abertura; o aceite fica bloqueado até o Setor aprovar e associar as referências. Para supervisor existente, o Setor seleciona uma qualificação cadastrada. Bolsa positiva é exigida se remunerado; auxílio é opcional; sem remuneração, ambos permanecem nulos. O início exige no mínimo o prazo configurado em `campuses.min_start_lead_days` (padrão 7 dias corridos) após cada envio.
 
 `ReviewInternshipRequest` exige o início explícito da análise para solicitações enviadas e permite retomar solicitações aceitas com estágio ainda não liberado. Aceite, recusa e devolução com mensagens por seção exigem `under_review`; a mesma validação é aplicada nas Actions de análise dos pedidos de cadastro e de emancipação. Em pendência, o Setor aguarda o reenvio do discente e inicia a análise novamente. No aceite cria o estágio em transação, confere `student_affiliation_id = affiliation_id`, confirma ou altera o orientador escolhido pelo Discente e copia os históricos e a qualificação selecionada. Se já houver estágio ainda não liberado, somente os campos corrigidos e aprovados e os derivados são aplicados. A geração, assinatura e reemissão documental são operações explícitas do Setor disponíveis no fluxo documental; esta Action não gera documento automaticamente.

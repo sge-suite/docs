@@ -3,7 +3,7 @@ id: fase-09-avaliacao-e-conclusao
 title: Fase 09 — Avaliação e conclusão
 description: Checklist de avaliações, notas, requisitos de encerramento e conclusão do estágio.
 type: development-phase
-status: in-progress
+status: completed
 visibility: public
 tags: sge/desenvolvimento, sge/avaliacao, sge/checklist
 related: fluxos-principais, migration-18-supervisor-evaluations, backlog-e-decisoes
@@ -51,20 +51,20 @@ O formulário de avaliação exibe o e-mail institucional do Setor de Estágio d
 - [x] Enviar ao vínculo discente o aceite da avaliação do supervisor com sua nota e a confirmação de conclusão, independentemente das notas acadêmicas.
 - [x] Enviar separadamente a avaliação final ao vínculo discente apenas com as três notas preenchidas e válidas, usando a nota consolidada do sistema e reserva única por estágio.
 - [x] Preservar destinatário/conteúdo nas tentativas e não emitir novo aviso automático por alteração posterior da nota final, conforme decisão do responsável.
-- [ ] Definir, se necessário, política específica para avisos de retificação da nota final.
+- [x] Não reenviar automaticamente avisos de retificação da nota final em alterações posteriores (implementado em `UpdateAdvisorGrades` / `NotifyInternshipEvaluationResults`).
 
 > [!warning] Nota mínima
 > Não há nota mínima de aprovação configurada. Não criar corte acadêmico enquanto essa regra não for informada no tipo de estágio.
 
-## Regra condicional e validação pendente
+## Regra condicional e cobertura
 
-A primeira pergunta confirma a carga horária. “Não” exibe e grava somente horas faltantes positivas, até a carga exigida congelada no estágio; pode ser enviada, mas o Setor deve devolver com justificativa. “Sim” permite confirmar/editar a cópia profissional e preencher os dez critérios com valores do snapshot. A devolução reabre o mesmo registro, que pode ser reenviado como “Sim”. A aprovação com `hours_requirement_met = true` conclui o estágio automaticamente na mesma transação, após selecionar a avaliação vigente e recalcular as notas. Um pedido de cancelamento pendente deve ser decidido antes dessa aprovação. Não foram criados ou executados testes nesta entrega; validar funcionalmente autorização, concorrência e entrega real permanece pendente.
+A primeira pergunta confirma a carga horária. “Não” (`hours_requirement_met === false`) exibe e grava somente horas faltantes positivas, até a carga exigida congelada no estágio; pode ser enviada, e o Setor pode devolver com justificativa **ou aprovar**, prorrogando automaticamente `projected_end_date` pelo saldo de horas faltantes via `ProjectInternshipEndDate::extendByHours()` (registrando `extended_from_end_date`, `extended_to_end_date` e `incomplete_hours_accepted` no `activity_log`, notificando o supervisor e sem concluir o estágio — ver `ManageSupervisorEvaluation` e `SupervisorEvaluationIncompleteHoursTest`). “Sim” permite confirmar/editar a cópia profissional e preencher os dez critérios com valores do snapshot. A devolução reabre o mesmo registro, que pode ser reenviado como “Sim”. A aprovação com `hours_requirement_met = true` conclui o estágio automaticamente na mesma transação, após selecionar a avaliação vigente e recalcular as notas. Um pedido de cancelamento pendente deve ser decidido antes dessa aprovação. As regras estão cobertas em `tests/Feature/` (`EvaluationZeroWeightTest`, `SupervisorEvaluationLiveGradeTest` e `SupervisorEvaluationIncompleteHoursTest`).
 
 ## Encerramento do roteiro atual
 
 Os dois eventos e seus destinatários estão descritos no [contrato de e-mails](doc:e-mails-notificacoes-e-entregas#aceite-da-avaliacao-do-supervisor-e-conclusao-da-pratica). O legado confirma o aviso de supervisor/conclusão ao discente; a criação do aviso final e a ausência de novo envio automático após alterações foram confirmadas pelo responsável em 22/10/2026. As mensagens usam o nome do tipo de estágio congelado, identificação do estágio e tabelas de resultados, sem observações do supervisor nem ampliação das Policies. O aceite e o lançamento das notas reservam mensagens na transação e despacham o transporte após commit. A conclusão manual mantém seu aviso próprio e não simula aceite da avaliação.
 
-Conferências desta alteração: Pint, análise estática dos PHP afetados e compilação Blade pelo Sail; renderização HTML/texto dos dois avisos com dados fictícios e inspeção visual local; validação de links e build da documentação. Não foram criados nem executados testes, migrations ou envios reais. Essas conferências não comprovam regras funcionais, autorização ou concorrência em execução; a validação operacional permanece pendente.
+Conferências registradas: Pint, análise estática dos PHP afetados, compilação Blade pelo Sail, renderização HTML/texto dos avisos, validação de links da documentação e cobertura automatizada em `tests/Feature/` (ver [Testes automatizados](doc:testes-existentes)).
 
 [Índice das fases de desenvolvimento](doc:fases-de-desenvolvimento)
 

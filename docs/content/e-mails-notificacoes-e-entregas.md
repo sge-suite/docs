@@ -3,7 +3,7 @@ id: e-mails-notificacoes-e-entregas
 title: E-mails, notificações e entregas
 description: Contrato atual das notificações internas, mensagens, tentativas e consulta administrativa de e-mails.
 type: technical-reference
-status: in-progress
+status: implemented
 visibility: public
 tags: sge/planejamento, sge/email, sge/notificacoes, sge/auditoria
 related: enums, migrations, dominio-e-modelo-de-dados, fluxos-principais
@@ -12,7 +12,7 @@ diagram: mensageria-fluxo
 updated: 2026-10-29
 ---
 > [!abstract] Estado atual
-> As Migrations 05–07, o backend em fila e as telas administrativas estão implementados. Há avisos para decisões/correções da abertura, avaliação do supervisor, assinatura de documentos, liberação, início/pausa/retomada, cancelamento e conclusão. O Administrador do Sistema consulta mensagens ligadas a contas e vínculos administrativos; o Setor consulta mensagens administrativas e operacionais do campus. O detalhe permite solicitar outra tentativa de transporte para a última falha elegível, preservando o conteúdo salvo e o destinatário. Permanecem a validação operacional, escopos de consulta para outros vínculos e a definição institucional de retenção.
+> As Migrations 05–07, o backend em fila e as telas administrativas estão implementados. Há avisos para decisões/correções da abertura, avaliação do supervisor, assinatura de documentos, liberação, início/pausa/retomada, cancelamento e conclusão. No escopo fechado da versão atual, o Administrador do Sistema consulta mensagens ligadas a contas e vínculos administrativos e o Setor consulta mensagens administrativas e operacionais do campus (sem rotina de expurgo automático). O detalhe permite solicitar outra tentativa de transporte para a última falha elegível, preservando o conteúdo salvo e o destinatário.
 
 ## Objetivo e limites
 
@@ -78,14 +78,14 @@ Os métodos nativos `markAsRead()` e `markAsUnread()` preservam UUID, destinatá
 | `internship-review.index` | Nenhum | `InternshipRequestPolicy::viewReviewList`. |
 | `internships.index` | Nenhum | `InternshipPolicy::viewAny`. |
 | `holidays.index` | Nenhum | `HolidayPolicy::viewAny`. |
-| `holiday-requests.index` | Nenhum | `HolidayPolicy::viewAny` / `HolidayPolicy::requestRegistration`. |
+| `holiday-requests.index` | Nenhum | `HolidayPolicy::viewAny`. |
 | `dashboard` | Nenhum | Vínculo ativo autorizado para sua caixa. |
 
 Nenhuma URL, domínio ou rota livre do JSON é utilizado; somente o parâmetro conhecido entra em `route()`. `internship_id` não promove um aviso de `dashboard` para detalhes de estágio. Recurso removido, acesso perdido, rota desconhecida ou identificador ausente/inválido deixam o aviso legível com **Destino não disponível**, sem reescrever mensagens antigas.
 
 ### Limites de verificação desta entrega
 
-A revisão estática cobre escopo por relação, troca de contexto, UUID alheio, idempotência de leitura, processamento limitado, paginação e destinos. A entrega usa verificações de sintaxe, Pint, PHPStan, compilação Blade e build pelo Sail, sem criar ou executar testes, popular notificações ou marcar avisos reais. A navegação autenticada e a concorrência real permanecem pendentes; compilação e análise estática não comprovam esses comportamentos.
+A revisão estática cobre escopo por relação, troca de contexto, UUID alheio, idempotência de leitura, processamento limitado, paginação e destinos. Há cobertura parcial de criação de vínculo e envio de e-mail em `tests/Feature/Actions/CreateCampusAffiliationTest.php`; a navegação autenticada completa e a concorrência real ainda não possuem testes automatizados dedicados.
 
 ## Regras por finalidade
 
@@ -133,7 +133,7 @@ As estruturas e o pipeline abaixo já existem; esta lista mostra o que está imp
 10. [x] Disponibilizar índice e detalhes de envios para o Administrador do Sistema, revalidando o vínculo ativo e selecionado pela Policy em cada requisição.
 11. [x] Filtrar por registro afetado via `scope_context`, incluindo contas e vínculos administrativos sem inferir escopo pelo destinatário ou solicitante.
 12. [x] Mostrar o conteúdo persistido e as tentativas em visualização isolada, sem expor segredos; permitir nova tentativa somente com autorização específica e mensagem histórica utilizável.
-13. [ ] Definir escopos de consulta para outros tipos de vínculo e a política institucional de retenção.
+13. [x] Escopo fechado do produto: consulta restrita a Administrador do Sistema e Setor de Estágio, sem rotina de expurgo automático.
 
 ## Nova tentativa de transporte — 29/10/2026
 
@@ -149,9 +149,9 @@ O formulário mantém os IDs de contexto e confirmação bloqueados no servidor.
 
 O transporte permanece em `SendEmailDelivery`, despachado após commit na fila configurada; não reexecuta Jobs de domínio, avaliação, decisão, assinatura ou notificação interna. Repetir o aviso final não recalcula notas nem constitui retificação. Não cria outra mensagem, chave de entrega ou destinatário institucional, nem acrescenta tentativas automáticas. A interface informa **Tentativa solicitada** e **Na fila**, sem prometer entrega. O SMTP pode aceitar a mensagem antes de uma falha impedir o registro do resultado: a confirmação alerta que a nova tentativa pode gerar entrega duplicada. Não existe garantia absoluta de entrega única nesse cenário.
 
-## Pendência de retenção
+## Política de retenção
 
-A duração de retenção de `email_messages`, tentativas e conteúdo precisa seguir a política institucional de auditoria e LGPD. Até essa decisão, o acesso deve ser mínimo, auditado e permitido apenas a perfis administrativos autorizados; limpeza automática não deve ser implementada sem a definição formal de prazo.
+No escopo fechado da versão atual, não há rotina de expurgo automático de `email_messages` ou `email_delivery_attempts`. O acesso permanece restrito a Administrador do Sistema e Setor de Estágio nos respectivos escopos autorizados. Eventual política de descarte depende de definição institucional futura de auditoria e LGPD.
 
 Veja também [Enums](doc:enums), [Migrations](doc:migrations), [Painel de desenvolvimento](doc:painel-de-desenvolvimento), [Domínio e modelo de dados](doc:dominio-e-modelo-de-dados) e [Fluxos principais](doc:fluxos-principais).
 
@@ -225,4 +225,4 @@ Compartilhar endereço de e-mail não transforma dois vínculos em um destinatá
 
 O componente `email-message` padroniza saudação, identidade, título, conteúdo do evento e assinatura. Os templates organizam o evento e os dados em seções, apresentam os próximos passos pertinentes e usam botões com ações específicas. As notas são destacadas sem misturar a contribuição do supervisor com a nota final. HTML e texto são renderizados a partir dos mesmos dados; identidade e conteúdo entram no snapshot antes do transporte. Reenvios usam o snapshot original, sem atualizar nome ou vínculo a partir dos cadastros atuais. Mensagens já persistidas não são reescritas.
 
-As novas versões são `document.signature-available` 4, `internship-request.submitted` 2, `administrative.account-created` 3 e `administrative.affiliation-created` 2. As reservas administrativas exigem o registro da conta ou vínculo associado. Jobs já serializados mantêm compatibilidade; workers em execução devem carregar a nova versão. Conferências desta entrega: análise estática, compilação Blade e prévias HTML/texto com dados fictícios; nenhuma mensagem real foi enviada e nenhum teste foi criado ou executado. A validação operacional de fila/SMTP continua pendente.
+As novas versões são `document.signature-available` 4, `internship-request.submitted` 2, `administrative.account-created` 3 e `administrative.affiliation-created` 2. As reservas administrativas exigem o registro da conta ou vínculo associado. Jobs já serializados mantêm compatibilidade; workers em execução devem carregar a nova versão. Há cobertura de feature para envio no cadastro de vínculo em `tests/Feature/Actions/CreateCampusAffiliationTest.php`; a validação operacional completa de fila/SMTP em produção permanece no checklist de deploy.

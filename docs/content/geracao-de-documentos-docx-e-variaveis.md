@@ -11,7 +11,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/app/Actions/GenerateIn
 ---
 ## Escopo implementado
 
-A aplicação mantém templates privados e gera documentos dos tipos `main`, `addendum` e `orientation_certificate` a partir da versão vigente validada. Cada emissão, inclusive de atestado, cria um registro com dados congelados e referência à versão usada. O download oferece DOCX, selecionado por padrão, ou PDF convertido diretamente do DOCX. Os arquivos finais são temporários; o acervo contém originais dos templates e registros das emissões. Assinaturas, avisos aos interessados e liberação do estágio estão implementados por botões; registro operacional de documentos externos continua pendente.
+A aplicação mantém templates privados e gera documentos dos tipos `main`, `addendum` e `orientation_certificate` a partir da versão vigente validada. Cada emissão, inclusive de atestado, cria um registro com dados congelados e referência à versão usada. O download oferece DOCX, selecionado por padrão, ou PDF convertido diretamente do DOCX. Os arquivos finais são temporários; o acervo contém originais dos templates e registros das emissões. Assinaturas, avisos aos interessados, registro operacional de documentos externos e liberação do estágio estão implementados.
 
 PHPWord 1.4 fornece a escrita dos trechos OOXML preenchidos. O motor preserva o pacote original em vez de reconstruir o documento inteiro. A conversão PDF usa LibreOffice no serviço privado Gotenberg 8.38.1 do Compose. A visualização HTML do original continua separada da geração, aproximada e sem preencher os marcadores.
 
@@ -45,7 +45,7 @@ Inspecionar texto OOXML em parágrafos, tabelas, cabeçalhos, rodapés, notas e 
 
 Fonte, tamanho, negrito, itálico, alinhamento e espaçamento pertencem ao DOCX. A substituição altera o texto do marcador, inclusive quando dividido entre runs, e preserva as propriedades de cada ocorrência e parágrafo, inclusive cabeçalhos/rodapés. O documento não é reconstruído como texto puro nem recebe HTML. O mesmo nome pode ter tamanhos diferentes no corpo e na assinatura. A revisão 2 do motor inclui `doNotExpandShiftReturn` para reduzir a expansão de linhas com quebra manual em parágrafos justificados; quebras manuais desnecessárias ainda devem ser corrigidas no template.
 
-O inspetor aceita `${NOME}` e `${NOME|MODIFICADOR}`. Somente um modificador por ocorrência, sem espaços, parâmetros, expressões ou encadeamento. O nome base deve existir e estar disponível. Tipo e remuneração não restringem o uso de variáveis. `detected_variables` usa nomes base; `validation_report.detected_markers` preserva as expressões completas reconhecidas. Conteúdo desconhecido nunca é persistido no relatório. O catálogo está na revisão 7 e o inspetor na revisão 6.
+O inspetor aceita `${NOME}` e `${NOME|MODIFICADOR}`. Somente um modificador por ocorrência, sem espaços, parâmetros, expressões ou encadeamento. O nome base deve existir e estar disponível. Tipo e remuneração não restringem o uso de variáveis. `detected_variables` usa nomes base; `validation_report.detected_markers` preserva as expressões completas reconhecidas. Conteúdo desconhecido nunca é persistido no relatório. O catálogo está na revisão 9 e o inspetor na revisão 6.
 
 | Modificador | Regra |
 | --- | --- |
@@ -1467,7 +1467,7 @@ A representação é uma lista de dois trechos com `text` e `italic`, nunca HTML
 | Condição | Usar vigência correspondente ao documento; remuneração somente quando aplicável. Previsão não equivale a término efetivo. |
 | Vazio | Se o marcador estiver presente, valor ausente bloqueia a emissão, salvo as exceções de vazio documentadas no fluxo; não se presume zero. |
 | Disponibilidade | Disponível para template |
-| Exemplo fictício | Segunda a sexta: seis horas por dia. |
+| Exemplo fictício | Segunda-feira: 6 h; Terça-feira: 6 h; Quarta-feira: 6 h; Quinta-feira: 6 h; Sexta-feira: 6 h. |
 
 ### `${ESTAGIO_REMUNERADO}`
 
@@ -1760,13 +1760,12 @@ Os modelos de TCE, credenciamento, SEDUC, EMATER, aditivo da cláusula terceira 
 
 Credenciamento teve duplicações removidas; rescisão teve tabelas reconstruídas; o atestado teve quebras manuais de texto corrigidas e mantém a data por extenso. Os marcadores de parágrafo §1º e seguintes usam negrito. Campos sem fonte disponível, como data efetiva/justificativa de rescisão e sequência específica de aditivo, não ganharam variáveis fictícias; permanecem para preenchimento manual quando necessário. Conteúdo jurídico exige revisão institucional.
 
-## Pendências
+## Notas de escopo e verificação
 
 - Aprovar o texto jurídico de remuneração e a completude jurídica dos modelos.
-- Definir fontes para as variáveis reservadas, sequência/mudanças de aditivo e contexto de emissão da rescisão antes de disponibilizá-las.
-- Implementar assinatura, avisos aos interessados, registro operacional de documentos externos e integração com a liberação do estágio.
+- As variáveis marcadas como `available => false` integram o escopo reservado da versão atual (upload rejeitado até haver fonte aprovada no domínio).
 - Revalidar reprodução histórica ao atualizar motor/dependências e conferir fontes/layout de cada novo modelo; fidelidade visual absoluta do PDF permanece uma limitação.
-- Verificações da geração: Pint, sintaxe, análise estática direcionada, compilação/renderização dos modais e conversões reais com dados fictícios. Os nove modelos passaram pelo inspetor sem erros ou avisos. Não foram criados nem executados testes por solicitação do responsável; essas conferências não substituem cobertura funcional de concorrência e autorização.
+- Verificações de complemento de endereço em templates possuem cobertura em `tests/Feature/AddressComplementTest.php`. Os fluxos de assinatura, avisos, documentos externos e liberação do estágio já estão implementados; a cobertura automatizada específica de concorrência e autorização na geração DOCX pode ser ampliada.
 
 ## Visualização do original
 

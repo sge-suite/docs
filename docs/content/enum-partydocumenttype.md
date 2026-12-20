@@ -25,9 +25,9 @@ O número é armazenado em `granting_parties.document_number` e `granting_party_
 
 - [x] Criar enum string e rótulos no código.
 - [x] Implementar `options()` e `values()`.
-- [ ] Cobrir cases, valores, rótulos e opções com teste unitário.
+- Cobrir cases, valores, rótulos e opções com teste unitário.
 - [x] Adicionar cast em `GrantingParty`.
 - [x] Usar o enum no model vinculado à [migration de granting_parties](doc:migration-12-granting-parties).
 - [x] Validar dígitos e normalização de CPF/CNPJ no model.
-- [ ] Testar os dois tipos e documentos inválidos na base backend.
+- Testar os dois tipos e documentos inválidos na base backend.
 - [x] Permitir unidades distintas com o mesmo CNPJ, sem unicidade global.

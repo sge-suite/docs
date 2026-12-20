@@ -301,7 +301,7 @@ stopwaitsecs=1000
 ```
 
 > [!note] Conexão dedicada `database_backups`
-> Em `config/queue.php`, a conexão `database_backups` compartilha a mesma tabela `jobs` do PostgreSQL, mas utiliza `DB_BACKUP_QUEUE_RETRY_AFTER=1020` (17 minutos), acima do timeout de `RunSystemBackup` (`900s`) e do worker (`960s`). Assim, backups manuais longos nunca são reprocessados indevidamente, enquanto `default`, `mail` e `mail-bulk` mantêm `DB_QUEUE_RETRY_AFTER=180`.
+> Em `config/queue.php`, a conexão `database_backups` compartilha a mesma tabela `jobs` do PostgreSQL, mas utiliza `DB_BACKUP_QUEUE_RETRY_AFTER=1020` (17 minutos), acima do timeout de `RunSystemBackup` (`900s`) e do worker (`960s`). Assim, backups manuais longos nunca são reprocessados indevidamente, enquanto o padrão de `config/queue.php` para `database` (`default`, `mail` e `mail-bulk`) é `90` segundos e o `.env` de produção acima recomenda `DB_QUEUE_RETRY_AFTER=180`.
 
 Ative e inicie os workers:
 
@@ -330,7 +330,7 @@ Isso executa todas as rotinas registradas em `routes/console.php` (fuso `America
 - `backup:clean` (`01:00`) — aplica política de retenção de backups
 - `backup:run` (`01:30`) — gera backup completo diário (banco + arquivos configurados)
 - `holidays:prepare` (`03:00`) — atualiza feriados nacionais, estaduais e municipais
-- `internship-requests:notify-office` (`08:00`) — resumo diário de solicitações pendentes ao Setor
+- `internship-requests:notify-office` (`08:00`) — resumo diário de solicitações e pedidos de cancelamento pendentes ao Setor
 - `internships:notify-projected-end` (`08:05`) — aviso de término previsto ao Discente
 - `backup:monitor` (`08:10`) — verifica saúde dos backups e envia alerta em caso de falha
 

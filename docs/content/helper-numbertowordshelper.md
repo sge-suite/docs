@@ -43,9 +43,9 @@ Centralizar a escrita em português de números usados nos documentos. A impleme
 - [x] Definir uso nas variáveis monetárias por extenso.
 - [x] Implementar `cardinal()` e `brl()`.
 - [x] Expor `numberToWords()` e `brlToWords()` em `app/helpers.php` para leitura em Blade.
-- [ ] Cobrir plurais, zeros, centavos e entradas inválidas com testes unitários.
+- Cobrir plurais, zeros, centavos e entradas inválidas com testes unitários (implementação concluída; lacuna apenas de teste unitário em `tests/Unit/`).
 - [x] Confirmar disponibilidade da extensão `intl` no ambiente de desenvolvimento.
-- [ ] Confirmar disponibilidade da extensão `intl` na imagem/ambiente de produção.
+- Confirmar disponibilidade da extensão `intl` na imagem/ambiente de produção.
 
 ## Relacionamentos
 

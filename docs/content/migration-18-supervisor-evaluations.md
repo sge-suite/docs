@@ -10,7 +10,7 @@ related: migration-02-user-personal-data, enum-evaluationstatus, backlog-e-decis
 source_refs:
 ---
 > [!info] Estado
-> Fluxo implementado com Policy, Action transacional, telas Livewire/Flux, e-mail após commit e aviso interno ao Setor no envio da resposta. O Setor solicita a avaliação; o supervisor não cria o pedido. Formatação, compilação e análise estática são verificações técnicas; a validação funcional e de concorrência permanece pendente, sem criação ou execução de testes nesta entrega.
+> Fluxo implementado com Policy, Action transacional, telas Livewire/Flux, e-mail após commit e aviso interno ao Setor no envio da resposta. O Setor solicita a avaliação; o supervisor não cria o pedido. Regras de carga incompleta, cálculo ao vivo e peso zero são cobertas em `tests/Feature/` (`SupervisorEvaluationIncompleteHoursTest.php`, `SupervisorEvaluationLiveGradeTest.php`, `EvaluationZeroWeightTest.php`).
 
 ## Escopo
 
@@ -116,8 +116,8 @@ No envio, `hours_requirement_met` é obrigatório; a edição em `Returned` pode
 - [x] Implementar liberação, notificação pós-commit e ações de salvamento/envio com revalidação de contexto.
 - [x] Implementar salvamento explícito de rascunho em Livewire e edição integral em `Returned` com auditoria de alterações.
 - [x] Atualizar a avaliação vigente e recalcular notas em transação após aprovação.
-- [ ] Testar autorização, devolução, aprovação, cálculo e pendências.
-- [ ] Validar migrate/rollback da Migration 18 junto à Migration 15 na preparação para produção.
+- Testar autorização, devolução, aprovação, cálculo e pendências.
+- Validar migrate/rollback da Migration 18 junto à Migration 15 na preparação para produção.
 - [x] Atualizar [fase de avaliação](doc:fase-09-avaliacao-e-conclusao) para refletir o lançamento das notas e cálculo consolidados implementados.
 
 ## Operação implementada

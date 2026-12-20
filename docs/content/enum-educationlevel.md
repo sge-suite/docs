@@ -17,7 +17,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/app/Enums/EducationLev
 | `Masters` | `masters` | Mestrado |
 | `Doctorate` | `doctorate` | Doutorado |
 
-O enum é string-backed e fornece `label()`, `options()` e `values()`. O nível é usado em uma qualificação acadêmica do perfil do supervisor, em proposta de cadastro e nas respostas da avaliação. “Graduação/Tecnólogo” deixou de ser uma opção combinada; o rótulo atual é “Graduação”.
+O enum é string-backed e fornece `label()` e `options()`. O nível é usado em uma qualificação acadêmica do perfil do supervisor, em proposta de cadastro e nas respostas da avaliação. “Graduação/Tecnólogo” deixou de ser uma opção combinada; o rótulo atual é “Graduação”.
 
 ## Navegação
 

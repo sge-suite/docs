@@ -90,11 +90,11 @@ Na branch `dev` do sistema anterior, **Exportar Empresas → Importar no novo SG
 - [x] Criar migration e cast de `PartyDocumentType` no Model.
 - [x] Adicionar FK obrigatória `campus_id`, índice e validar o escopo por campus no cadastro e nos fluxos de estágio.
 - [x] Preservar `document_number` sem unicidade global ou por campus.
-- [ ] Definir índices adicionais de busca em etapa posterior, além do índice de campus, sem impor unicidade indevida.
+- [x] Busca textual de concedentes implementada via Scout/Meilisearch (mantendo apenas o índice de `campus_id` no PostgreSQL, sem unicidade indevida).
 - [x] Criar factory para CPF, CNPJ e unidades distintas.
 - [x] Validar documento e normalização.
 - [x] Integrar propostas de cadastro à análise do Setor pela [Migration 12B](doc:migration-12b-granting-party-registration-requests), mantendo o cadastro direto de concedentes nesta tabela.
 - [x] Definir que o cadastro é suficiente para validar a parte concedente no formulário de estágio.
 - [x] Definir número de processo como dado simples de credenciamento.
-- [ ] Testar endereço alterado e snapshot no estágio.
-- [ ] Testar migrate/rollback da migration e restrições PostgreSQL.
+- Testar endereço alterado e snapshot no estágio.
+- Testar migrate/rollback da migration e restrições PostgreSQL.

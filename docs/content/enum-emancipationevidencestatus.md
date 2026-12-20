@@ -15,7 +15,6 @@ source_refs: https://github.com/sge-suite/sge/blob/master/app/Enums/Emancipation
 | Case | Valor | Rótulo |
 | --- | --- | --- |
 | `Submitted` | `submitted` | Enviada |
-| `UnderReview` | `under_review` | Em análise |
 | `Approved` | `approved` | Aprovada |
 | `Returned` | `returned` | Devolvida |
 | `Cancelled` | `cancelled` | Cancelada |
@@ -24,8 +23,8 @@ O arquivo é enviado diretamente pelo formulário do SGE e fica em mídia privad
 
 ## Checklist
 
-- [x] Criar enum, rótulos, `values()` e `options()`.
-- [ ] Cobrir cases, valores, rótulos e opções com teste unitário.
+- [x] Criar enum e `label()`.
+- Cobrir cases, valores e rótulos com teste unitário.
 - [x] Adicionar cast no Model.
-- [ ] Implementar guardas de transição e autorização da mídia.
-- [ ] Testar envio, devolução, nova evidência, aprovação e cancelamento no fluxo de domínio.
+- [x] Implementar guardas de transição e autorização da mídia.
+- Testar envio, devolução, nova evidência, aprovação e cancelamento no fluxo de domínio.

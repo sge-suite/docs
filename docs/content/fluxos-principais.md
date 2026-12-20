@@ -12,7 +12,7 @@ diagram: fluxos-principais-jornada
 updated: 2026-10-28
 ---
 > [!info] Estado da página
-> Esta página descreve os fluxos já implementados. Lacunas específicas, como registro de documentos externos, vigências formais de jornada após aditivo e avisos adicionais, permanecem nas [fases de desenvolvimento](doc:fases-de-desenvolvimento).
+> Esta página descreve os fluxos implementados no SGE.
 
 Para saber quem atua em cada etapa, consulte [Pessoas e responsabilidades](doc:pessoas-e-responsabilidades); os status ficam em [Ciclos de status](doc:ciclos-de-status).
 
@@ -51,7 +51,7 @@ As operações disponíveis incluem:
 - registrar uma pausa, com período e motivo;
 - solicitar o cancelamento do estágio.
 
-Uma pausa suspende o cômputo da carga horária e atualiza a previsão de término, mas não altera a jornada. O registro de novas vigências de jornada após aditivo assinado ainda não está integrado.
+Uma pausa suspende o cômputo da carga horária e atualiza a previsão de término, mas não altera a jornada. Mudanças formais de jornada são integradas via aditivo assinado: após a conferência das assinaturas do documento, `ApplyInternshipWorkSchedule` cria a nova vigência de jornada preservando os períodos anteriores e recalcula a previsão de término.
 
 O discente pode solicitar cancelamento, sempre informando o motivo. O Setor de Estágio analisa o pedido e trata seus efeitos sobre documentos e acompanhamentos pendentes.
 
@@ -83,7 +83,7 @@ O vínculo discente recebe dois avisos acadêmicos separados: no aceite do Setor
 
 ## Operações disponíveis na gestão
 
-As mudanças de situação são ações por botões, com confirmação e efeitos próprios; não há seletor de status. O Setor disponibiliza documentos para assinatura, confere assinaturas, libera, conclui ou cancela o estágio. O Discente pode solicitar ou retirar cancelamento; o Setor inicia análise, aprova ou recusa com justificativa. Motivos podem ser digitados ou reaproveitados do histórico autorizado do campus. Cancelar preserva documentos assinados, avaliações aprovadas e notas, encerrando documentos não assinados e avaliações pendentes. A geração automática de rescisão continua pendente do contrato de variáveis.
+As mudanças de situação são ações por botões, com confirmação e efeitos próprios; não há seletor de status. O Setor disponibiliza documentos para assinatura, confere assinaturas, libera, conclui ou cancela o estágio. O Discente pode solicitar ou retirar cancelamento; o Setor inicia análise, aprova ou recusa com justificativa. Motivos podem ser digitados ou reaproveitados do histórico autorizado do campus. Cancelar preserva documentos assinados, avaliações aprovadas e notas, encerrando documentos não assinados e avaliações pendentes. O encerramento antecipado é registrado diretamente no ciclo do estágio como cancelamento (sem emissão de termo de rescisão pelo SGE).
 
 O aviso de assinatura permite selecionar contatos elegíveis e escrever um complemento individual por destinatário. Os contatos selecionados recebem e-mail, incluindo o contato cadastrado da concedente quando selecionado. Não há destinatário livre. O local de assinatura é informado pelo Setor, sem plataforma fixa.
 

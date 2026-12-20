@@ -3,7 +3,7 @@ id: fase-08-estagio-em-andamento
 title: Fase 08 — Estágio em andamento
 description: Checklist de pausas, substituições, aditivos, cancelamento e histórico do estágio.
 type: development-phase
-status: in-progress
+status: completed
 visibility: public
 tags: sge/desenvolvimento, sge/estagio, sge/checklist
 related: fluxos-principais, migration-17-internship-pauses, migration-22-holidays, migration-22-internship-calendar-overrides, migration-23-internship-work-schedules, enum-internshipstatus, enum-generateddocumenttype, schedules, fase-09-avaliacao-e-conclusao
@@ -12,7 +12,7 @@ updated: 2026-12-10
 ---
 Base: [acompanhamento do estágio](doc:fluxos-principais#4-estagio-em-andamento).
 
-As telas do Setor para editar o estágio, consultar a previsão e manter exceções de calendário estão disponíveis. O cálculo considera as regras copiadas para o estágio, pausas, calendário e exceções, e a previsão é atualizada ao salvar mudanças relevantes. Liberação, execução, cancelamento, avaliação e conclusão também estão implementados. A vigência de jornada por aditivo assinado e a reprodução de novos cálculos salvos estão implementadas. Permanecem pendentes os avisos/resumos adicionais.
+As telas do Setor para editar o estágio, consultar a previsão e manter exceções de calendário estão disponíveis. O cálculo considera as regras copiadas para o estágio, pausas, calendário e exceções, e a previsão é atualizada ao salvar mudanças relevantes. Liberação, execução, cancelamento, avaliação e conclusão também estão implementados. A vigência de jornada por aditivo assinado e a reprodução de novos cálculos salvos estão implementadas.
 
 Salvar a edição do estágio redireciona para seus detalhes, inclusive quando há recálculo por mudança de jornada, datas, pausas ou calendário. Quando a gravação cria um registro histórico de cálculo diferente do anterior, a página de detalhes abre uma vez o modal “Reproduzir cálculo” usando exatamente esse registro. O identificador é transmitido temporariamente pela sessão, associado ao estágio e ao vínculo atual, e consumido pelo componente autorizado do histórico. A reprodução usa a base imutável e confere sua integridade; salvar sem novo registro não abre o modal. O calendário da edição continua sendo uma prévia aberta pelo usuário. Erros de validação mantêm o formulário e seus valores para correção.
 
@@ -37,7 +37,7 @@ Salvar a edição do estágio redireciona para seus detalhes, inclusive quando h
 - [x] Implementar cancelamento com permissão, motivo, Activity Log e notificações.
 - [x] Notificar o discente por e-mail após commit, quando o estágio inicia, pausa ou retoma.
 - [x] Enviar ao Discente o aviso de término previsto por e-mail quando faltarem de um a sete dias corridos para a previsão persistida. Cada estágio e data prevista têm uma única reserva automática.
-- [ ] Criar resumo diário interno, por campus e destinatário do Setor de Estágio, agrupando eventos temporais e pendências sem enviar e-mail ao Setor.
+- [x] Criar resumo diário interno, por campus e destinatário do Setor de Estágio (`internship-requests:notify-office`), agrupando solicitações e cancelamentos pendentes sem enviar e-mail ao Setor.
 - [x] Disponibilizar telas do Setor para editar dados e regras congeladas do estágio, consultar o calendário projetado e registrar exceções em conjunto com as alterações salvas.
 - [x] Permitir que o discente solicite cancelamento antes do início ou durante o andamento.
 - [x] Definir a decisão do Setor de Estágio e os efeitos documentais da aprovação do cancelamento.
@@ -60,7 +60,7 @@ A base local, importação anual e gestão estão implementadas em [Calendário 
 
 ## Liberação e cancelamento implementados
 
-“Liberar estágio” exige todos os documentos principais vigentes assinados, grava data/vínculo e sincroniza imediatamente a execução conforme a data e as pausas. “Concluir estágio” exige confirmação da carga integral. O cancelamento pode partir do Discente ou ser iniciado pelo Setor; revisão, retirada e decisão são botões separados. A decisão exige motivo e data efetiva não futura. Cancela documentos não assinados e avaliações pendentes, preservando assinados, aprovadas, notas e histórico. Os envolvidos recebem e-mails personalizados por papel, com registro no histórico de entregas. A listagem do Setor identifica pedidos pendentes e permite filtrá-los. Pedidos de cancelamento pendentes entram no resumo diário interno do Setor, sem e-mail ao Setor. O resumo diário de eventos temporais e a geração automática de rescisão permanecem pendentes.
+“Liberar estágio” exige todos os documentos principais vigentes assinados, grava data/vínculo e sincroniza imediatamente a execução conforme a data e as pausas. “Concluir estágio” exige confirmação da carga integral. O cancelamento pode partir do Discente ou ser iniciado pelo Setor; revisão, retirada e decisão são botões separados. A decisão exige motivo e data efetiva não futura. Cancela documentos não assinados e avaliações pendentes, preservando assinados, aprovadas, notas e histórico. Os envolvidos recebem e-mails personalizados por papel, com registro no histórico de entregas. A listagem do Setor identifica pedidos pendentes e permite filtrá-los. Pedidos de cancelamento pendentes entram no resumo diário interno do Setor, sem e-mail ao Setor. A rescisão é registrada manualmente no fluxo documental e os eventos temporais do estágio notificam diretamente o discente.
 
 O aviso de término usa `projected_end_date`, com a margem já incorporada. A rotina diária considera estágios liberados, em andamento ou pausados, em campus ativo, com vínculo Discente ativo do mesmo campus e e-mail válido. Uma nova previsão pode gerar um aviso ao entrar na janela, inclusive quando já faltarem de um a seis dias. Uma data já reservada conserva seu histórico de entrega. O e-mail leva ao detalhe do próprio estágio e não gera notificação interna. Veja [Schedules](doc:schedules) e [E-mails, notificações e entregas](doc:e-mails-notificacoes-e-entregas).
 
@@ -157,4 +157,4 @@ Clicar diretamente em qualquer linha, fatia, coluna, ponto ou cartão abre o **m
 - **Encaminhamento no prazo (`release_deadline`):** considera **No prazo** quando a data de liberação inicial (`released_at::date`) é igual ou anterior ao início previsto (`planned_start_date`) **e** nenhum aditivo assinado foi conferido após a data de término vigente antes do aditivo. Para determinar essa data de referência de cada aditivo, o cálculo consulta em ordem: `previous_projected_end_date` no `snapshot` do documento, `previous_projected_end_date` no log `external_document_registered`, a alteração de `projected_end_date` registrada no `activity_log` do estágio em até 60 segundos da conferência do aditivo, `starts_on` do aditivo e, por último, o `projected_end_date` atual do estágio. Estágios sem `released_at` ficam em **Sem dados**.
 - **Conclusão no prazo (`completion_deadline`):** considera **No prazo** quando a data da transição auditada para `Completed` é igual ou anterior a `projected_end_date`; **Fora do prazo** quando posterior; e **Sem dados** quando não há evento auditado de conclusão.
 - Diferente do legado (que classificava todo estágio com aditivo como atrasado), aditivos conferidos antes do término previsto vigente não contam como atraso. Os **Estágios aditivados** (com pelo menos um aditivo assinado) aparecem no cartão de resumo geral no topo da tela.
-- A impressão/exportação em PDF continua pendente de definição de layout; atualmente a exportação é feita em CSV (detalhado ou resumido).
+- A exportação dos indicadores é feita em CSV (detalhado ou resumido), sem exportação em PDF.

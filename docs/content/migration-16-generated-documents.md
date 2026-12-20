@@ -67,9 +67,9 @@ Um aditivo é um `generated_documents` com `type = addendum`, versão de templat
 - [x] Implementar acompanhamento manual de assinatura externa.
 - [x] Registrar documento externo sem template, snapshot de geração ou arquivo.
 - [x] Disponibilizar decisões manuais para documento com data inicial vencida.
-- [ ] Validar na preparação para produção os fluxos implementados de geração, registro externo, assinatura, cancelamento e aditivo.
-- [ ] Testar que nenhum arquivo final seja armazenado.
-- [ ] Testar migrate/rollback na ordem completa após as migrations dependentes.
+- Validar na preparação para produção os fluxos implementados de geração, registro externo, assinatura, cancelamento e aditivo.
+- Testar que nenhum arquivo final seja armazenado.
+- Testar migrate/rollback na ordem completa após as migrations dependentes.
 
 ## Enums relacionados
 

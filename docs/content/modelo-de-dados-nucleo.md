@@ -3,7 +3,7 @@ id: modelo-de-dados-nucleo
 title: Modelo de dados — Núcleo
 description: Relações centrais entre cadastros, solicitações, estágios, documentos e avaliações.
 type: data-model
-status: in-progress
+status: observed
 visibility: public
 tags: sge/modelagem, sge/mermaid
 related: modelo-de-dados-acesso, modelo-de-dados-historico, ciclos-de-status
@@ -46,7 +46,7 @@ Uma pessoa possui uma conta e quantos vínculos forem necessários. O vínculo a
 
 | Conjunto | Regra central |
 | --- | --- |
-| jornada inicial, pausas, calendário e exceções | determinam a previsão atualizada; vigências por aditivo e entradas históricas reproduzíveis ainda não estão integradas |
+| jornada inicial, vigências por aditivo, pausas, calendário e exceções | determinam a previsão atualizada; vigências por aditivo assinado e histórico reproduzível dos cálculos estão integrados |
 | templates e versões | preservam o modelo usado em cada geração |
 | documentos | mantêm origem, versão, estado e snapshot; o arquivo final é temporário |
 | avaliação do supervisor | reutiliza o mesmo formulário em `Draft` ou `Returned` |
@@ -56,7 +56,7 @@ Uma pessoa possui uma conta e quantos vínculos forem necessários. O vínculo a
 ## Regras de integridade
 
 - Dados atuais relacionam-se por FK; valores usados em um processo histórico são congelados em snapshots.
-- A jornada inicial é pactuada na abertura e pode ser ajustada pelo Setor antes da liberação; depois dela, não é reescrita pela edição atual. A integração de uma nova vigência após aditivo assinado, sem reescrever dias já cumpridos, permanece pendente.
+- A jornada inicial é pactuada na abertura e pode ser ajustada pelo Setor antes da liberação; depois dela, não é reescrita pela edição atual. Novas vigências de jornada após aditivo assinado são aplicadas preservando dias já cumpridos e mantendo o histórico reproduzível dos cálculos.
 - Templates usados não são alterados; uma mudança cria nova versão.
 - `Submitted` e `Approved` bloqueiam a avaliação; `Returned` reabre o mesmo registro.
 - O Activity Log registra alterações relevantes, mas não substitui tabelas de domínio.

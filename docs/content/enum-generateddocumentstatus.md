@@ -32,11 +32,11 @@ Quando a data de início vencer antes da assinatura, o documento continua `Await
 ## Checklist de implementação
 
 - [x] Criar enum string e rótulos no código.
-- [x] Implementar `options()` e `values()`.
-- [ ] Cobrir cases, valores, rótulos e opções com teste unitário.
+- [x] Implementar `label()`.
+- Cobrir cases, valores, rótulos e opções com teste unitário.
 - [x] Adicionar cast em `GeneratedDocument`.
 - [x] Usar o valor inicial do enum na [migration de generated_documents](doc:migration-16-generated-documents).
 - [x] Implementar guardas para transições e documentos já assinados.
 - [x] Exigir local de disponibilização e validar os interessados selecionados na transição para `AwaitingSignature`.
-- [ ] Testar geração, assinatura, cancelamento, reemissão e documento externo na integração documental.
-- [ ] Atualizar [fluxo de documentos](doc:fluxos-principais#3-analise-e-formalizacao).
+- Testar geração, assinatura, cancelamento, reemissão e documento externo na integração documental.
+- Atualizar [fluxo de documentos](doc:fluxos-principais#3-analise-e-formalizacao).

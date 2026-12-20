@@ -44,8 +44,8 @@ Somente o Setor de Estágio com vínculo ativo selecionado no campus do curso po
 - [x] Permitir coordenadores nulos durante o cadastro inicial.
 - [x] Criar Model `Course`, relações e factory.
 - [x] Validar campus, tipo e escopo dos vínculos coordenadores no Model.
-- [ ] Testar curso de campus ativo, coordenador de outro campus e vínculo desativado.
-- [ ] Testar migrate/rollback na ordem completa.
+- Testar curso de campus ativo, coordenador de outro campus e vínculo desativado.
+- Testar migrate/rollback na ordem completa.
 
 ## Dependências
 

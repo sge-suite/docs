@@ -22,8 +22,8 @@ source_refs: https://github.com/sge-suite/sge/blob/master/app/Enums/Registration
 
 ## Checklist
 
-- [x] Enum, rótulos, `values()` e `options()` implementados.
-- [ ] Na preparação para produção, validar o contrato e as transições conforme [Testes automatizados](doc:testes-existentes).
+- [x] Enum e rótulos (`label()`) implementados.
+- Na preparação para produção, validar o contrato e as transições conforme [Testes automatizados](doc:testes-existentes).
 - [x] Adicionar o cast no Model da Migration 12A.
 - [x] Adicionar o cast no Model da Migration 12B.
-- [ ] Implementar transições e testes de aprovação/recusa/cancelamento.
+- [x] Implementar transições de aprovação/recusa/cancelamento (`ReviewInternshipRegistration`, `ManageHolidayRegistrationRequest`).

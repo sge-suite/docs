@@ -3,7 +3,7 @@ id: model-user
 title: Model — User
 description: Conta autenticável, relações, notificações de senha, autoria no Activity Log e identificação administrável.
 type: technical-reference
-status: in-progress
+status: implemented
 visibility: public
 tags: sge/models, sge/autenticacao, sge/dados-pessoais
 related: cast-cpfcast, migration-02-user-personal-data, migration-04-affiliations, concern-profilevalidationrules
@@ -41,11 +41,11 @@ A auditoria e o histórico de e-mails compartilham telas entre Administrador do 
 - [x] Criar relações com `Affiliation` e `UserPersonalData` e habilitar notificações nativas do Laravel. A conta não possui relação direta com `EmailMessage`; seu histórico é separado.
 - [x] Manter CPF em `$fillable`, docblock e casts de `User`.
 - [x] Disponibilizar configuração própria de dados pessoais de Discente e Supervisor no perfil único da conta, com campos restritos ao vínculo ativo selecionado.
-- [ ] Testar conta sem dados pessoais completos.
-- [ ] Testar conta com múltiplos vínculos em PostgreSQL.
+- Testar conta sem dados pessoais completos.
+- Testar conta com múltiplos vínculos em PostgreSQL.
 - [x] Permitir a administração de nome, CPF e e-mail de login por `UserController`, preservando as notificações de troca de e-mail e a auditoria sem senha.
-- [ ] Testar recuperação enfileirada sem persistir token ou corpo nas tabelas próprias de e-mail.
-- [x] Registrar no Activity Log os campos pessoais e profissionais alterados de `UserPersonalData`, com valores anteriores/novos e autoria do vínculo ativo.
+- Testar recuperação enfileirada sem persistir token ou corpo nas tabelas próprias de e-mail.
+- Completar registro no Activity Log de todos os campos de negócio de `UserPersonalData`: hoje `->logFillable()->logOnly(['emancipation_verified_at'])` sobrescreve a lista anterior e audita apenas `emancipation_verified_at` (alinhado com [`migration-base-04-activity-log`](doc:migration-base-04-activity-log)).
 
 ## Relacionamentos
 

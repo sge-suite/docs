@@ -21,7 +21,7 @@ Não existe escopo `Campus`. Uma exceção específica de um estágio fica em `i
 
 ## Checklist
 
-- [x] Criar enum string com `label()`, `values()` e `options()`.
+- [x] Criar enum string com `label()` e `options()`.
 - [x] Adicionar cast em `Holiday`.
 - [x] Validar as combinações de escopo e localização no domínio.
 

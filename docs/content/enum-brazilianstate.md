@@ -51,10 +51,10 @@ Para o cálculo do estágio, a UF e a cidade do endereço histórico do local de
 ## Checklist
 
 - [x] Criar enum, rótulos, `values()` e `options()`.
-- [ ] Cobrir cases, siglas, rótulos e opções com teste unitário.
+- Cobrir cases, siglas, rótulos e opções com teste unitário.
 - [x] Adicionar o cast de UF ao model `City`.
 - [x] Expor a UF de `Address` pelo relacionamento com `City`, sem duplicar coluna ou cast.
-- [ ] Integrar a UF ao cadastro de campus conforme seu contrato.
+- [x] Integrar a UF ao cadastro de campus conforme seu contrato.
 - [x] Criar o catálogo local de cidades e carregá-lo pelo `CitySeeder`.
-- [x] Criar a tabela, o model e a importação BrasilAPI de feriados nacionais e estaduais; o cadastro municipal permanece pendente.
-- [ ] Usar o calendário persistido no cálculo da previsão de término.
+- [x] Criar a tabela, o model e a importação BrasilAPI de feriados nacionais e estaduais, além do cadastro municipal (`Holiday`, `HolidayRecurrence`, `HolidayRegistrationRequest`, `GenerateMunicipalHolidays`).
+- [x] Usar o calendário persistido no cálculo da previsão de término.

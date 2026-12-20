@@ -35,15 +35,15 @@ Um estágio nasce quando a solicitação é aceita, inicialmente em `PendingForm
 ## Checklist de implementação
 
 - [x] Implementar o enum string e rótulos no código.
-- [x] Implementar `options()` e `values()`.
+- [x] Implementar `options()`.
 - [x] Adicionar cast em `Internship`.
 - [x] Usar o valor inicial do enum na [migration de internships](doc:migration-15-internships).
 - [x] Sincronizar início, pausa e retomada pela mesma Action chamada pelo [schedule](doc:schedules) e pelas alterações operacionais de pausa.
 - [x] Implementar as transições documentais de formalização, assinatura e liberação.
 - [x] Implementar as decisões de conclusão e cancelamento.
-- [ ] Testar cases, valores, rótulos e opções.
-- [ ] Testar formalização, reemissão após pendência, liberação, pausa, retomada, conclusão e cancelamento no fluxo de domínio.
-- [ ] Atualizar [Fluxos principais](doc:fluxos-principais) se as transições forem alteradas.
+- Testar cases, valores, rótulos e opções.
+- Testar formalização, reemissão após pendência, liberação, pausa, retomada, conclusão e cancelamento no fluxo de domínio.
+- Atualizar [Fluxos principais](doc:fluxos-principais) se as transições forem alteradas.
 
 ## Referência funcional
 

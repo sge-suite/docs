@@ -23,10 +23,10 @@ source_refs: https://github.com/sge-suite/sge/blob/master/app/Providers/FortifyS
 - [x] Registrar `ResetUserPassword`.
 - [x] Registrar views do fluxo de autenticação.
 - [x] Configurar limiter de login por e-mail e IP.
-- [ ] Testar limite, janela de tempo e diferença entre e-mails/IPs.
-- [ ] Integrar log seguro de mensagens de recuperação.
-- [ ] Definir o fluxo seguro de primeiro acesso conforme [fase de conta](doc:fase-02-conta-e-contexto).
-- [ ] Revisar se o rate limit atende criação de conta e reenvio.
+- Testar limite, janela de tempo e diferença entre e-mails/IPs.
+- [x] Integrar log seguro de mensagens de recuperação (`QueuedPasswordReset`, sem expor token/URL em logs).
+- [x] Definir o fluxo seguro de primeiro acesso (`RequestEmailDelivery::accountCreated()` conforme [fase de conta](doc:fase-02-conta-e-contexto)).
+- Revisar se o rate limit atende criação de conta e reenvio.
 
 ## Relacionamentos
 

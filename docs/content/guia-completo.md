@@ -14,7 +14,7 @@ diagram: guia-completo-jornada
 > Esta é a versão consolidada da documentação do SGE. Ela foi escrita para leitura contínua e impressão em PDF: contém apenas um diagrama compacto, sem Canvas ou mapas grandes. As páginas vinculadas ao final aprofundam cada assunto quando necessário.
 
 > [!info] Estado do produto
-> Este guia descreve o comportamento implementado no código. Funcionalidades específicas ainda pendentes aparecem nas fases correspondentes; decisões futuras do produto estão separadas em [Planejamento](doc:planejamento).
+> Este guia descreve o comportamento implementado no código do SGE. Decisões futuras e evoluções opcionais do produto estão separadas em [Planejamento](doc:planejamento).
 
 ## 1. O que é o SGE
 
@@ -24,13 +24,7 @@ O sistema trabalha com uma conta por pessoa e, quando aplicável, com um **vínc
 
 ## 2. Como interpretar este guia
 
-| Marca | Significado |
-| --- | --- |
-| **Implementado** | O comportamento existe no código; validação automatizada ou operacional ainda pode estar pendente. |
-| **Definido** | A regra foi aprovada para o produto, mas sua implementação completa ainda está pendente. |
-| **Planejado** | O trabalho ainda não começou ou depende de decisão anterior. |
-
-No estado atual, login, recuperação de senha, dashboard, seleção e troca de vínculo, configurações próprias de senha/e-mail e `admin:create` estão disponíveis. Em **Dados pessoais**, Discente e Supervisor editam os campos permitidos ao vínculo. A abertura cobre rascunho, envio, análise, correção, cadastros pendentes e aceite; o Setor associa referências aprovadas e cria o estágio. A gestão do estágio cobre documentos DOCX/PDF, assinaturas, liberação, calendário, pausas, sincronização temporal, aviso de término previsto, cancelamento, avaliação, notas e conclusão. O Administrador do Sistema administra campi e vínculos globais; o Setor administra o próprio campus, cursos, tipos, concedentes, usuários/vínculos e operações de estágio. As ações respeitam o vínculo ativo selecionado e Policies por campus/curso/registro. Permanecem pendentes o registro operacional de documentos externos, a vigência de jornada após aditivo assinado, a reprodução integral do cálculo histórico e resumos temporais adicionais. Consulte [Fases de desenvolvimento](doc:fases-de-desenvolvimento) para a lista atualizada.
+No estado atual, login, recuperação de senha, dashboard, seleção e troca de vínculo, configurações próprias de senha/e-mail e `admin:create` estão disponíveis. Em **Dados pessoais**, Discente e Supervisor editam os campos permitidos ao vínculo. A abertura cobre rascunho, envio, análise, correção, cadastros pendentes e aceite; o Setor associa referências aprovadas e cria o estágio. A gestão do estágio cobre documentos DOCX/PDF, documentos externos, assinaturas, liberação, calendário, pausas, vigência de jornada por aditivo assinado, reprodução histórica do cálculo de término, sincronização temporal, resumos e avisos agendados (incluindo término previsto e cancelamentos pendentes), cancelamento, avaliação, notas e conclusão. O Administrador do Sistema administra campi e vínculos globais; o Setor administra o próprio campus, cursos, tipos, concedentes, usuários/vínculos e operações de estágio. As ações respeitam o vínculo ativo selecionado e Policies por campus/curso/registro. Consulte [Fases de desenvolvimento](doc:fases-de-desenvolvimento) para o histórico por fase.
 
 Campus e curso guardam, respectivamente, o e-mail institucional do Setor de Estágio e da Coordenação. Os endereços aparecem nos detalhes de campus/curso. O e-mail do Setor também é mostrado como contato para dúvidas nos formulários de abertura e avaliação do supervisor; nesses dois pontos, um botão copia o endereço e confirma por toast. Esses campos não substituem os endereços individuais usados pelas notificações atuais.
 
@@ -44,7 +38,7 @@ Campus e curso guardam, respectivamente, o e-mail institucional do Setor de Est�
 | Orientador | Acompanha a dimensão acadêmica e registra as notas sob sua responsabilidade. | Não substitui o supervisor na avaliação nem conduz a formalização. |
 | Coordenador de curso | Consulta o acompanhamento do curso e emite o atestado de orientação previsto. | Não herda as tarefas operacionais do Setor de Estágio. |
 | Administrador do Sistema | Mantém a estrutura institucional geral. | Não passa a operar estágios por ter esse vínculo. |
-| Direção de Ensino | Consulta informações institucionais quando autorizada. | O escopo de relatórios ainda depende de definição institucional. |
+| Direção de Ensino | Consulta informações institucionais quando autorizada. | Não possui acesso a Indicadores, exportações CSV nem ações operacionais; atua apenas em leitura. |
 
 ## 4. Jornada do estágio
 
@@ -56,7 +50,7 @@ O fluxo completo admite correções sem criar outro processo: quando uma solicit
 
 O Discente inicia a solicitação, pode salvá-la incompleta como rascunho e envia para análise somente quando os dados obrigatórios estiverem completos. Escolhe um período permitido pelo tipo de estágio e um orientador ativo do campus. Se a concedente ou o supervisor ainda não estiver cadastrado, pode enviar a proposta de cadastro completa junto com a abertura. O Setor analisa, associa os cadastros aprovados antes do aceite, aceita, recusa ou devolve com mensagens por seção. Um discente pode desistir antes de existir um estágio formalizado.
 
-A data de nascimento determina a maioridade; somente menores escolhem entre menor e menor emancipado. O estágio exige sete dias corridos de antecedência em cada envio. Salvar dados pessoais na abertura atualiza o perfil compartilhado; o envio congela snapshots do processo.
+A data de nascimento determina a maioridade; somente menores escolhem entre menor e menor emancipado. O estágio exige o prazo mínimo de antecedência configurado para o campus (sete dias corridos por padrão) em cada envio. Salvar dados pessoais na abertura atualiza o perfil compartilhado; o envio congela snapshots do processo.
 
 ### 4.2 Formalização
 
@@ -66,7 +60,7 @@ O SGE registra o processo e suas referências, mas não guarda o arquivo DOCX/PD
 
 ### 4.3 Execução, mudanças e encerramento
 
-Após a liberação, o estágio passa automaticamente para em andamento na data planejada, ou para pausado se já houver uma pausa vigente. Pausas suspendem o cômputo da carga horária e atualizam a previsão de término; alterações dos dados do estágio, regras e exceções são salvas pelo Setor na edição e recalculam a previsão quando afetam o calendário. Mudanças formais de jornada ainda dependem do fluxo documental de aditivo. Cancelamentos exigem motivo, decisão do Setor e preservação do histórico.
+Após a liberação, o estágio passa automaticamente para em andamento na data planejada, ou para pausado se já houver uma pausa vigente. Pausas suspendem o cômputo da carga horária e atualizam a previsão de término; alterações dos dados do estágio, regras e exceções são salvas pelo Setor na edição e recalculam a previsão quando afetam o calendário. Mudanças formais de jornada são aplicadas automaticamente após a conferência das assinaturas de um aditivo que altere a jornada. Cancelamentos exigem motivo, decisão do Setor e preservação do histórico.
 
 O supervisor preenche a avaliação quando ela for liberada e o orientador registra as notas acadêmicas. A conclusão do estágio depende da confirmação de que a carga horária integral foi cumprida; a data prevista, as avaliações e as notas não concluem o estágio sozinhas.
 
@@ -110,26 +104,26 @@ O supervisor preenche a avaliação quando ela for liberada e o orientador regis
 - Dados sensíveis, como CPF, dados de responsável legal e comprovantes de emancipação, têm acesso restrito e não devem aparecer em avisos gerais, e-mails, documentos gerados ou logs detalhados.
 - Alterações relevantes preservam histórico. Dados usados em um estágio podem ser congelados em snapshots para que uma mudança posterior de cadastro não altere o processo já formalizado.
 - Recuperação de senha usa o fluxo do Fortify. Tokens, URLs assinadas, senhas e credenciais nunca devem ser preservados em conteúdo, logs ou auditoria.
-- Não há confirmação adicional de endereço de e-mail no escopo atual.
+- O SGE não realiza confirmação adicional de endereço de e-mail no login ou na troca de e-mail.
 - Notificação dentro do sistema e envio de e-mail são trilhas separadas: uma falha de entrega não pode ocultar o aviso no SGE.
 
-## 7. Estado atual e próximos blocos de trabalho
+## 7. Estado atual por bloco de trabalho
 
-| Área | Estado | Próximo resultado esperado |
+| Área | Estado | Resultado disponível |
 | --- | --- | --- |
-| Preparação do projeto | **Concluída** | Manter ambiente, qualidade e fluxo de revisão. |
-| Conta e autenticação | **Implementada parcialmente** | Contexto, `admin:create`, administração de contas/vínculos administrativos, alteração própria de senha/e-mail e avisos existem; edição própria de dados pessoais e qualificações também está disponível. |
-| Fundação técnica | **Implementada parcialmente** | Schema, Models, Policies, Actions e interfaces para os fluxos atuais estão disponíveis; ficam pendentes validação de produção e lacunas específicas documentadas nas fases. |
-| E-mails e documentos | **Implementada parcialmente** | Pipeline, consultas administrativas e avisos operacionais de abertura, avaliação, assinatura, execução, cancelamento e conclusão estão integrados; registro de documentos externos, escopos adicionais e retenção institucional pendentes. |
-| Domínio de estágios | **Implementado com pendências** | Solicitação, análise, gestão, calendário, pausas, sincronização, documentos, assinatura, avaliação, conclusão, cancelamento e aviso de término previsto estão disponíveis. Vigências formais de jornada, histórico reproduzível e rescisão automática aparecem como pendências. |
+| Preparação do projeto | **Concluído** | Ambiente, qualidade e fluxo de revisão estabelecidos. |
+| Conta e autenticação | **Concluído** | Contexto, `admin:create`, administração de contas/vínculos administrativos, alteração própria de senha/e-mail, avisos e edição própria de dados pessoais e qualificações. |
+| Fundação técnica | **Concluído** | Schema, Models, Policies, Actions e interfaces para os fluxos do sistema, incluindo backups e auditoria. |
+| E-mails e documentos | **Concluído** | Pipeline em fila, consultas administrativas, documentos DOCX/PDF e externos, e avisos operacionais de abertura, avaliação, assinatura, execução, cancelamento e conclusão. |
+| Domínio de estágios | **Concluído** | Solicitação, análise, gestão, calendário, pausas, vigências formais de jornada por aditivo assinado, histórico reproduzível do cálculo de término, sincronização, documentos, assinatura, avaliação, conclusão, cancelamento e resumos/avisos agendados. |
 
-A sequência é: 00 — preparação; 01 — fundação de dados; 02 — conta e contexto; 03 — Activity Log; 04 — integração de e-mail; 05 — administração; 06 — documentos; 07 — abertura do estágio; 08 — estágio em andamento; e 09 — avaliação e conclusão. As funcionalidades de cada fase e seus itens pendentes estão resumidos no índice de [Fases de desenvolvimento](doc:fases-de-desenvolvimento).
+A sequência é: 00 — preparação; 01 — fundação de dados; 02 — conta e contexto; 03 — Activity Log; 04 — integração de e-mail; 05 — administração; 06 — documentos; 07 — abertura do estágio; 08 — estágio em andamento; e 09 — avaliação e conclusão. As entregas de cada fase estão resumidas no índice de [Fases de desenvolvimento](doc:fases-de-desenvolvimento).
 
 ## 8. Referência técnica resumida
 
 O projeto atual usa Laravel 13, PHP `^8.3` (ambiente atual: PHP 8.5), Livewire 4, Flux UI, Tailwind CSS, Vite, PostgreSQL, Laravel Fortify, Spatie Activitylog, Spatie Medialibrary, Laravel Scout e Meilisearch. A aplicação já possui autenticação, rotas protegidas, configurações de perfil e segurança, filas, cache, auditoria e infraestrutura de mídia.
 
-A base de Models, migrations, Actions e Policies cobre os fluxos implementados. Há transporte de e-mail em fila, gestão global e local, emissão/reprodução DOCX/PDF, assinaturas, liberação, execução, avaliação, conclusão e cancelamento. Documentos externos, vigências formais de jornada, reprodução integral do cálculo e rescisão automática continuam pendentes. `routes/console.php` agenda limpeza de temporários, sincronização de status, preparação do calendário, resumo diário das solicitações pendentes e aviso de término previsto.
+A base de Models, migrations, Actions e Policies cobre todos os fluxos implementados. Há transporte de e-mail em fila, gestão global e local, emissão/reprodução DOCX/PDF, registro de documentos externos, assinaturas, liberação, execução, vigências formais de jornada por aditivo assinado, histórico reproduzível do cálculo de término, avaliação, conclusão e cancelamento. `routes/console.php` agenda limpeza de temporários, sincronização de status, `backup:clean`, `backup:run`, preparação do calendário, resumo diário das solicitações e pedidos de cancelamento pendentes, aviso de término previsto e `backup:monitor`.
 
 ## 9. Onde aprofundar
 

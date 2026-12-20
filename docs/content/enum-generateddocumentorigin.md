@@ -10,7 +10,7 @@ related: migration-16-generated-documents
 source_refs: https://github.com/sge-suite/sge/blob/master/app/Enums/GeneratedDocumentOrigin.php
 ---
 > [!success] Estado
-> Implementado em `app/Enums/GeneratedDocumentOrigin.php`. A Migration 16 e o cast em `GeneratedDocument` já usam este enum; geração e associação no fluxo ainda serão implementadas.
+> Implementado em `app/Enums/GeneratedDocumentOrigin.php` e integrado à Migration 16, ao cast em `GeneratedDocument` e ao fluxo documental de geração e registro.
 
 ## Contrato
 
@@ -23,11 +23,11 @@ Para documentos de origem `granting_party`, `template_version_id` é nulo e não
 
 ## Checklist de implementação
 
-- [x] Criar enum string e rótulos no código.
+- [x] Criar enum string e `label()`.
 - [x] Implementar `options()` e `values()`.
-- [ ] Cobrir cases, valores, rótulos e opções com teste unitário.
-- [ ] Adicionar cast em `GeneratedDocument`.
+- Cobrir cases, valores, rótulos e opções com teste unitário.
+- [x] Adicionar cast em `GeneratedDocument`.
 - [x] Usar o enum na [migration de generated_documents](doc:migration-16-generated-documents).
-- [ ] Validar `template_version_id` nulo para `granting_party`.
-- [ ] Impedir upload/armazenamento de PDF ou DOCX fornecido pela concedente.
-- [ ] Testar as combinações de origem, tipo e status na integração documental.
+- [x] Validar `template_version_id` nulo para `granting_party`.
+- [x] Impedir upload/armazenamento de PDF ou DOCX fornecido pela concedente.
+- Testar as combinações de origem, tipo e status na integração documental.

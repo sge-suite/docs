@@ -20,7 +20,8 @@ Registra `ActiveAffiliationContext`, `SearchQuery` e `SectorCommandPaletteItems`
 - Configura `RateLimiter::for('smtp-mail', ...)` com janelas por minuto, hora e dia (`config/mail.php` em `mail.delivery`) para cadência de envio SMTP.
 - Registra `View::composer('*::app.sidebar', ...)` compartilhando `navigationAffiliations` e `activeNavigationAffiliation` a partir de `ActiveAffiliationContext`.
 
-- Associa `Activity` a `ActivityPolicy`, instala observers Eloquent para `DatabaseNotification` e `Media` e acrescenta ator, conta e vínculo às propriedades de cada evento. O ator vem do vínculo ativo, da conta, de `terminal` ou de `system` conforme o contexto.
+- Define `Gate::define('manage-backups', ...)` para restringir a gestão e o disparo de backups ao perfil autorizado.
+- Associa `Activity` a `ActivityPolicy`, instala observers Eloquent para `DatabaseNotification` (`AuditInfrastructureModel`) e `Media` (`AuditInfrastructureModel` e `ProtectTemplateMedia`) e acrescenta ator, conta e vínculo às propriedades de cada evento. O ator vem do vínculo ativo, da conta, de `terminal` ou de `system` conforme o contexto.
 - Bloqueia atualização e exclusão de `Activity` pelo Model e impede `activitylog:clean` para preservar o histórico sem recursão. A proteção não cobre SQL direto.
 - Bloqueia `backup:run` em produção quando `BACKUP_ARCHIVE_PASSWORD` não estiver configurado (`BackupManager::assertProductionEncryptionConfigured()`).
 - Guarda de comandos `migrate*`: bloqueia migrations, rollback, refresh, reset e instalação fora de PostgreSQL.
@@ -40,7 +41,7 @@ O [`DateHelper`](doc:helper-datehelper) depende do timezone da configuração; o
 - [x] Ativar proteção contra N+1 fora de produção.
 - [x] Exigir PostgreSQL para comandos de migration.
 - [x] Configurar locale, timezone, moeda e números.
-- [ ] Testar comportamento com locale/timezone usados no CI e produção.
-- [ ] Confirmar que todos os ambientes possuem `app.currency` definido.
-- [ ] Documentar exceções de performance antes de desativar `preventLazyLoading`.
-- [ ] Não adicionar inicialização de domínio pesado neste Provider.
+- Testar comportamento com locale/timezone usados no CI e produção.
+- Confirmar que todos os ambientes possuem `app.currency` definido.
+- Documentar exceções de performance antes de desativar `preventLazyLoading`.
+- Não adicionar inicialização de domínio pesado neste Provider.

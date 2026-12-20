@@ -3,7 +3,7 @@ id: dominio-e-modelo-de-dados
 title: Domínio e modelo de dados
 description: Mapa de navegação das entidades, regras de persistência e ciclos do SGE.
 type: data-model
-status: in-progress
+status: observed
 visibility: public
 tags: sge/dominio, sge/modelagem, sge/banco-de-dados
 related: glossario, pessoas-e-responsabilidades, modelo-de-dados-nucleo, modelo-de-dados-acesso, modelo-de-dados-historico, ciclos-de-status, modelagem-de-dados, fluxos-principais

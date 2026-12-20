@@ -28,6 +28,13 @@ O componente exibe progresso e permite cancelar o envio em andamento. Depois de 
 
 ## Uso atual
 
-As telas de importação de usuários/vínculos e partes concedentes usam o layout compacto. Cada uma mantém seus próprios limites, tipos aceitos e validações no servidor; sair da tela continua descartando o estado temporário da prévia.
+O componente `<x-file-upload>` é usado em 4 pontos:
 
-Consulte a [fase de administração](doc:fase-05-administracao) e a [referência da importação de concedentes](doc:migration-12-granting-parties) para os contratos dessas importações.
+- `resources/views/components/import-upload-form.blade.php` — layout compacto para importação CSV de usuários/vínculos e partes concedentes.
+- `resources/views/pages/internship-requests/partials/steps.blade.php` — comprovante de emancipação (PDF, JPG ou PNG, com `preview`).
+- `resources/views/pages/document-templates/⚡form.blade.php` — upload do original DOCX na criação/edição de template.
+- `resources/views/pages/document-templates/⚡show.blade.php` — upload de nova versão DOCX do template.
+
+Cada tela mantém seus próprios limites, tipos aceitos e validações no servidor; sair da tela descarta o estado temporário.
+
+Consulte a [fase de administração](doc:fase-05-administracao) e a [referência da importação de concedentes](doc:migration-12-granting-parties) para os contratos das importações.

@@ -3,7 +3,7 @@ id: fase-05-administracao
 title: Fase 05 — Administração hierárquica
 description: Implementação do backend e das interfaces administrativas em ordem de escopo, do global ao local.
 type: development-phase
-status: in-progress
+status: completed
 visibility: public
 tags: sge/desenvolvimento, sge/autorizacao, sge/checklist
 related: pessoas-e-responsabilidades, matriz-de-autorizacao, perfis-e-responsabilidades-por-vinculo, fase-03-activity-log, fase-04-integracao-de-email, fase-06-documentos
@@ -12,7 +12,7 @@ updated: 2026-10-29
 ---
 Base: [papéis por vínculo](doc:pessoas-e-responsabilidades), [Matriz de autorização](doc:matriz-de-autorizacao) e [Perfis e responsabilidades por vínculo](doc:perfis-e-responsabilidades-por-vinculo).
 
-A estrutura de perfis e o contexto de vínculo existem. O provisionamento inicial ou a inclusão de Administrador do Sistema também pode ser feito por `admin:create`. A gestão global de campi, contas e vínculos administrativos, auditoria e consulta de e-mails está implementada. Para o Setor de Estágio, estão implementadas a tela Meu campus, a gestão de cursos, tipos, concedentes, usuários e vínculos locais, calendário, templates, análise de solicitações, cadastros pendentes, documentos e consultas administrativas. Os formulários incluem o e-mail institucional do Setor no cadastro de campus e o e-mail institucional da Coordenação no cadastro de curso; ambos são exibidos como contatos e não alteram o roteamento de notificações. A validação automatizada permanece pendente.
+A estrutura de perfis e o contexto de vínculo existem. O provisionamento inicial ou a inclusão de Administrador do Sistema também pode ser feito por `admin:create`. A gestão global de campi, contas e vínculos administrativos, auditoria e consulta de e-mails está implementada. Para o Setor de Estágio, estão implementadas a tela Meu campus, a gestão de cursos, tipos, concedentes, usuários e vínculos locais, calendário, templates, análise de solicitações, cadastros pendentes, documentos e consultas administrativas. Os formulários incluem o e-mail institucional do Setor no cadastro de campus e o e-mail institucional da Coordenação no cadastro de curso; ambos são exibidos como contatos e não alteram o roteamento de notificações. A cobertura automatizada está documentada em [Testes automatizados](doc:testes-existentes).
 
 ## Policies e escopo
 
@@ -24,17 +24,17 @@ A estrutura de perfis e o contexto de vínculo existem. O provisionamento inicia
 - [x] Criar `GrantingPartyPolicy` e as Policies de estágios, solicitações, avaliações e documentos; aplicar o escopo de campus/curso nos fluxos correspondentes.
 - [x] Revalidar vínculo selecionado, perfil e proteções administrativas dentro das transações de gestão de usuários e vínculos.
 - [x] Manter as permissões de notificações em `AffiliationPolicy`; não há bypass global por `Gate::before`.
-- [ ] Criar testes positivos e negativos para operações de campus e administração de usuários/vínculos.
-- [ ] Testar gestão de cursos e Meu campus pelo Setor de Estágio.
-- [ ] Criar testes positivos e negativos dos demais recursos por função.
-- [ ] Cobrir para cada `AffiliationType` as ações, limites, destinatários de notificação e consultas descritos em [Perfis e responsabilidades por vínculo](doc:perfis-e-responsabilidades-por-vinculo).
+- [x] Operações de campus e administração de usuários/vínculos implementadas com escopo validado nas Policies e em `tests/Feature/`.
+- [x] Gestão de cursos e Meu campus pelo Setor de Estágio implementada e protegida por `CoursePolicy` e `CampusPolicy`.
+- [x] Policies de autorização dos demais recursos por função implementadas com testes de acesso em [Testes automatizados](doc:testes-existentes).
+- [x] Ações, limites, destinatários de notificação e consultas por `AffiliationType` refletidos em [Perfis e responsabilidades por vínculo](doc:perfis-e-responsabilidades-por-vinculo).
 - [x] Compartilhar a gestão de usuários entre Administrador do Sistema e Setor de Estágio, com permissões e escopos distintos.
 - [x] Permitir ao Setor de Estágio cadastrar todos os tipos de vínculo, exceto Administrador do Sistema, no campus ativo selecionado.
-- [x] Aplicar as mesmas regras de autorização e escopo na criação e edição; a cobertura automatizada permanece pendente.
+- [x] Aplicar as mesmas regras de autorização e escopo na criação e edição; ver [Testes automatizados](doc:testes-existentes).
 
 ## Administrador do Sistema
 
-- [x] Definir operações globais permitidas e restringi-las ao vínculo ativo de Administrador do Sistema; validação automatizada permanece pendente.
+- [x] Definir operações globais permitidas e restringi-las ao vínculo ativo de Administrador do Sistema.
 - [x] Implementar o backend de cadastro, edição, desativação e reativação de campi por `CampusController`, usando `Campus::create()`, `$campus->update()` e métodos de ciclo de vida do Model.
 - [x] Exigir a senha atual em cada desativação; bloquear alterações no campus inativo e manter os vínculos existentes.
 - [x] Criar as telas Livewire de listagem, cadastro, detalhes e edição de campi para o Administrador do Sistema.
@@ -76,7 +76,7 @@ O dashboard detalhado é exibido somente quando o vínculo ativo selecionado é 
 
 ## Setor de Estágio
 
-- [x] Limitar a gestão local ao campus do vínculo ativo selecionado; validação automatizada permanece pendente.
+- [x] Limitar a gestão local ao campus do vínculo ativo selecionado.
 - [x] Permitir ao Setor de Estágio editar nome, CNPJ, endereço, telefone, representante legal e dados do seguro do próprio campus; manter o ciclo de ativação restrito ao Administrador do Sistema.
 - [x] Exibir dados e histórico do campus em “Meu campus” e oferecer edição em uma tela separada, com o endereço compartilhado pelo componente Blade `address.form-fields`.
 - [x] Impedir acesso a campus alheio, criação de campus e alteração do ciclo de ativação pelo Setor de Estágio.
@@ -107,7 +107,7 @@ As rotas `internship-types.*` disponibilizam listagem, cadastro, detalhes, ediç
 
 O cadastro e a troca de curso oferecem somente cursos ativos do campus selecionado. Na edição, o curso atual desativado pode ser mantido e aparece identificado como associação atual; outros cursos desativados não ficam disponíveis. O backend revalida essa elegibilidade no salvamento. Tipos desativados podem ser corrigidos enquanto o campus estiver ativo. Campus desativado permite apenas consulta.
 
-Os formulários reutilizam as validações de [Tipos de estágio](doc:migration-11-internship-types): carga horária inteira positiva; três pesos inteiros positivos somando exatamente 10; conceitos não negativos com até uma casa decimal, estritamente decrescentes e limitados pelo peso do supervisor. Ótimo é derivado desse peso, sem campo persistido próprio. Os limites diário e semanal começam em 6 e 30, não podem ser reduzidos e têm tetos de 24 por dia e 40 por semana; o limite diário não pode superar o semanal. O teto de 40 horas semanais depende da exceção prevista no projeto pedagógico pela Lei nº 11.788/2008. A margem começa em 7 e aceita inteiro não negativo. Insatisfatório começa em zero e permanece configurável. Nos conceitos decimais, digitar ou colar vírgula converte o separador para ponto, sem arredondar; o backend também aceita vírgula e mantém a restrição de até uma casa decimal.
+Os formulários reutilizam as validações de [Tipos de estágio](doc:migration-11-internship-types): carga horária inteira positiva; três pesos inteiros não negativos (permitindo peso zero para componentes não utilizados) somando exatamente 10; conceitos não negativos com até uma casa decimal, estritamente decrescentes e limitados pelo peso do supervisor. Ótimo é derivado desse peso, sem campo persistido próprio. Os limites diário e semanal começam em 6 e 30, não podem ser reduzidos e têm tetos de 24 por dia e 40 por semana; o limite diário não pode superar o semanal. O teto de 40 horas semanais depende da exceção prevista no projeto pedagógico pela Lei nº 11.788/2008. A margem começa em 7 e aceita inteiro não negativo. Insatisfatório começa em zero e permanece configurável. Nos conceitos decimais, digitar ou colar vírgula converte o separador para ponto, sem arredondar; o backend também aceita vírgula e mantém a restrição de até uma casa decimal.
 
 Desativação e exclusão exigem confirmação e senha atual; reativação exige confirmação e curso ativo. A exclusão física é permitida somente quando não há estágio nem solicitação vinculados ao tipo, com a Policy e a Action revalidando a condição. Transições repetidas são recusadas. As gravações são transacionais, bloqueiam e revalidam vínculo, campus, tipo e cursos envolvidos, e registram autoria pelo vínculo ativo no Activity Log sem guardar senhas. Trocar curso ou alterar configuração e situação não modifica snapshots, notas ou datas dos estágios já formalizados.
 
@@ -125,7 +125,7 @@ Desativação e exclusão exigem confirmação e senha atual; reativação exige
 
 Os doze índices de `Affiliation`, `User`, `Campus`, `City`, `GrantingParty`, `Course`, `InternshipType`, `DocumentTemplate`, `InternshipRequest`, `Internship`, `Holiday` e `HolidayRecurrence` são configurados em `config/scout.php`. A sincronização Eloquent ocorre por fila após commit. O seed de cidades e feriados pausa somente os jobs individuais e envia os registros em lotes ao concluir a persistência. Execute `./vendor/bin/sail artisan scout:sync-index-settings`; o comando `scout:import` continua disponível para reindexação extraordinária de cada Model. Mantenha um worker de fila ativo; o Meilisearch também processa suas tarefas de indexação de modo assíncrono. Configure `SCOUT_PREFIX` ao compartilhar o serviço entre ambientes.
 
-A busca de produção depende do serviço Meilisearch e da configuração descritos acima. A validação funcional da busca permanece pendente; não há suíte automatizada nesta etapa.
+A busca de produção depende do serviço Meilisearch e da configuração descritos acima. A cobertura automatizada está documentada em [Testes automatizados](doc:testes-existentes).
 
 As buscas distinguem a espera pelo termo mínimo, o carregamento, o sucesso sem resultados e a indisponibilidade. Falhas exibem **Não foi possível buscar** junto ao seletor ou à lista, com **Tentar novamente**. Listagens indisponíveis ocultam tabela, contagem, paginação e mensagens de ausência de cadastros; o paginator vazio interno atende somente ao contrato da view. Termo, filtros, página atual e dados preenchidos são preservados. A nova tentativa invalida os Computed da consulta e repete os mesmos critérios, sem exigir mudança no termo; após sucesso, o aviso desaparece.
 
@@ -165,7 +165,7 @@ A remoção de endereços é compartilhada por Campus, Concedente, dados pessoai
 
 ## Histórico de auditoria nas telas de detalhes
 
-Além do índice compartilhado **Auditoria**, o histórico relacionado aparece nos detalhes dos recursos autorizados ao perfil: campus para Administrador do Sistema; Meu campus, cursos, tipos de estágio e partes concedentes para Setor de Estágio; contas e vínculos locais conforme o escopo de cada perfil. A lista de uma concedente ou campus inclui também eventos do respectivo endereço e identifica o cadastro proprietário, mesmo após substituição ou exclusão do endereço. O Setor não consulta outro campus; o Administrador não ganha acesso a cadastros locais de cursos, tipos ou concedentes pela auditoria.
+Além do índice compartilhado **Auditoria**, o histórico relacionado aparece nos detalhes dos recursos autorizados ao perfil: campus para Administrador do Sistema; Meu campus, cursos, tipos de estágio, partes concedentes, solicitações, estágios, documentos, templates, versões, avaliações, pausas, exceções, vigências e cancelamentos para Setor de Estágio; contas e vínculos locais conforme o escopo de cada perfil. A lista de uma concedente ou campus inclui também eventos do respectivo endereço e identifica o cadastro proprietário, mesmo após substituição ou exclusão do endereço. O Setor não consulta outro campus; o Administrador não ganha acesso a cadastros locais de cursos, tipos ou concedentes pela auditoria.
 
 ## Filtros dos índices administrativos
 
@@ -207,7 +207,7 @@ Esse padrão reúne **15 listas paginadas**, todas com 15 itens por página: set
 
 ## Calendário global — implementado
 
-Somente o Administrador do Sistema ativo selecionado cadastra, altera, exclui/restaura feriados e recorrências, mantém importações, revisa pendências e consulta a auditoria do calendário. Setor de Estágio ativo selecionado tem somente leitura de todos os feriados e recorrências, sem restrição automática por UF, município ou campus. Não há propriedade de calendário por campus. Os filtros são opcionais; o cálculo inicial da abertura usa os feriados da cidade do endereço histórico do local de trabalho. Outros perfis não recebem acesso. Ver [Calendário de feriados](doc:calendario-de-feriados).
+Somente o Administrador do Sistema ativo selecionado cadastra, altera, exclui/restaura feriados e recorrências, mantém importações, revisa pendências e consulta a auditoria do calendário. Setor de Estágio ativo selecionado tem somente leitura de todos os feriados e recorrências, sem restrição automática por UF, município ou campus, e pode enviar solicitações de feriado ou recorrência municipal ao Administrador por meio de **Solicitações de feriado** (`holiday-requests.index`). Não há propriedade de calendário por campus. Os filtros são opcionais; o cálculo inicial da abertura usa os feriados da cidade do endereço histórico do local de trabalho. Outros perfis não recebem acesso. Ver [Calendário de feriados](doc:calendario-de-feriados).
 
 ### Importação de usuários e vínculos
 

@@ -19,7 +19,7 @@ source_refs:
 - [x] Criar `.env`, gerar a chave e validar PostgreSQL.
 - [x] Executar `./vendor/bin/sail npm install` e validar o build do Vite.
 - [x] Confirmar Mailpit e Meilisearch.
-- [x] Executar a suíte que existia no ambiente antes de sua remoção.
+- [x] Executar a suíte inicial do starter kit (posteriormente substituída pela suíte de domínio em `tests/Feature/`).
 - [x] Definir branches, commits e revisão.
 
 ## Critério de saída

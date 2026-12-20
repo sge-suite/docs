@@ -24,9 +24,9 @@ Em `Draft`, a opção pode ser nula enquanto os dados pessoais estiverem incompl
 
 ## Checklist
 
-- [x] Criar enum string com `values()` e `options()`.
+- [x] Criar enum string com `label()`.
 - [x] Usar na [solicitação de estágio](doc:migration-19-internship-requests).
-- [ ] Testar cases, valores, rótulos e opções.
-- [ ] Testar divergência da opção `adult` com a data de nascimento e os campos obrigatórios de `minor`.
-- [ ] Testar anexo ausente e devolução do comprovante após a Migration 19A.
+- Testar cases, valores, rótulos e opções.
+- Testar divergência da opção `adult` com a data de nascimento e os campos obrigatórios de `minor`.
+- Testar anexo ausente e devolução do comprovante após a Migration 19A.
 - [x] Calcular maioridade a partir da data de nascimento e exigir declaração somente de menores.

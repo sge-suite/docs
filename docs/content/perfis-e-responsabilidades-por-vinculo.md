@@ -9,10 +9,10 @@ tags: sge/autorizacao, sge/affiliations, sge/policies
 related: matriz-de-autorizacao, pessoas-e-responsabilidades, fase-05-administracao
 source_refs: https://github.com/sge-suite/sge/blob/master/app/Policies/UserPolicy.php, https://github.com/sge-suite/sge/blob/master/app/Policies/AffiliationPolicy.php, https://github.com/sge-suite/sge/blob/master/app/Policies/ActivityPolicy.php, https://github.com/sge-suite/sge/blob/master/app/Policies/EmailDeliveryAttemptPolicy.php, https://github.com/sge-suite/sge/blob/master/app/Support/AdministrativeActivityScope.php, https://github.com/sge-suite/sge/blob/master/app/Support/AdministrativeEmailLogScope.php, https://github.com/sge-suite/sge/blob/master/app/Support/EmailLogAccess.php, https://github.com/sge-suite/sge/blob/master/app/Actions/ManageAdministrativeUser.php, https://github.com/sge-suite/sge/blob/master/app/Actions/UpdateAdministrativeAffiliation.php, https://github.com/sge-suite/sge/blob/master/app/Actions/GetAdministrativeDashboardMetrics.php, https://github.com/sge-suite/sge/blob/master/app/Http/Controllers/UserController.php, https://github.com/sge-suite/sge/blob/master/app/Http/Controllers/AdministrativeAffiliationController.php
 ---
-Esta é a referência operacional dos escopos e controles implementados para cada vínculo. Ela detalha a [matriz resumida](doc:matriz-de-autorizacao); não cria permissões configuráveis em banco. A validação automatizada e operacional continua indicada como pendente nas fases correspondentes. Para a explicação pública, sem termos de implementação, use [Pessoas e responsabilidades](doc:pessoas-e-responsabilidades).
+Esta é a referência operacional dos escopos e controles implementados para cada vínculo. Ela detalha a [matriz resumida](doc:matriz-de-autorizacao); não cria permissões configuráveis em banco. Para a explicação pública, sem termos de implementação, use [Pessoas e responsabilidades](doc:pessoas-e-responsabilidades).
 
 > [!warning] Regra de interpretação
-> Uma ação só é permitida quando esta referência a atribui ao vínculo **e** a Policy confirma vínculo ativo, escopo, posse do registro e estado do fluxo. Ausência de atribuição significa acesso negado. Pontos marcados como “a confirmar” não devem virar tela ou permissão até decisão institucional.
+> Uma ação só é permitida quando esta referência a atribui ao vínculo **e** a Policy confirma vínculo ativo, escopo, posse do registro e estado do fluxo. Ausência de atribuição significa acesso negado.
 
 ## Regras comuns a todos os vínculos
 
@@ -22,7 +22,7 @@ Esta é a referência operacional dos escopos e controles implementados para cad
 - Um campus desativado mantém vínculos e histórico, mas congela as alterações em seus recursos; configurações pessoais da conta continuam disponíveis e a pessoa pode trocar para outro vínculo.
 - Gates e Policies nativos do Laravel são a única camada de autorização. Não existem papéis, permissões ou exceções editáveis por interface.
 - O Activity Log registra alterações relevantes. Discente e supervisor não o consultam; os demais o consultam somente quando a Policy do processo autorizar.
-- A tela de auditoria e o histórico de e-mails são compartilhados por Administrador do Sistema e Setor de Estágio com vínculo ativo selecionado. O Setor consulta somente o histórico dos recursos locais já gerenciados por suas Policies: campus, cursos, contas e vínculos permitidos, além dos e-mails de cadastro e alterações ligados ao campus. Os demais perfis e fluxos operacionais não recebem acesso automaticamente.
+- A tela de auditoria e o histórico de e-mails são compartilhados por Administrador do Sistema e Setor de Estágio com vínculo ativo selecionado. O Setor consulta a auditoria completa dos recursos do campus (campus, cursos, tipos de estágio, concedentes, solicitações, estágios, documentos, avaliações, templates, contas e vínculos permitidos) e também os e-mails operacionais e administrativos do campus. Os demais perfis não recebem acesso automaticamente.
 - Notificação interna e e-mail são canais diferentes. A central é exclusiva do vínculo ativo e autorizado do Setor de Estágios. O Setor recebe ali os resumos de pendências e o aviso de avaliação enviada; os e-mails previstos para cada papel seguem com histórico próprio. Quando a mesma pessoa atua como Coordenador e Orientador de um estágio, avisos relativos à orientação usam o vínculo de Orientador.
 - Informações privadas, inclusive prova de emancipação, nunca entram em e-mail, documento gerado ou Activity Log detalhado. O acesso depende de necessidade funcional explícita.
 
@@ -30,13 +30,13 @@ Esta é a referência operacional dos escopos e controles implementados para cad
 
 | Vínculo | Escopo-base | Atua diretamente no estágio? | Administração cadastral | Decisão final típica |
 | --- | --- | --- | --- | --- |
-| Administrador do Sistema | institucional/global | não, salvo atribuição futura explícita | campi e vínculos administrativos globais | ativação e estrutura institucional |
+| Administrador do Sistema | institucional/global | não | campi e vínculos administrativos globais | ativação e estrutura institucional |
 | Setor de Estágio | próprio campus | sim | dados do campus, cursos, tipos, concedentes, pendências, templates e gestão local prevista em Policy | administração local, análise, formalização, liberação e avaliação |
 | Coordenador | cursos que referenciam o vínculo titular/substituto, mais estágios de seus próprios orientandos no campus | consulta acadêmica e histórico de atestados | não | atestado com versão vigente automática, DOCX/PDF e snapshot |
 | Orientador | próprios orientandos | sim, nas notas acadêmicas | não | lançamento de relatório e apresentação |
 | Discente | próprio vínculo e processos, com consulta a locais de estágio do campus | sim, na própria solicitação e pedidos | próprios dados permitidos | envio, correção, desistência e pedido de cancelamento |
 | Supervisor | estágios sob sua supervisão e perfil próprio permitido | sim, na própria avaliação | próprios dados profissionais e telefone | envio ou cancelamento da própria avaliação |
-| Direção de Ensino | estágios do campus do vínculo ativo | consulta e painel resumido | não | somente leitura; relatórios detalhados ainda serão definidos |
+| Direção de Ensino | estágios do campus do vínculo ativo | consulta e painel resumido | não | somente leitura (sem acesso a Indicadores ou exportações CSV) |
 
 ## Administrador do Sistema
 
@@ -63,11 +63,11 @@ Mantém a estrutura institucional global. Seu vínculo pode não possuir campus 
 
 ### Notificações e auditoria
 
-Cadastro de conta, novo vínculo, troca de e-mail de login, desativação e exclusão enviam os avisos previstos, com destinatários deduplicados. Edição de matrícula, e-mail do vínculo ou campos profissionais não envia convite; reativação de vínculo exige confirmação e não envia novo convite. Mudanças de conta, vínculo e campus registram autoria do vínculo ativo no Activity Log; senhas não são registradas. O Administrador do Sistema consulta campi, contas com vínculos administrativos e vínculos dos tipos Administrador do Sistema e Setor de Estágio na tela de auditoria. A tela de e-mails usa o contexto do registro afetado, não apenas o endereço destinatário, e mostra conteúdo salvo e tentativas. Ambas exigem o vínculo ativo selecionado e excluem atividades operacionais de estágios, documentos, concedentes e demais registros fora do escopo. Campus desativado só pode ser reativado, sem alterar vínculos ou processos.
+Cadastro de conta, novo vínculo, troca de e-mail de login, desativação e exclusão enviam os avisos previstos, com destinatários deduplicados. Edição de matrícula, e-mail do vínculo ou campos profissionais não envia convite; reativação de vínculo exige confirmação e não envia novo convite. Mudanças de conta, vínculo e campus registram autoria do vínculo ativo no Activity Log; senhas não são registradas. O Administrador do Sistema consulta campi, contas com vínculos administrativos, vínculos dos tipos Administrador do Sistema e Setor de Estágio, feriados, recorrências municipais e registros de backups na tela de auditoria. A tela de e-mails usa o contexto do registro afetado, não apenas o endereço destinatário, e mostra conteúdo salvo e tentativas. Ambas exigem o vínculo ativo selecionado e excluem atividades operacionais de estágios, documentos, concedentes e demais registros fora do escopo. Campus desativado só pode ser reativado, sem alterar vínculos ou processos.
 
 ### Controles de autorização implementados
 
-`CampusPolicy`, `UserPolicy`, `AffiliationPolicy` e as Policies específicas autorizam administração global ou local conforme vínculo ativo, campus, curso e relação com o registro. O vínculo selecionado na sessão não pode ser desativado nem excluído. Outros vínculos da própria conta podem ser geridos dentro das permissões e do escopo correspondentes; operações de encerramento exigem senha e confirmação. Controllers, Form Requests e Actions transacionais protegem gravações administrativas e os fluxos de estágio. A validação automatizada permanece pendente; funcionalidades ainda não implementadas estão indicadas nas fases correspondentes.
+`CampusPolicy`, `UserPolicy`, `AffiliationPolicy` e as Policies específicas autorizam administração global ou local conforme vínculo ativo, campus, curso e relação com o registro. O vínculo selecionado na sessão não pode ser desativado nem excluído. Outros vínculos da própria conta podem ser geridos dentro das permissões e do escopo correspondentes; operações de encerramento exigem senha e confirmação. Controllers, Form Requests e Actions transacionais protegem gravações administrativas e os fluxos de estágio.
 
 ## Setor de Estágio
 
@@ -111,19 +111,19 @@ O painel mostra até cinco estágios por fila: documentos efetivamente em `Await
 - não edita a resposta enviada pelo discente: devolve e indica as seções que podem ser corrigidas;
 - não edita conteúdo de avaliação do supervisor: somente aprova ou devolve;
 - não lança nem altera notas acadêmicas, inclusive por chamadas diretas a `saveGrades`/`UpdateAdvisorGrades`; possuir outro vínculo de Orientador na conta não concede edição enquanto o vínculo selecionado for Setor;
-- pode editar a jornada atual antes da liberação e a previsão é recalculada; após a liberação, a edição não reescreve a jornada pactuada. A emissão de aditivo existe, mas a criação de uma nova vigência após suas assinaturas ainda não está integrada;
+- pode editar a jornada atual antes da liberação e a previsão é recalculada; após a liberação, a edição não reescreve a jornada pactuada diretamente. Mudanças formais de jornada são aplicadas automaticamente por `ApplyInternshipWorkSchedule` após a conferência das assinaturas de um aditivo que altere a jornada (`ManageDocumentSignature`), preservando as vigências anteriores;
 - não conclui estágio, cancela documento ou abre correção por automação temporal; essas decisões são manuais;
 - não acessa provas privadas de emancipação fora da análise da solicitação nem divulga seus dados em comunicação ou documento.
 
 ### Notificações e auditoria
 
-Recebe no sistema um resumo diário agrupado por campus e destinatário das solicitações pendentes. O resumo diário de eventos operacionais dos estágios ainda está planejado. Suas decisões e mudanças registram vínculo responsável, motivo e efeitos no Activity Log. As telas de Logs aplicam o campus do vínculo ativo a cada requisição, inclusive ao trocar de contexto ou acessar diretamente um evento. Autor e destinatário não concedem acesso a registros externos. Dados de acesso de outros administradores são protegidos; a própria conta pode consultar seus avisos de troca de e-mail mesmo quando também possui vínculo global. Avisos enviados a interessados de assinatura mantêm categorias e quantidade, nunca endereços de e-mail no log.
+Recebe no sistema um resumo diário agrupado por campus e destinatário das solicitações de estágio e pedidos de cancelamento pendentes. Suas decisões e mudanças registram vínculo responsável, motivo e efeitos no Activity Log. As telas de Logs aplicam o campus do vínculo ativo a cada requisição, inclusive ao trocar de contexto ou acessar diretamente um evento. Autor e destinatário não concedem acesso a registros externos. Dados de acesso de outros administradores são protegidos; a própria conta pode consultar seus avisos de troca de e-mail mesmo quando também possui vínculo global. Avisos enviados a interessados de assinatura mantêm categorias e quantidade, nunca endereços de e-mail no log.
 
-### Controles implementados e validação pendente
+### Controles implementados
 
 `InternshipPolicy::viewAdvisorGrades` permite ao Setor consultar componentes somente quando `view` autoriza aquele estágio. A leitura histórica inclui campus/curso desativado e estágios concluídos ou cancelados, sem acesso a outro campus. `updateAdvisorGrades` mantém o vínculo selecionado de Orientador exatamente associado ao estágio e suas demais restrições de edição; somente esse Orientador autorizado continua lançando relatório e apresentação. A consulta de notas não amplia acesso às respostas, critérios ou observações do supervisor, nem altera as permissões dos demais vínculos, cálculo, gravação ou notificações.
 
-`CampusPolicy`, `CoursePolicy`, `UserPolicy`, `AffiliationPolicy` e Policies específicas do domínio limitam leitura e escrita ao vínculo ativo, campus e relação com o processo. O Setor informa o e-mail institucional do próprio campus e o e-mail institucional da Coordenação em cursos de seu campus. Actions e Forms validam os dados e registram mudanças cadastrais; avisos operacionais continuam selecionando os vínculos responsáveis. A validação automatizada e operacional permanece pendente.
+`CampusPolicy`, `CoursePolicy`, `UserPolicy`, `AffiliationPolicy` e Policies específicas do domínio limitam leitura e escrita ao vínculo ativo, campus e relação com o processo. O Setor informa o e-mail institucional do próprio campus e o e-mail institucional da Coordenação em cursos de seu campus. Actions e Forms validam os dados e registram mudanças cadastrais; avisos operacionais continuam selecionando os vínculos responsáveis.
 
 
 ## Coordenador de Curso
@@ -137,8 +137,7 @@ Consulta o acompanhamento acadêmico do curso vinculado. Não se confunde com o 
 - consultar estágios dos cursos que referenciam o vínculo como coordenador titular ou substituto e os estágios de seus próprios orientandos no campus (filtráveis pelo seletor de curso); exportar o CSV da listagem e consultar os relatórios de Curso e Desempenho no recorte dos cursos coordenados;
 - consultar informações acadêmicas do estágio, incluindo os dados e as observações da avaliação aprovada vigente; vê os critérios e sugestões à instituição, sem permissão para editar o processo;
 - emitir o atestado de orientação, exclusivamente como titular/substituto referenciado pelo curso no próprio campus, e baixar novamente suas emissões autorizadas;
-- escolher DOCX (padrão) ou PDF no modal, sem selecionar template; o sistema usa a versão vigente validada disponível;
-- exercer apenas outras ações acadêmicas que sejam atribuídas explicitamente por decisão futura e Policy correspondente.
+- escolher DOCX (padrão) ou PDF no modal, sem selecionar template; o sistema usa a versão vigente validada disponível.
 
 ### Limites e proibições
 
@@ -152,7 +151,7 @@ Não possui aviso operacional recorrente definido. A emissão do atestado e even
 
 ### Implementação e validação
 
-`InternshipPolicy::viewAny`, `view` e `generateDocument` validam curso/campus e separam coordenação e Setor. `GeneratedDocumentPolicy` limita a consulta/download da coordenação aos atestados; o resolver limita os marcadores ao contexto autorizado. O Setor mantém templates, emite os demais tipos e cancela emissões ainda geradas. Cenários de curso alheio, decisão operacional e emissão sem relação válida ficam para a futura cobertura funcional, conforme [Testes automatizados](doc:testes-existentes).
+`InternshipPolicy::viewAny`, `view` e `generateDocument` validam curso/campus e separam coordenação e Setor. `GeneratedDocumentPolicy` limita a consulta/download da coordenação aos atestados; o resolver limita os marcadores ao contexto autorizado. O Setor mantém templates, emite os demais tipos e cancela emissões ainda geradas. Veja [Testes automatizados](doc:testes-existentes) para a cobertura de autorização em Pest.
 
 ## Orientador
 
@@ -217,7 +216,7 @@ Recebe e-mail sobre fatos temporais do próprio estágio, devoluções, decisõe
 
 ### Implementação e validação
 
-`InternshipRequestPolicy`, `InternshipPolicy` e `EmancipationEvidencePolicy` verificam posse pelo `affiliation_id`, curso, estado e seções liberadas. Testar acesso cruzado entre discentes, envio incompleto fora de `Draft`, edição após envio e leitura de Activity Log.
+`InternshipRequestPolicy`, `InternshipPolicy` e `EmancipationEvidencePolicy` verificam posse pelo `affiliation_id`, curso, estado e seções liberadas. Essas Policies garantem o bloqueio de acesso cruzado entre discentes, impedem envio incompleto fora de `Draft` ou edição após envio e restringem a leitura do Activity Log.
 
 `GrantingPartyPolicy::viewStudentLocations` autoriza a consulta de locais pelo vínculo ativo selecionado. A troca de vínculo invalida novas requisições Livewire da página aberta no contexto anterior. A consulta usa o cadastro oficial e fica separada da gestão do Setor e da seleção de concedentes na solicitação. Propostas pendentes e detalhes administrativos ficam fora da tela.
 
@@ -229,7 +228,7 @@ Responde pela avaliação dos estágios em que está formalmente vinculado como 
 
 ### Ações permitidas
 
-- atualizar cargo/função, curso de formação, nível e tempo de experiência na função e telefone compartilhado na aba Dados pessoais, exclusivamente no contexto Supervisor;
+- atualizar cargo/função, qualificações (formação ou experiência) e telefone compartilhado na aba Dados pessoais, exclusivamente no contexto Supervisor;
 - consultar os próprios estágios e avaliações liberadas;
 - continuar a avaliação em `Draft` criada pela solicitação explícita do Setor, com salvamento parcial; não iniciar avaliações por conta própria;
 - enviar como `Submitted`: em “Não”, somente horas faltantes positivas até a carga do snapshot; em “Sim”, qualificação e dez critérios completos, com comentários opcionais;
@@ -250,13 +249,13 @@ Quando tiver conta, recebe e-mail pelos fatos que exigirem ação. O Activity Lo
 
 ### Implementação e validação
 
-`SupervisorEvaluationPolicy` valida a relação de supervisão, estado do estágio e transição do formulário. Testar avaliação de estágio alheio, edição em `Submitted` ou `Approved`, aprovação própria, cancelamento fora dos estados permitidos e leitura do log.
+`SupervisorEvaluationPolicy` valida a relação de supervisão, estado do estágio e transição do formulário. A Policy bloqueia avaliação de estágio alheio, edição em `Submitted` ou `Approved`, aprovação própria, cancelamento fora dos estados permitidos e leitura do Activity Log.
 
 ## Direção de Ensino
 
 ### Finalidade e escopo
 
-É um vínculo de consulta aos estágios do campus do vínculo ativo. O painel apresenta totais por situação, estágios em andamento e concluídos, e uma listagem resumida; os relatórios detalhados permanecem para uma etapa futura.
+É um vínculo de consulta aos estágios do campus do vínculo ativo. O painel apresenta totais por situação, estágios em andamento e concluídos, e uma listagem resumida em modo somente leitura.
 
 ### Ações atualmente permitidas
 
@@ -266,23 +265,23 @@ Quando tiver conta, recebe e-mail pelos fatos que exigirem ação. O Activity Lo
 ### Limites e proibições
 
 - não possui criação, edição, aprovação, liberação, assinatura, lançamento de nota ou cancelamento definidos;
-- não deve receber acesso operacional por analogia com Administrador, Coordenador ou Setor de Estágio;
+- não recebe acesso operacional por analogia com Administrador, Coordenador ou Setor de Estágio;
 - não consulta outros campi nem recebe edição, aprovação, liberação, assinatura ou lançamento de notas;
-- não possui relatórios detalhados ou exportação de dados nesta etapa.
+- não possui acesso a Indicadores nem exportação CSV.
 
 ### Notificações e auditoria
 
-Não há notificações operacionais definidas. Consultas a relatórios ou dados sensíveis autorizados devem registrar o vínculo e a finalidade conforme a política de auditoria a ser definida.
+Não há notificações operacionais definidas. A atuação é exclusivamente de leitura resumida no campus do vínculo ativo.
 
 ### Implementação e validação
 
-`InternshipPolicy` restringe a consulta ao campus do vínculo ativo e mantém a Direção em modo somente leitura. Relatórios detalhados devem receber escopo e Policy próprios quando forem implementados.
+`InternshipPolicy` restringe a consulta ao campus do vínculo ativo e mantém a Direção em modo somente leitura, sem acesso a Indicadores ou exportações CSV.
 
-## Configuração própria de dados pessoais — implementada
+## Configuração própria de dados pessoais
 
 `UserPersonalDataPolicy`, `UpdateOwnPersonalDataRequest` e `UpdateOwnPersonalData` limitam a edição à pessoa autenticada com vínculo ativo selecionado de Discente ou Supervisor. A aba e o seletor de cidade reautorizam requisições Livewire. Vários vínculos não somam permissões: Discente não altera dados profissionais; Supervisor não altera RG, nascimento ou endereço. O perfil é único por conta, o telefone é compartilhado e campus inativo não bloqueia esta configuração. Campos omitidos permanecem; opcionais podem ser limpos explicitamente. RG preenchido exige órgão e emissão; datas futuras, telefone inválido, cidade fora do catálogo e CEP inválido são recusados. Mudanças de endereço preservam propriedade exclusiva e referências históricas; nenhuma snapshot de estágio é editada. Eventos normais dos Models registram mudanças reais com autoria do vínculo, sem evento genérico nem ampliação de consulta ao Activity Log. O envio da avaliação exige os campos do ramo da carga horária escolhido, sem alterar perfil ou snapshots.
 
-## Mapa de implementação e validação antes da produção
+## Mapa de implementação e validação
 
 | Área protegida | Policy principal | Decisão obrigatória |
 | --- | --- | --- |
@@ -291,16 +290,7 @@ Não há notificações operacionais definidas. Consultas a relatórios ou dados
 | estágio, pausa, aditivo e cancelamento | `InternshipPolicy` | relação com estágio, estado e fluxo documental |
 | documentos e assinaturas | `GeneratedDocumentPolicy`, `DocumentTemplatePolicy` | Setor no escopo; destinatário apenas visualiza o que lhe foi disponibilizado |
 | avaliação e notas | `SupervisorEvaluationPolicy`, `InternshipPolicy` | supervisor, Setor ou orientador correto; estado e relação válidos; Setor consulta notas do próprio campus e somente Orientador autorizado lança notas acadêmicas |
-| relatórios institucionais | Policy específica de relatório | somente quando o vínculo e o escopo tiverem sido definidos |
-
-Antes da produção, validar cada ação em cenários positivos e negativos: vínculo correto, tipo errado, campus/curso errado, relação inexistente, vínculo desativado e status inválido. A [Fase 05](doc:fase-05-administracao) implementa primeiro a base de contexto e as Policies administrativas; as fases de estágio, documentos e avaliação acrescentam as Policies de domínio acima. Atualmente não há testes automatizados.
-
-## Pendências institucionais que bloqueiam novas permissões
-
-- definir a lista de relatórios detalhados da Direção de Ensino;
-- confirmar se o Coordenador terá alguma ação acadêmica além de consulta por curso e emissão de atestado de orientação;
-- confirmar quais dados e relatórios poderão ser visualizados por cada vínculo sem relação direta com o estágio;
-- definir a política de auditoria para consultas sensíveis, caso ela exija registros além do Activity Log de alterações.
+| indicadores e exportações CSV | `InternshipPolicy` (`viewIndicators`, `exportCsv`) | Setor no próprio campus e Coordenação nos cursos coordenados; *Fluxo documental e acompanhamento* exclusivo do Setor |
 
 ## Gestão direta de partes concedentes
 
@@ -310,11 +300,11 @@ Somente o vínculo ativo selecionado de Setor de Estágio lista, consulta, cadas
 
 Somente o Administrador do Sistema ativo selecionado cadastra, altera, exclui/restaura feriados e recorrências, mantém importações, revisa pendências, aprova ou recusa solicitações de feriado municipal enviadas pelo Setor de Estágio e consulta a auditoria do calendário. O Setor de Estágio ativo selecionado consulta todos os feriados e recorrências (sem restrição automática por UF, município ou campus) e, em campus ativo, pode solicitar ao Administrador do Sistema o cadastro de feriado municipal móvel/único ou recorrência municipal anual (`HolidayPolicy::requestRegistration`). Não há propriedade de calendário por campus. Os filtros são opcionais; o cálculo inicial da abertura usa os feriados da cidade do endereço histórico do local de trabalho. Outros perfis não recebem acesso. Ver [Calendário de feriados](doc:calendario-de-feriados).
 
-## Entrega da abertura — 16/10/2026
+## Abertura de estágio
 
 As Policies de solicitação e comprovante e as Actions de envio/análise/correção estão implementadas. Discente usa Minhas solicitações; Setor usa Analisar solicitações do próprio campus e associa os cadastros que criou pela gestão existente. O envio exige dados pessoais completos; salvar pelo formulário atualiza a configuração compartilhada e o envio congela um snapshot. O Discente escolhe um orientador ativo do campus; o Setor pode confirmar ou trocar o vínculo no aceite. Correções e reenvios preservam a mesma solicitação; o estágio fica inalterado até nova aprovação. Não há acesso do Discente ao Activity Log.
 
-## Avaliação do supervisor implementada
+## Avaliação do supervisor
 
 A lista e o formulário exigem vínculo ativo selecionado de Supervisor responsável pelo estágio e liberação prévia, ou Setor no campus do estágio. O Setor solicita em estágio formalmente liberado, em `Released`, `InProgress` ou `Paused`, com curso/campus e supervisor ativos; aprova/devolve sem editar respostas. Outros vínculos não herdam formulário/revisão. “Não” não admite aprovação nem grava qualificação, critérios ou comentários. A devolução tem justificativa e reabre o mesmo registro; cancelamento pelo supervisor preserva respostas e exige motivo. Aprovação usa a mais recente por envio/ID, recalcula notas transacionalmente e conclui o estágio quando a carga horária está cumprida. Notificações seguem após commit ao vínculo responsável; envios também avisam o Setor do campus.
 

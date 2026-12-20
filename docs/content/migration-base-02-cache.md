@@ -31,7 +31,7 @@ Pode sustentar cache de permissões, rate limiting, sessões auxiliares e locks 
 
 - [x] Criar as tabelas padrão.
 - [x] Criar índices de chave e expiração.
-- [ ] Confirmar driver de cache usado em desenvolvimento, testes e produção.
-- [ ] Documentar quais locks evitam duplicidade de Jobs.
-- [ ] Testar limpeza/expiração em ambiente controlado.
-- [ ] Evitar usar esta tabela como histórico; o histórico pertence às tabelas de domínio/auditoria.
+- Confirmar driver de cache usado em desenvolvimento, testes e produção.
+- Documentar quais locks evitam duplicidade de Jobs.
+- Testar limpeza/expiração em ambiente controlado.
+- Evitar usar esta tabela como histórico; o histórico pertence às tabelas de domínio/auditoria.

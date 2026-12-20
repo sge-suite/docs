@@ -3,7 +3,7 @@ id: schedules
 title: Schedules
 description: Comandos agendados ativos e rotinas de estágio ainda planejadas.
 type: technical-reference
-status: in-progress
+status: implemented
 visibility: public
 tags: sge/desenvolvimento, sge/schedules, sge/estagio, sge/notificacoes
 related: calendario-de-feriados, e-mails-notificacoes-e-entregas, ciclos-de-status, enum-internshipstatus, migration-17-internship-pauses, fase-08-estagio-em-andamento, configuracao-e-bootstrap
@@ -11,7 +11,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/routes/console.php, ht
 ---
 ## Objetivo e limite
 
-Os schedules tratam fatos que passam a valer com o tempo, mesmo sem alguém abrir o sistema. O sincronizador reconcilia a execução do estágio com a data institucional. Uma rotina separada reserva o aviso de término previsto ao Discente. O resumo diário dos eventos de execução para o Setor continua planejado.
+Os schedules tratam fatos que passam a valer com o tempo, mesmo sem alguém abrir o sistema. O sincronizador reconcilia a execução do estágio com a data institucional. Uma rotina separada reserva o aviso de término previsto ao Discente. O resumo diário de eventos de execução do estágio para o Setor não faz parte das rotinas registradas.
 
 O horário de referência usa `app.timezone`, atualmente `America/Sao_Paulo`. Não há fuso por campus. `internships:sync-execution-status` aceita `--date=AAAA-MM-DD` para reprocessamento controlado e investigação; sem a opção, usa a data corrente nesse fuso.
 
@@ -25,8 +25,8 @@ O sincronizador ignora campi desativados na seleção e confere o estado novamen
 | Comando | Horário | Seleção e efeito | Não faz |
 | --- | --- | --- | --- |
 | `internships:sync-execution-status` | diariamente, 00:05 | Em campus ativo, move `Released` para `InProgress` quando a data planejada chegou e ajusta para `Paused` ou `InProgress` conforme pausas vigentes. Notifica o discente quando o status muda. | Não conclui, cancela nem recalcula a previsão. |
-| `backup:clean` | diariamente, 01:00 | Remove arquivos antigos de backup do banco conforme a política de retenção (`spatie/laravel-backup`). | Não cria novo dump nem altera registros do banco. |
-| `backup:run --only-db` | diariamente, 01:30 | Gera dump compactado e cifrado do PostgreSQL quando `BACKUP_ENABLED=true`. | Não inclui mídia/uploads nem sobrescreve backups anteriores. |
+| `backup:clean` | diariamente, 01:00 | Remove arquivos antigos de backup conforme a política de retenção (`spatie/laravel-backup`). | Não cria novo dump nem altera registros do banco. |
+| `backup:run` | diariamente, 01:30 | Gera backup compactado (e cifrado em produção via `BACKUP_ARCHIVE_PASSWORD`) incluindo o banco PostgreSQL e os arquivos de `storage/app/private` (mídia privada). | Não sobrescreve backups anteriores nem inclui diretórios excluídos em `config/backup.php`. |
 | `holidays:prepare` | diariamente, 03:00 | Importa feriados nacionais e estaduais e gera feriados municipais por recorrência para o ano atual e os dois seguintes. | Não recalcula estágios. |
 | `internship-requests:notify-office` | diariamente, 08:00 | Envia ao Setor o resumo interno das solicitações e pedidos de cancelamento pendentes, agrupado por campus e destinatário. | Não resume eventos da execução dos estágios nem envia e-mail ao Setor. |
 | `internships:notify-projected-end` | diariamente, 08:05 | Reserva o e-mail ao Discente de estágio elegível cuja previsão persistida esteja entre amanhã e sete dias à frente. | Não recalcula a previsão, muda o status ou cria notificação interna. |
@@ -46,9 +46,9 @@ A rotina percorre estágios em lotes e só reserva para `Released`, `InProgress`
 
 A chave de reserva combina estágio e data prevista. Uma nova data pode gerar seu próprio e-mail quando entrar na janela. Manter ou voltar a uma data já reservada não cria novo aviso, mesmo se a tentativa falhou. A fila e o reenvio usam o [histórico de entregas](doc:e-mails-notificacoes-e-entregas).
 
-## Resumo de eventos de estágio pendente
+## Escopo do resumo diário ao Setor
 
-O resumo diário futuro deverá reunir eventos de início, pausa e retomada e as pendências de execução relevantes para o Setor. O resumo existente de `internship-requests:notify-office` cobre somente solicitações e pedidos de cancelamento pendentes.
+O resumo existente de `internship-requests:notify-office` cobre somente solicitações e pedidos de cancelamento pendentes. Um resumo diário separado de eventos de execução (início, pausa e retomada) não faz parte das rotinas registradas.
 
 ## Regra de sincronização de execução
 

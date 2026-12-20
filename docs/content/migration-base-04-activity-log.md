@@ -32,7 +32,12 @@ Não guardar senhas, tokens, URLs assinadas, códigos de verificação, credenci
 
 ## Consulta e autorização
 
-A tela de auditoria usa Policy e revalida o vínculo ativo selecionado a cada requisição. Administrador do Sistema e Setor de Estágio compartilham as telas com escopos distintos: o Administrador consulta campi, contas com vínculos administrativos e vínculos administrativos; o Setor consulta seu campus, cursos, tipos de estágio, partes concedentes, contas e vínculos locais autorizados, sem vínculos de Administrador do Sistema nem dados de acesso de outros administradores. A própria conta mantém a exceção da gestão de usuários. Cursos e vínculos excluídos usam os campos registrados na auditoria para determinar o escopo. Referências nos campos alterados mostram identificação atual e ID quando disponíveis e autorizados. Estágios, documentos e demais fluxos operacionais ficam fora da consulta atual. O histórico de e-mails usa tabelas próprias e autorização separada. Detalhes em [Fase 03](doc:fase-03-activity-log) e [Fase 05](doc:fase-05-administracao).
+A tela de auditoria usa Policy e revalida o vínculo ativo selecionado a cada requisição. Administrador do Sistema e Setor de Estágio compartilham as telas com escopos distintos, definidos em `ActivityAccess::entityOptionsForCurrentContext()`:
+
+- **Administrador do Sistema**: campi (`campus`), endereços de campi (`address`), contas de usuários (`user`), vínculos administrativos (`affiliation`), feriados (`holiday`) e recorrências municipais (`holiday_recurrence`).
+- **Setor de Estágio**: pedidos de cancelamento (`internship_cancellation_request`), avaliações do supervisor (`supervisor_evaluation`), documentos dos estágios (`generated_document`), templates DOCX (`document_template`), versões de template (`template_version`), estágios (`internship`), pausas de estágio (`internship_pause`), exceções do calendário de estágio (`internship_calendar_override`), solicitações de estágio (`internship_request`), correções de solicitações (`internship_request_correction`), pedidos de supervisor (`supervisor_registration_request`), pedidos de concedente (`granting_party_registration_request`), análises de emancipação (`emancipation_evidence`), meu campus (`campus`), cursos (`course`), tipos de estágio (`internship_type`), partes concedentes (`granting_party`), endereços de cadastros (`address`), contas de usuários (`user`) e vínculos no campus (`affiliation`), sem vínculos de Administrador do Sistema nem dados de acesso de outros administradores.
+
+A própria conta mantém a exceção da gestão de usuários. Cursos e vínculos excluídos usam os campos registrados na auditoria para determinar o escopo. Referências nos campos alterados mostram identificação atual e ID quando disponíveis e autorizados. O histórico de e-mails usa tabelas próprias e autorização separada. Detalhes em [Fase 03](doc:fase-03-activity-log) e [Fase 05](doc:fase-05-administracao).
 
 ## Rollback atual
 
@@ -42,10 +47,10 @@ O arquivo não define `down()`. Isso deve ser tratado como limitação/documenta
 
 - [x] Criar tabela e morphs de sujeito/causador.
 - [x] Criar JSON de alterações/propriedades.
-- [ ] Decidir se a migration deve ganhar `down()` antes de ser usada em produção.
+- Decidir se a migration deve ganhar `down()` antes de ser usada em produção.
 - [x] Definir e implementar eventos Eloquent para entidades de negócio, incluindo campos cadastrais de e-mail; tabelas de entrega mantêm histórico técnico próprio.
 - [x] Implementar consulta do histórico administrativo com Policy e vínculo ativo selecionado.
-- [ ] Definir limites de consulta para os demais perfis e retenção institucional.
-- [ ] Testar a exclusão de senhas, hashes, tokens e outros dados protegidos dos valores registrados.
+- Definir limites de consulta para os demais perfis e retenção institucional.
+- Testar a exclusão de senhas, hashes, tokens e outros dados protegidos dos valores registrados.
 - [x] Relacionar ações humanas ao vínculo ativo; identificar `admin:create` como `terminal` e Jobs/seeders/comandos sem pessoa autenticada como `system`.
-- [ ] Completar registro de todos os campos de negócio de `UserPersonalData`; hoje somente `emancipation_verified_at` é incluído.
+- Completar registro de todos os campos de negócio de `UserPersonalData`; hoje somente `emancipation_verified_at` é incluído.

@@ -38,10 +38,10 @@ A interface operacional está disponível em **Notificações** somente para o v
 - [x] Gerar a migration com `php artisan make:notifications-table --no-interaction` e adaptar `data` para `jsonb`.
 - [x] Integrar avisos internos de abertura, avaliação, assinatura de documentos, execução, cancelamento e conclusão nos fluxos correspondentes.
 - [x] Adicionar `Notifiable` a `Affiliation` e consultar a caixa operacional pelo vínculo ativo.
-- [ ] Garantir que `data` não contenha tokens, senhas, códigos ou URLs sensíveis.
-- [ ] Testar criação e leitura/não leitura pelo Model nativo para `Affiliation` e `User`.
-- [ ] Testar que uma notificação de vínculo não aparece em outro vínculo da mesma conta.
-- [ ] Testar migrate/rollback da migration isolada.
+- Garantir que `data` não contenha tokens, senhas, códigos ou URLs sensíveis.
+- Testar criação e leitura/não leitura pelo Model nativo para `Affiliation` e `User`.
+- Testar que uma notificação de vínculo não aparece em outro vínculo da mesma conta.
+- Testar migrate/rollback da migration isolada.
 
 ## Próxima etapa
 

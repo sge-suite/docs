@@ -19,7 +19,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/database/migrations/20
 | `id` | `bigint` autoincremental, chave primária. |
 | `email_message_id` | `bigint` nullable, FK para o conteúdo da mensagem. Obrigatório nos novos envios de todas as finalidades registradas; pode ser nulo em tentativas antigas de conta criada ou novo vínculo. |
 | `delivery_key` | UUID estável do envio, com sequência única por chave. |
-| `purpose` | `Notification`, `AccountCreated`, `NewAffiliation`, `AccountEmailChanged` ou `AdministrativeChange`. |
+| `purpose` | `Notification`, `DocumentSignature`, `InternshipRequestSubmitted`, `AccountCreated`, `NewAffiliation`, `AccountEmailChanged` ou `AdministrativeChange`. |
 | `recipient_email` | Destinatário efetivo do envio. |
 | `requested_by_affiliation_id` | FK nullable para o vínculo que solicitou o envio. A conta é `affiliations.user_id`; nulo identifica envio automático. |
 | `attempt_number` | Sequência de 1 a 3 por `delivery_key`. |

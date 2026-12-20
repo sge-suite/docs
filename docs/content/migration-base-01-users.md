@@ -44,8 +44,8 @@ source_refs: https://github.com/sge-suite/sge/blob/master/database/migrations/00
 - [x] Tornar e-mail e CPF únicos no estado atual.
 - [x] Configurar broker de reset para `password_reset_tokens`.
 - [x] Manter CPF e [CpfCast](doc:cast-cpfcast) em `users`; `user_personal_data` guarda dados pessoais, telefone e cargo/função; qualificações do supervisor ficam em `supervisor_qualifications`.
-- [ ] Confirmar se `sessions.user_id` deve receber FK no futuro.
-- [ ] Adicionar teste de schema/rollback se essa migration for alterada.
+- Confirmar se `sessions.user_id` deve receber FK no futuro.
+- Adicionar teste de schema/rollback se essa migration for alterada.
 
 ## Próximas referências
 

@@ -3,7 +3,7 @@ id: planejamento
 title: Planejamento
 description: Índice da área de planejamento do SGE, organizada por desenvolvimento, decisões e integrações.
 type: documentation-hub
-status: in-progress
+status: maintained
 visibility: public
 tags: sge/planejamento, sge/documentacao
 related: backlog-e-decisoes, e-mails-notificacoes-e-entregas, geracao-de-documentos-docx-e-variaveis, fases-de-desenvolvimento, enums, migrations, componentes-tecnicos, convencoes-da-documentacao, matriz-de-autorizacao, perfis-e-responsabilidades-por-vinculo, painel-de-desenvolvimento
@@ -16,10 +16,10 @@ Esta área reúne o estado atual das implementações, as decisões de negócio 
 | Área | Status | Leitura correta |
 | --- | --- | --- |
 | Preparação do projeto | **Concluída** | Ambiente, qualidade e fluxo de trabalho inicial validados. |
-| Conta e autenticação | **Implementada parcialmente** | Login, recuperação, contexto ativo, configurações próprias de senha/e-mail e dados pessoais de Discente/Supervisor estão disponíveis. Administração de contas e vínculos também está integrada; validação automatizada permanece pendente. |
-| Componentes técnicos | **Implementados com pendências de validação** | Models, migrations, helpers, casts, enums, Actions, Policies e Activity Log atendem as jornadas implementadas. Validação de produção segue os checklists. |
-| E-mail e documentos | **Implementada parcialmente** | Envio em fila, consulta administrativa e avisos de conta e vínculo, abertura, avaliação, assinatura, execução, cancelamento e conclusão estão integrados. Retenção institucional, validação operacional e escopos adicionais permanecem pendentes; registro de documento externo está implementado. |
-| Domínio de estágios | **Implementado com pendências específicas** | Abertura, correções, formalização, execução, avaliação, notas e conclusão têm interfaces e autorização. Vigências formais de jornada, base reproduzível dos novos cálculos, documentos externos e aviso de término previsto estão implementados. Rescisão automática permanece pendente. |
+| Conta e autenticação | **Concluída** | Login, recuperação, contexto ativo, configurações próprias de senha/e-mail, dados pessoais de Discente/Supervisor e administração de contas e vínculos integrados. |
+| Componentes técnicos | **Concluídos** | Models, migrations, helpers, casts, enums, Actions, Policies, `app/Support/` e Activity Log atendem as jornadas implementadas. |
+| E-mail e documentos | **Concluída** | Envio em fila, consulta administrativa, registro de documentos externos e avisos de conta e vínculo, abertura, avaliação, assinatura, execução, cancelamento e conclusão integrados. |
+| Domínio de estágios | **Concluída** | Abertura, correções, formalização, execução, avaliação, notas, conclusão, vigências formais de jornada, base reproduzível dos novos cálculos, documentos externos e aviso de término previsto implementados. |
 
 Os status individuais ficam nas páginas vinculadas e no [painel de desenvolvimento](doc:painel-de-desenvolvimento). Os campos `internship_office_email` no campus e `coordination_email` no curso são contatos institucionais exibidos em detalhes e formulários; não alteram a seleção atual de destinatários das notificações.
 

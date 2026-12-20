@@ -32,6 +32,7 @@ O arquivo é registrado em `composer.json` no autoload `files`, portanto as fun�
 | `formatCpfCnpj()`       | `BrazilianDocumentHelper::formatCpfCnpj()` |
 | `formatPhone()`         | `BrazilianContactHelper::formatPhone()`    |
 | `formatCep()`           | `BrazilianAddressHelper::formatCep()`      |
+| `formatFileSize()`      | Formata tamanho em bytes (`B`, `KB`, `MB`, `GB`, `TB`) com precisão configurável. |
 
 ## Regra de uso
 
@@ -46,7 +47,7 @@ O arquivo é registrado em `composer.json` no autoload `files`, portanto as fun�
 - [x] Criar guardas `function_exists()`.
 - [x] Manter delegação um-para-um para as classes de helper.
 - [x] Expor `numberToWords()` e `brlToWords()` como fachada do `NumberToWordsHelper`.
-- [ ] Documentar colisões de nomes com pacotes/framework antes de adicionar função.
+- Documentar colisões de nomes com pacotes/framework antes de adicionar função.
 - [x] Executar `composer dump-autoload` após criar/renomear função.
 - [x] Atualizar [Helpers](doc:helpers) ao alterar o catálogo.
 

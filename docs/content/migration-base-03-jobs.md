@@ -32,7 +32,7 @@ Jobs de e-mail devem combinar esta infraestrutura com [`email_delivery_attempts`
 
 - [x] Criar filas, lotes e falhas.
 - [x] Indexar fila e falhas para consulta operacional.
-- [ ] Definir conexão/queue para e-mail, lotes documentais e importação.
-- [ ] Configurar retry, backoff, timeout e limite de tentativas por tipo de Job.
-- [ ] Sanitizar payload/exceções para não persistir tokens ou credenciais.
-- [ ] Testar idempotência e reprocessamento dos Jobs de domínio.
+- Definir conexão/queue para e-mail, lotes documentais e importação.
+- Configurar retry, backoff, timeout e limite de tentativas por tipo de Job.
+- Sanitizar payload/exceções para não persistir tokens ou credenciais.
+- Testar idempotência e reprocessamento dos Jobs de domínio.

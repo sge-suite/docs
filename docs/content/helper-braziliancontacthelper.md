@@ -26,7 +26,7 @@ Entrada vazia retorna `-`; tamanho não reconhecido retorna o valor original.
 - [x] Implementar formatos local, DDD e DDI 55.
 - [x] Preservar números internacionais não brasileiros.
 - [x] Expor `formatPhone()` como fachada global.
-- [ ] Cobrir todos os tamanhos e casos inválidos em testes unitários diretos.
+- Cobrir todos os tamanhos e casos inválidos em testes unitários diretos (implementação concluída; lacuna apenas de teste unitário em `tests/Unit/`).
 
 ## Relacionamentos
 

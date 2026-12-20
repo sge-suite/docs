@@ -10,7 +10,7 @@ related: migration-12-granting-parties, enum-partydocumenttype, enum-registratio
 source_refs: https://github.com/sge-suite/sge/blob/master/database/migrations/2026_09_23_190320_create_granting_party_registration_requests_table.php, https://github.com/sge-suite/sge/blob/master/app/Models/GrantingPartyRegistrationRequest.php, https://github.com/sge-suite/sge/blob/master/app/Actions/ReviewInternshipRegistration.php
 ---
 > [!info] Estado
-> O pedido conserva o campus de origem com FK obrigatória para `campuses`, e a validação exige que a concedente resultante pertença ao mesmo campus. Migration, Model, factory, casts, validação e associação pelo Setor estão implementados. Não há testes automatizados no repositório atualmente; a validação fica para a preparação para produção.
+> O pedido conserva o campus de origem com FK obrigatória para `campuses`, e a validação exige que a concedente resultante pertença ao mesmo campus. Migration, Model, factory, casts, validação e associação pelo Setor estão implementados. A suíte automatizada atual fica em `tests/Feature/` (sem testes unitários dedicados para este model).
 
 | Campo | Regra |
 | --- | --- |

@@ -12,7 +12,7 @@ diagram: visao-geral-processo
 updated: 2026-10-28
 ---
 > [!info] Estado da página
-> Esta página descreve o fluxo que já está disponível no código: abertura e análise da solicitação, formalização documental, assinaturas, acompanhamento, avaliação e conclusão. Funcionalidades específicas ainda pendentes — como registro de documentos externos e avisos adicionais — estão identificadas nas [fases de desenvolvimento](doc:fases-de-desenvolvimento).
+> Todos os fluxos descritos nesta página estão implementados no código: abertura e análise da solicitação, formalização documental, assinaturas, acompanhamento, avaliação e conclusão. Consulte as [fases de desenvolvimento](doc:fases-de-desenvolvimento) para o detalhamento técnico de cada etapa.
 
 ## Em uma frase
 
@@ -67,7 +67,7 @@ O estágio é concluído quando sua carga horária é integralmente cumprida. A 
 
 O sistema avisa os destinatários previstos em eventos como documentos disponíveis, decisão/correção da solicitação, avaliação, início, pausa, retomada, cancelamento e conclusão. O Discente recebe por e-mail o aviso de aproximação do término previsto. A central é exclusiva do vínculo ativo do Setor de Estágios. A entrega por e-mail tem histórico próprio, inclusive para vínculos sem acesso à central.
 
-Nos formulários de abertura e avaliação do supervisor, o endereço institucional do Setor de Estágio aparece como contato para dúvidas; ao clicar, a interface copia o endereço e mostra um toast. Os endereços institucionais do Setor e da Coordenação são dados de contato e ainda não substituem os destinatários das notificações por e-mail.
+Nos formulários de abertura e avaliação do supervisor, o endereço institucional do Setor de Estágio aparece como contato para dúvidas; ao clicar, a interface copia o endereço e mostra um toast. Os endereços institucionais do Setor e da Coordenação são dados de contato e não substituem os destinatários das notificações por e-mail.
 
 Também é preservado um histórico de alterações e decisões importantes. Informações sensíveis recebem acesso restrito e não são expostas em avisos gerais.
 

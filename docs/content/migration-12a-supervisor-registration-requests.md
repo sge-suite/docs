@@ -10,7 +10,7 @@ related: migration-02-user-personal-data, migration-04-affiliations, migration-1
 source_refs: https://github.com/sge-suite/sge/blob/master/database/migrations/2026_09_23_162229_create_supervisor_registration_requests_table.php, https://github.com/sge-suite/sge/blob/master/app/Models/SupervisorRegistrationRequest.php, https://github.com/sge-suite/sge/blob/master/app/Models/SupervisorQualification.php, https://github.com/sge-suite/sge/blob/master/app/Actions/ReviewInternshipRegistration.php, https://github.com/sge-suite/sge/blob/master/database/factories/SupervisorRegistrationRequestFactory.php
 ---
 > [!success] Estado
-> Migration, Model, factory, relação com o vínculo resultante, casts, validação e análise do Setor implementados. A abertura pode ser enviada com a proposta completa; o cadastro do vínculo e sua associação são operações explícitas do Setor. Não há testes automatizados no repositório atualmente; a validação fica para a preparação para produção.
+> Migration, Model, factory, relação com o vínculo resultante, casts, validação e análise do Setor implementados. A abertura pode ser enviada com a proposta completa; o cadastro do vínculo e sua associação são operações explícitas do Setor. A suíte automatizada atual fica em `tests/Feature/` (sem testes unitários dedicados para este model).
 
 ## Finalidade
 

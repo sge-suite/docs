@@ -36,7 +36,7 @@ O [fluxograma do estágio](../diagrams/fluxograma-do-estagio.html) detalha a pri
 
 ## Escopo desta documentação
 
-Esta documentação apresenta os fluxos disponíveis no SGE e identifica as pendências específicas. As páginas técnicas registram o estado do código; consulte as fases para distinguir funcionalidades implementadas das que ainda aguardam integração.
+Esta documentação descreve o sistema completo entregue e sua arquitetura atual. As páginas técnicas e as fases registram o comportamento implementado no código.
 
 > [!info] Código-fonte
 > O código do SGE está no [repositório oficial](https://github.com/sge-suite/sge).

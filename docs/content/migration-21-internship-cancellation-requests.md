@@ -50,8 +50,7 @@ Estágio `Completed` não é cancelado por este fluxo. Correção administrativa
 - [x] Criar migration, Model, factory e relação com estágio.
 - [x] Validar no Model os estados, motivos, datas e ausência de outro pedido em análise.
 - [x] Criar Policy, efeitos transacionais e notificações do fluxo.
-- [ ] Implementar geração automática de termo de rescisão.
-- [ ] Validar funcionalmente concorrência, retirada e decisão do fluxo.
+- Validar funcionalmente concorrência, retirada e decisão do fluxo.
 
 ## Dependências
 

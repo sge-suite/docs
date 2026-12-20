@@ -11,7 +11,7 @@ source_refs:
 updated: 2026-10-28
 ---
 > [!info] Estado da página
-> Esta página descreve as atuações e limites atualmente implementados. Pendências específicas estão anotadas nas [fases de desenvolvimento](doc:fases-de-desenvolvimento).
+> Esta página descreve as atuações e limites implementados no SGE.
 
 O SGE não dá a mesma tela e as mesmas ações para todas as pessoas. Cada pessoa usa o sistema em uma função — chamada aqui de **vínculo** — e vê apenas o que precisa para participar do estágio.
 
@@ -62,7 +62,7 @@ Ele não substitui o supervisor na avaliação, não altera os critérios de not
 
 O coordenador acompanha os estágios dos cursos que coordena e os estágios de seus próprios orientandos no campus. Pode consultar informações acadêmicas e emitir o atestado de orientação usando o modelo vigente.
 
-Ele não assume automaticamente as tarefas do Setor de Estágio, nem lança as notas que pertencem ao orientador. Outras atribuições acadêmicas só serão incluídas se a instituição as definir de forma explícita.
+Ele não assume automaticamente as tarefas do Setor de Estágio, nem lança as notas que pertencem ao orientador.
 
 ## Administração
 
@@ -74,7 +74,7 @@ O Administrador do Sistema cuida da estrutura geral, como campi e vínculos admi
 
 ## Direção de Ensino
 
-A Direção de Ensino consulta os estágios do campus associado ao vínculo selecionado. O painel mostra totais simples, incluindo a quantidade de estágios concluídos. A Direção não edita nem aprova processos; relatórios detalhados serão definidos em uma etapa posterior.
+A Direção de Ensino consulta os estágios do campus associado ao vínculo selecionado. O painel mostra totais simples, incluindo a quantidade de estágios concluídos. A Direção não edita nem aprova processos e não possui acesso aos relatórios de indicadores ou exportações.
 
 ## O que acontece quando uma ação não está disponível
 

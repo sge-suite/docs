@@ -51,7 +51,7 @@ O diagrama mostra os caminhos representativos de cancelamento antes e durante a 
 
 | Situação | Significado |
 | --- | --- |
-| Gerado | O documento foi preparado pelo SGE. O registro operacional de documento externo ainda não está disponível. |
+| Gerado | O documento foi gerado pelo SGE ou registrado como documento externo da concedente, aguardando disponibilização para assinatura. |
 | Aguardando assinatura | Está disponível ou foi encaminhado para assinatura externa. |
 | Assinado | A assinatura foi concluída e conferida. |
 | Cancelado | O documento foi invalidado ou substituído. Isso não cancela automaticamente o estágio. |
@@ -74,4 +74,4 @@ A avaliação do supervisor e as notas do orientador formam o acompanhamento aca
 - [Pessoas e responsabilidades](doc:pessoas-e-responsabilidades) para saber quem atua em cada situação.
 - [Glossário](doc:glossario) para consultar os termos usados aqui.
 
-O documento nasce `Generated`. Disponibilizar para assinatura exige local textual; avisar interessados é opcional e, quando marcado, exige ao menos um contato elegível. Conferir assinaturas muda para `Signed`; cancelar exige motivo. `Signed` e `Cancelled` são finais, e atestados não passam por assinatura.
+Tanto documentos gerados pelo SGE quanto documentos externos nascem em `Generated`. Disponibilizar para assinatura exige local textual; avisar interessados é opcional e, quando marcado, exige ao menos um contato elegível. Conferir assinaturas muda para `Signed`; cancelar exige motivo. `Signed` e `Cancelled` são finais, e atestados não passam por assinatura.

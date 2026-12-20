@@ -18,7 +18,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/app/Helpers/DigitsHelp
 - [x] Implementar extração de dígitos e tratamento de `null`.
 - [x] Reutilizar a regra em helpers brasileiros.
 - [x] Expor `unmask()` como fachada global.
-- [ ] Cobrir entradas vazias, máscaras e caracteres não numéricos em teste unitário direto.
+- Cobrir entradas vazias, máscaras e caracteres não numéricos em teste unitário direto (implementação concluída; lacuna apenas de teste unitário em `tests/Unit/`).
 
 ## Relacionamentos
 

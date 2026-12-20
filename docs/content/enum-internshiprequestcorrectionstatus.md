@@ -30,9 +30,9 @@ Somente uma correção em `Open` pode existir por solicitação. Uma correção 
 
 ## Checklist de implementação
 
-- [x] Criar enum string, rótulos, `options()` e `values()`.
+- [x] Criar enum string e rótulos (`label()`).
 - [x] Adicionar cast em `InternshipRequestCorrection`.
 - [x] Usar o valor inicial do enum na [migration de internship_request_corrections](doc:migration-20-internship-request-corrections).
 - [x] Validar que só exista uma pendência aberta por solicitação e serializar as decisões pela solicitação; não há constraint única no banco.
-- [ ] Testar cases, valores, rótulos e opções.
-- [ ] Testar devolução, reenvio, nova devolução, aprovação e desistência no fluxo de domínio.
+- Testar cases, valores, rótulos e opções.
+- Testar devolução, reenvio, nova devolução, aprovação e desistência no fluxo de domínio.

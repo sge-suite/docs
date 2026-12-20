@@ -3,7 +3,7 @@ id: configuracao-e-bootstrap
 title: Configuração e bootstrap
 description: Mapa dos arquivos que inicializam a aplicação e configuram autenticação, locale, filas, cache e rotas.
 type: technical-reference
-status: in-progress
+status: implemented
 visibility: public
 tags: sge/desenvolvimento, sge/configuracao, sge/autenticacao, sge/operacao
 related: schedules, provider-appserviceprovider, provider-fortifyserviceprovider, migration-base-02-cache, migration-base-03-jobs, geracao-de-documentos-docx-e-variaveis, helper-numbertowordshelper, ambiente-de-desenvolvimento, componentes-tecnicos, providers, testes-existentes, fase-00-preparacao
@@ -19,12 +19,12 @@ Este mapa descreve os pontos de entrada que não são Models, Helpers ou migrati
 - Define a raiz da aplicação.
 - Registra rotas web em `routes/web.php` e comandos em `routes/console.php`.
 - Registra o endpoint de health check `/up`.
-- Anexa os middlewares `SecurityHeaders` (headers globais de segurança: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy` base e `HSTS` em produção HTTPS) e `SetAuditActor` ao grupo `web`.
+- Anexa os middlewares `SecurityHeaders` (headers globais de segurança: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy` base e `HSTS` em produção HTTPS), `RejectEmojiInput` (bloqueio de emojis nas entradas) e `SetAuditActor` ao grupo `web`.
 - Renderiza exceções como JSON quando a rota é `api/*` ou quando a requisição espera JSON.
 
 ### `routes/console.php`
 
-Registra `documents:prune-temporary` a cada hora e sete rotinas diárias no fuso de `app.timezone`: sincronização da execução (`00:05`), limpeza de backups (`01:00`), geração de backup (`01:30`), preparação do calendário (`03:00`), resumo de solicitações (`08:00`), aviso de término previsto (`08:05`) e monitoramento de backups (`08:10`). O resumo diário dos eventos de execução do estágio continua pendente. Em produção, `php artisan schedule:run` deve ser chamado a cada minuto pelo cron. Veja [Schedules](doc:schedules).
+Registra `documents:prune-temporary` a cada hora e sete rotinas diárias no fuso de `app.timezone`: sincronização da execução (`00:05`), limpeza de backups (`01:00`), geração de backup (`01:30`), preparação do calendário (`03:00`), resumo de solicitações (`08:00`), aviso de término previsto (`08:05`) e monitoramento de backups (`08:10`). O resumo diário de eventos de execução do estágio para o Setor não faz parte das rotinas registradas. Em produção, `php artisan schedule:run` deve ser chamado a cada minuto pelo cron. Veja [Schedules](doc:schedules).
 
 ### `bootstrap/providers.php`
 
@@ -73,9 +73,9 @@ Em produção (`APP_ENV=production`), `config/app.php` força `debug => false` i
 - `config/database.php`: conexão padrão `pgsql` (`DB_CONNECTION`), alinhada à exigência de PostgreSQL.
 - `config/cache.php`: default `database`, usando `cache`/`cache_locks` da [migration base de cache](doc:migration-base-02-cache).
 - `config/session.php`: default `database`, tabela `sessions`, lifetime padrão de 120 minutos, serialização JSON, criptografia ativada por padrão (`SESSION_ENCRYPT=true`) e cookie `secure` ativado automaticamente quando `APP_ENV === 'production'` (sobrescrevível por `SESSION_SECURE_COOKIE`).
-- `config/queue.php`: default `database`, tabela `jobs`, `retry_after` padrão de 90 segundos, `after_commit = false`, além da conexão dedicada `database_backups` (`DB_BACKUP_QUEUE_RETRY_AFTER=1020`, fila `backups`) usada por `RunSystemBackup`; `batching` e `failed` usam `DB_CONNECTION` com fallback `pgsql`. Os envios operacionais que dependem de uma transação despacham seus Jobs explicitamente com `afterCommit()`; isso não altera o default global.
+- `config/queue.php`: default `database`, tabela `jobs`, `retry_after` padrão de 90 segundos, `after_commit = false`, além da conexão dedicada `database_backups` (`BACKUP_QUEUE`, padrão `backups`, e `DB_BACKUP_QUEUE_RETRY_AFTER=1020`) usada por `RunSystemBackup`; `batching` e `failed` usam `DB_CONNECTION` com fallback `pgsql`. Os envios operacionais que dependem de uma transação despacham seus Jobs explicitamente com `afterCommit()`; isso não altera o default global.
 - `config/media-library.php`: `disk_name` usa fallback privado `local` (`MEDIA_DISK`) e aplica allowlist explícita em `allowed_extensions` (`pdf`, `docx`, `png`, `jpg`, `jpeg`) além da denylist padrão em `disallowed_extensions`.
-- `config/backup.php`: inclui apenas `storage_path('app/private')` (excluindo `.env`, `.git`, `vendor`, `node_modules`, `storage/app/backup-temp`, `storage/framework` e `storage/logs`), usa `databases` com fallback `pgsql`, `verify_backup => true`, e `notifications.mail.to` via `BACKUP_NOTIFICATION_EMAIL` com fallback para `MAIL_FROM_ADDRESS`. Em produção (`APP_ENV=production`), `BackupManager::assertProductionEncryptionConfigured()` exige `BACKUP_ARCHIVE_PASSWORD` definido (falha fechada tanto no job `RunSystemBackup` quanto no comando `backup:run`).
+- `config/backup.php`: inclui `storage_path('app/private')` (excluindo `.env`, `.git`, `vendor`, `node_modules`, `storage/app/backups`, `storage/app/backup-temp`, `storage/app/private/{backupName}`, `storage/app/private/generated-documents-tmp`, `storage/app/private/livewire-tmp`, `storage/framework` e `storage/logs`), usa `databases` com fallback `pgsql`, `verify_backup => true`, e `notifications.mail.to` via `BACKUP_NOTIFICATION_EMAIL` com fallback para `MAIL_FROM_ADDRESS`. Em produção (`APP_ENV=production`), `BackupManager::assertProductionEncryptionConfigured()` exige `BACKUP_ARCHIVE_PASSWORD` definido (falha fechada tanto no job `RunSystemBackup` quanto no comando `backup:run`).
 - [Migration base de Jobs](doc:migration-base-03-jobs) é a infraestrutura; tentativas de e-mail do domínio ficam em `email_delivery_attempts`.
 
 ## Buscas Meilisearch
@@ -103,7 +103,7 @@ Os estados e a cobertura de telas estão descritos na [Fase 05 — Índices e in
 
 ## Rotas existentes
 
-`routes/web.php` registra a página pública, dashboard, configurações e rotas autenticadas para avaliações, solicitações e estágios, documentos/templates, feriados e recorrências, campus (incluindo middleware `can:` por ação nas rotas HTTP de `campuses.*`), cursos, tipos de estágio, concedentes e importações, usuários/vínculos, auditoria, backups e consulta de e-mails. Os grupos usam Policies e o vínculo ativo selecionado para limitar campus, curso e registro. Downloads custosos aplicam rate limiting dedicado: `throttle:20,1` em `internships.documents.download` (conversão Gotenberg), `throttle:15,1` nas exportações CSV (`internships.export`, `internship-indicators.export`, `granting-parties.export`) e `throttle:10,1` em `backups.download` (protegido também por `password.confirm`, persistido nas ações Livewire). A definição completa e os nomes são mantidos no próprio arquivo; não se trata apenas das rotas de configuração.
+`routes/web.php` registra a página pública, dashboard, configurações e rotas autenticadas para avaliações, solicitações e estágios (incluindo `my-internships`, `internship-locations`, `internship-indicators` e `internship-evidences/{evidence}`), documentos/templates, feriados e recorrências, campus (incluindo middleware `can:` por ação nas rotas HTTP de `campuses.*`), cursos, tipos de estágio, concedentes e importações, usuários/vínculos, auditoria, backups e consulta de e-mails. Os grupos usam Policies e o vínculo ativo selecionado para limitar campus, curso e registro. Downloads custosos aplicam rate limiting dedicado: `throttle:20,1` em `internships.documents.download` (conversão Gotenberg), `throttle:15,1` nas exportações CSV (`internships.export`, `internship-indicators.export`, `granting-parties.export`) e `throttle:10,1` em `backups.download` (protegido também por `password.confirm`, persistido nas ações Livewire). A definição completa e os nomes são mantidos no próprio arquivo; não se trata apenas das rotas de configuração.
 
 O Fortify registra as rotas de autenticação. As views atuais ficam em `resources/views/pages/auth/`.
 
@@ -115,12 +115,12 @@ O Fortify registra as rotas de autenticação. As views atuais ficam em `resourc
 - factories e seeders com namespaces próprios;
 - testes em `autoload-dev`;
 - `app/helpers.php` carregado como arquivo global;
-- scripts `lint:check`, `types:check` (`phpstan analyse --memory-limit=1G`), `test`, `dev` e `setup`.
+- scripts `lint`, `lint:check`, `types:check` (`phpstan analyse --memory-limit=1G`), `ci:check`, `test`, `dev` e `setup`.
 
 Dependências de domínio:
 
 - `phpoffice/phpword` está em `composer.json` (`^1.4`), com 1.4.0 no lock, para a [geração DOCX](doc:geracao-de-documentos-docx-e-variaveis);
-- `brick/math` está instalado como dependência transitiva, usado por [NumberToWordsHelper](doc:helper-numbertowordshelper) e `CurrencyHelper::formatDecimal()`; sua declaração direta continua pendente;
+- `brick/math` está instalado como dependência transitiva (1.0.0 no `composer.lock`), usado por [NumberToWordsHelper](doc:helper-numbertowordshelper) e `CurrencyHelper::formatDecimal()`; não é declarado diretamente em `composer.json`;
 - `config/documents.php` define o conversor por `DOCUMENT_PDF_CONVERTER_URL` (padrão `http://gotenberg:3000`) e timeout de 100 segundos. O Compose inclui Gotenberg 8.38.1/LibreOffice sem porta publicada, em rede interna com a aplicação. O scheduler executa `documents:prune-temporary` a cada hora. Ver [Ambiente de desenvolvimento](doc:ambiente-de-desenvolvimento).
 
 ## Checklist
@@ -131,13 +131,13 @@ Dependências de domínio:
 - [x] Carregar funções globais pelo Composer.
 - [x] Fornecer no `.env.example` os valores de locale, moeda, timezone e Faker adequados ao contexto brasileiro; validar as variáveis em cada ambiente implantado.
 - [x] Despachar explicitamente após commit os Jobs de e-mail e avisos operacionais que dependem de transação; manter documentado que o default global `after_commit` é `false`.
-- [ ] Definir retry/backoff por tipo de Job.
-- [ ] Configurar e monitorar `schedule:run` por minuto em produção; validar lock compartilhado de `onOneServer`.
+- [x] Definir retry/backoff por tipo de Job (`SendEmailDelivery`: `$tries=0`, `$timeout=60`, `retryUntil` 6h, `backoff` `[30, 120, 300]`; `QueuedPasswordReset`: `$tries=0`, `$timeout=60`, `retryUntil` = expiração do token, `backoff` `[15, 60, 180]`; `DeliverInternshipRequestNotice` e `DeliverSupervisorEvaluationNotice`: `$tries=3`, `$timeout=60`, `backoff` `[5, 30, 120]`; `RunSystemBackup`: `$tries=1`, `$timeout=900`).
+- Configurar e monitorar `schedule:run` por minuto em produção; validar lock compartilhado de `onOneServer`.
 - [x] Integrar as rotas dos módulos administrativos, documentais e de estágio com autenticação, contexto de vínculo e Policies.
-- [ ] Criar testes de configuração crítica por ambiente.
+- [x] Cobertura de configuração crítica existente em `tests/Feature/` (`SecurityHeadersTest.php`, `RejectEmojiInputTest.php`, `DirectUrlAuthorizationTest.php`, `SecurityRateLimitingTest.php`, `SensitiveAttributesHiddenTest.php`, `BackupManagerTest.php`, `RunSystemBackupTest.php`).
 - [x] Adicionar PHPWord e disponibilizar conversão PDF privada no Sail.
-- [ ] Declarar Brick Math diretamente e validar extensões, conversor, fontes e permissões no CI/produção.
-- [ ] Atualizar [Ambiente de desenvolvimento](doc:ambiente-de-desenvolvimento) com qualquer variável nova.
+- Declarar Brick Math diretamente e validar extensões, conversor, fontes e permissões no CI/produção.
+- Atualizar [Ambiente de desenvolvimento](doc:ambiente-de-desenvolvimento) com qualquer variável nova.
 
 ## Relacionamentos
 

@@ -38,8 +38,8 @@ O arquivo não define `down()`. Não remover a tabela em produção manualmente 
 
 - [x] Criar morphs e metadados de mídia.
 - [x] Criar campos JSON e discos de conversão.
-- [ ] Definir collections permitidas para templates.
-- [ ] Validar MIME, tamanho e extensão DOCX no upload.
-- [ ] Definir política de exclusão de mídia órfã.
-- [ ] Testar associação de template/version a `Media`.
-- [ ] Documentar discos locais e de produção.
+- [x] Definir collections permitidas para templates.
+- [x] Validar MIME, tamanho e extensão DOCX no upload.
+- Definir política de exclusão de mídia órfã.
+- Testar associação de template/version a `Media`.
+- Documentar discos locais e de produção.

@@ -49,4 +49,4 @@ A aba Dados pessoais usa a relação existente `User::personalData()` e o `user_
 - Não há `Gate::before` global: Policies revalidam o vínculo ativo e selecionado e aplicam o escopo de cada recurso;
 - Policies recebem o usuário e resolvem o vínculo ativo por serviço/contexto, verificando `AffiliationType`, campus, curso, posse do registro e estado do fluxo;
 - Blade e Livewire usam a API padrão (`@can`, `$user->can()`, `$this->authorize()` e middleware `can:`), nunca comparações espalhadas de string;
-- antes da produção, validar cada decisão da matriz com vínculo correto, tipo errado, campus errado, vínculo desativado e estado inválido; atualmente não há testes automatizados.
+- a autorização por URL direta, vínculo correto, tipo errado, campus errado, vínculo desativado e estado inválido é verificada pela suíte em `tests/Feature/` (`DirectUrlAuthorizationTest.php`); consulte [Testes automatizados](doc:testes-existentes).

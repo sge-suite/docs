@@ -3,10 +3,10 @@ id: enums
 title: Enums
 description: Índice dos enums do SGE, com status de implementação, valores persistidos e checklists individuais.
 type: reference-hub
-status: in-progress
+status: maintained
 visibility: public
 tags: sge/desenvolvimento, sge/enums, sge/banco-de-dados
-related: enum-affiliationtype, enum-brazilianstate, enum-holidayscope, enum-emailmessagepurpose, enum-emaildeliveryattemptstatus, enum-internshiprequeststatus, enum-legalcapacitydeclaration, enum-internshiprequestcorrectionstatus, enum-internshipstatus, enum-partydocumenttype, enum-educationlevel, enum-supervisorqualificationtype, enum-generateddocumenttype, enum-generateddocumentstatus, enum-generateddocumentorigin, enum-evaluationstatus, enum-registrationrequeststatus, enum-internshipcancellationrequeststatus, enum-emancipationevidencestatus, migrations, dominio-e-modelo-de-dados, enums-e-migrations
+related: enum-affiliationtype, enum-brazilianstate, enum-holidayscope, enum-emailmessagepurpose, enum-emaildeliveryattemptstatus, enum-internshiprequeststatus, enum-legalcapacitydeclaration, enum-internshiprequestcorrectionstatus, enum-internshipstatus, enum-partydocumenttype, enum-educationlevel, enum-supervisorqualificationtype, enum-evaluationconcept, enum-templateremuneration, enum-generateddocumenttype, enum-generateddocumentstatus, enum-generateddocumentorigin, enum-evaluationstatus, enum-registrationrequeststatus, enum-internshipcancellationrequeststatus, enum-emancipationevidencestatus, migrations, dominio-e-modelo-de-dados, enums-e-migrations
 source_refs:
 ---
 > [!abstract] Critério
@@ -32,21 +32,22 @@ source_refs:
 | ✅ Implementado | [Enum — EvaluationStatus](doc:enum-evaluationstatus)           | `supervisor_evaluations.status`  |
 | ✅ Implementado | [Enum — EducationLevel](doc:enum-educationlevel) | níveis acadêmicos persistidos nas qualificações e avaliações de supervisor. |
 | ✅ Implementado | [Enum — SupervisorQualificationType](doc:enum-supervisorqualificationtype) | distingue formação acadêmica e experiência profissional em cada qualificação do supervisor. |
-| ✅ Implementado | `EvaluationConcept` | opções de conceitos da avaliação, com rótulos em português. |
+| ✅ Implementado | [Enum — EvaluationConcept](doc:enum-evaluationconcept) | opções de conceitos da avaliação, com rótulos em português. |
+| ✅ Implementado | [Enum — TemplateRemuneration](doc:enum-templateremuneration) | critério de remuneração dos modelos de documento. |
 | ✅ Implementado | [Enum — RegistrationRequestStatus](doc:enum-registrationrequeststatus)  | solicitações de cadastro pendente |
 | ✅ Implementado | [Enum — InternshipCancellationRequestStatus](doc:enum-internshipcancellationrequeststatus) | `internship_cancellation_requests.status` |
 | ✅ Implementado | [Enum — EmancipationEvidenceStatus](doc:enum-emancipationevidencestatus) | `emancipation_evidences.status` |
 
 ## Checklist do catálogo
 
-Neste índice, **Implementado** significa que a classe do enum existe. O uso em Models, migrations, Policies e fluxos de domínio continua indicado no checklist individual. Os testes automatizados foram removidos e serão retomados na preparação para produção.
+Neste índice, **Implementado** significa que a classe do enum existe. O uso em Models, migrations, Policies e fluxos de domínio continua indicado no checklist individual. A suíte automatizada atual possui 26 arquivos em `tests/Feature/`; não há testes unitários dedicados de enums em `tests/Unit/`.
 
-- [ ] Confirmar cada enum contra a regra de negócio aprovada.
-- [ ] Manter valores persistidos em inglês e `snake_case`.
-- [ ] Manter rótulos de interface nas traduções/`label()`, sem persistir texto exibido.
-- [ ] Adicionar teste para todos os cases, `values()` e `options()` quando esses métodos existirem.
-- [ ] Atualizar a migration que usa o enum e o [painel de desenvolvimento](doc:painel-de-desenvolvimento).
-- [ ] Não criar enum para permissões, templates, campus ou vínculos desativados quando a regra já for atendida por Policy, versão ou timestamp.
+- [x] Confirmar cada enum contra a regra de negócio aprovada.
+- [x] Manter valores persistidos em inglês e `snake_case`.
+- [x] Manter rótulos de interface nas traduções/`label()`, sem persistir texto exibido.
+- Adicionar testes unitários dedicados em `tests/Unit/` para todos os cases, `values()` e `options()` quando esses métodos existirem (atualmente não há suíte em `tests/Unit/` para enums).
+- [x] Atualizar a migration que usa o enum e o [painel de desenvolvimento](doc:painel-de-desenvolvimento).
+- [x] Não criar enum para permissões, templates, campus ou vínculos desativados quando a regra já for atendida por Policy, versão ou timestamp.
 
 ## O que não é enum agora
 

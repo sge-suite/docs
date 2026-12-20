@@ -63,10 +63,10 @@ O Model valida exatamente o ramo indicado em `type` e limpa os campos do ramo op
 - [x] Criar Model `UserPersonalData` e relação um-para-um em `User`.
 - [x] Criar factory com pessoa completa e pessoa sem dados opcionais.
 - [x] Normalizar e validar telefone pelo [`PhoneCast`](doc:cast-phonecast); validar RG, datas e endereço antes de persistir.
-- [ ] Criar testes de unicidade, perfil ausente, FKs, schema, migrate e rollback em PostgreSQL.
+- Criar testes de unicidade, perfil ausente, FKs, schema, migrate e rollback em PostgreSQL.
 - [x] Manter cargo/função no perfil compartilhado e criar `supervisor_qualifications` para múltiplas formações e experiências.
 - [x] Validar cada qualificação segundo `SupervisorQualificationType` e `EducationLevel`, com atualização administrativa e própria.
-- [ ] Validar os campos profissionais em suíte automatizada persistente; não foram criados nem executados testes Pest nesta entrega.
+- [x] Validar os campos profissionais e atributos sensíveis em suíte automatizada (`tests/Feature/SyncSupervisorQualificationsTest.php`, `tests/Feature/CreateCampusAffiliationTest.php`, `tests/Feature/SensitiveAttributesHiddenTest.php`).
 - [x] Manter CPF exclusivamente em `users`, sem alterar cadastro ou autenticação.
 - [x] Autorizar os campos pertinentes na configuração própria de Discente e Supervisor e preservar o perfil compartilhado.
 - [x] Exigir os dados pessoais completos ao enviar a solicitação de estágio e congelar os dados pertinentes nos snapshots.

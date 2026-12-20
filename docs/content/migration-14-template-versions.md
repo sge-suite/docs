@@ -10,7 +10,7 @@ related: migration-13-document-templates, geracao-de-documentos-docx-e-variaveis
 source_refs:
 ---
 > [!success] Estado
-> Schema existente reutilizado. Upload privado inspecionado, histórico, validação automática no envio, seleção da vigente e bloqueios de imutabilidade/remoção implementados. `generated_documents` já existe na Migration 16. Não há geração nem prévia preenchida nesta entrega. A visualização aproximada do original está disponível sem download.
+> Schema existente reutilizado. Upload privado inspecionado, histórico, validação automática no envio, seleção da vigente e bloqueios de imutabilidade/remoção implementados. `generated_documents` já existe na Migration 16; geração e download DOCX/PDF estão implementados no fluxo documental. A visualização aproximada do original está disponível sem download.
 
 ## Contrato
 
@@ -39,9 +39,9 @@ O validador aceita `${NOME_DA_VARIAVEL}` ou `${NOME_DA_VARIAVEL|MODIFICADOR}` co
 - [x] Validar DOCX e catálogo de variáveis `${variavel}` antes do uso.
 - [x] Manter a versão vigente em `current_version_id`, permitindo selecionar outra versão validada sem excluir a atual.
 - [x] Impedir alteração destrutiva e exclusão após uso em `generated_documents`; permitir exclusão física enquanto não houver uso.
-- [ ] Testar seleção da versão validada, duplicidade de arquivo e nova versão.
-- [ ] Testar inspeção OOXML, variável desconhecida e proteção de versão utilizada.
-- [ ] Testar migrate/rollback da 14 e rollback da 13 na ordem das FKs.
+- Testar seleção da versão validada, duplicidade de arquivo e nova versão.
+- Testar inspeção OOXML, variável desconhecida e proteção de versão utilizada.
+- Testar migrate/rollback da 14 e rollback da 13 na ordem das FKs.
 
 ## Dependências
 

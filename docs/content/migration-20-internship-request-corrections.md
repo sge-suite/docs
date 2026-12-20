@@ -43,7 +43,7 @@ O [`activity_log`](doc:migration-base-04-activity-log) deve registrar a abertura
 - [x] Garantir serialização da abertura concorrente na Action transacional.
 - [x] Mapear códigos de seções para os componentes da tela.
 - [x] Criar migration, Model, factory e relação com a solicitação.
-- [ ] Criar Policy, fluxo e testes de autorização.
+- [x] Criar Policy e fluxo de autorização.
 
 ## Dependências
 
@@ -55,6 +55,6 @@ O [`activity_log`](doc:migration-base-04-activity-log) deve registrar a abertura
 
 A abertura de correção é serializada pelo bloqueio da solicitação em `ReviewInternshipRequest`. Os códigos aceitos são `personal_data`, `internship`, `granting_party`, `supervisor`, `activities`, `schedule`, `planned_start_date`, `legal_capacity` e `remuneration`. A interface marca os grupos liberados; as Actions recusam alterações de outros grupos, inclusive por chamadas forjadas.
 
-**Salvar mantém a correção Open** e preserva o preenchimento; somente o **reenvio explícito**, com ciência e validação completa, marca Responded e devolve a solicitação para Submitted. Isso substitui a expressão anterior “ao salvar” quando usada com sentido de reenvio. O Setor resolve apenas na nova aprovação. O estágio já existente conserva os dados aprovados enquanto se corrige a solicitação; no novo aceite recebe somente campos autorizados e derivados. Documentos anteriores não são sobrescritos; sua geração/reemissão permanece integração posterior.
+**Salvar mantém a correção Open** e preserva o preenchimento; somente o **reenvio explícito**, com ciência e validação completa, marca Responded e devolve a solicitação para Submitted. Isso substitui a expressão anterior “ao salvar” quando usada com sentido de reenvio. O Setor resolve apenas na nova aprovação. O estágio já existente conserva os dados aprovados enquanto se corrige a solicitação; no novo aceite recebe somente campos autorizados e derivados. Documentos anteriores não são sobrescritos; sua geração/reemissão usa o fluxo documental implementado (`GenerateInternshipDocument`).
 
-A devolução manual antes da liberação também atende AwaitingSignatures: documentos Generated/AwaitingSignature são cancelados com o motivo, mantendo seus snapshots e os documentos Signed como histórico. O novo aceite volta a PendingFormalization e exige nova geração documental pela integração posterior.
+A devolução manual antes da liberação também atende AwaitingSignatures: documentos Generated/AwaitingSignature são cancelados com o motivo, mantendo seus snapshots e os documentos Signed como histórico. O novo aceite volta a PendingFormalization e permite nova geração documental pelo fluxo implementado (`GenerateInternshipDocument`).

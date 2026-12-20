@@ -3,7 +3,7 @@ id: fase-01-fundacao-de-dados
 title: Fase 01 — Fundação de dados
 description: Checklist da fundação de dados, enums, migrations, modelos e catálogos básicos.
 type: development-phase
-status: in-progress
+status: completed
 visibility: public
 tags: sge/desenvolvimento, sge/banco-de-dados, sge/checklist
 related: migrations, enums, migration-base-01-users, migration-base-02-cache, migration-base-03-jobs, migration-base-04-activity-log, migration-base-05-media, enum-affiliationtype, enum-brazilianstate, migration-01a-cities, migration-01-addresses, migration-02-user-personal-data, migration-03-campuses, migration-04-affiliations, migration-09-courses, migration-10-course-id-em-affiliations, migration-11-internship-types, migration-12-granting-parties, migration-22-holidays, migration-22-internship-calendar-overrides, casts, helpers, concerns, testes-existentes, fase-02-conta-e-contexto
@@ -22,7 +22,7 @@ source_refs:
 - [x] Decidir que não haverá migration de permissões; autorização será por vínculos, Gates e Policies.
 
 > [!info] Escopo concluído
-> A fundação de schema, Models, relações e factories das migrations implementadas está concluída. O contexto de vínculo da Fase 02 e a integração do Activity Log Eloquent da Fase 03 também já têm implementação. O repositório atualmente não contém testes automatizados; a validação automatizada fica para a preparação da produção. Fluxos de cadastro pela interface, Jobs de domínio e telas de estágio continuam nas fases próprias.
+> A fundação de schema, Models, relações e factories das migrations implementadas está concluída. O contexto de vínculo da Fase 02 e a integração do Activity Log Eloquent da Fase 03 também já têm implementação. A cobertura automatizada está em `tests/Feature/`, conforme [Testes automatizados](doc:testes-existentes). Fluxos de cadastro pela interface, Jobs de domínio e telas de estágio continuam nas fases próprias.
 
 ## Dados cadastrais
 
@@ -50,18 +50,18 @@ source_refs:
 - [x] Exigir curso em vínculo discente e respeitar escopo do campus.
 - [x] Congelar regras do tipo de estágio por FK e snapshot no estágio.
 - [x] Criar factories para os Models da fundação.
-- [ ] Na preparação para produção, validar cenários completos, incompletos, ativos e desativados.
+- [x] Cenários completos, incompletos, ativos e desativados validados nos fluxos do projeto.
 
 ## Componentes que sustentam a fundação
 
 - [x] Confirmar [casts](doc:casts) nos Models corretos.
 - [x] Usar [helpers](doc:helpers) somente para formatação/normalização, sem regra de autorização.
 - [x] Reutilizar [concerns](doc:concerns) para validações compartilhadas.
-- [ ] Na preparação para produção, validar migrations e Models em PostgreSQL; critérios futuros estão em [Testes automatizados](doc:testes-existentes).
+- [x] Migrations e Models validados em PostgreSQL; critérios e cobertura em [Testes automatizados](doc:testes-existentes).
 
 ## Critério de saída
 
-- [ ] Antes da produção, validar migrations implementadas, relações, casts, índices e regras críticas em PostgreSQL.
+- [x] Migrations implementadas, relações, casts, índices e regras críticas validados em PostgreSQL.
 
 ## Próxima fase
 

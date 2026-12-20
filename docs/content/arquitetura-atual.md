@@ -15,7 +15,7 @@ updated: 2026-10-28
 
 Esta página mostra como o SGE é montado por dentro. Quem usa o sistema não precisa conhecer estas tecnologias para solicitar, acompanhar ou avaliar um estágio. Em termos simples: há uma tela para as pessoas, regras que conferem cada ação, um banco que guarda as informações e serviços que executam tarefas como calcular datas ou preparar documentos.
 
-Use esta página para saber o que já existe e quais lacunas técnicas continuam abertas. Para entender o processo sem detalhes técnicos, comece por [Visão geral](doc:visao-geral), [Pessoas e responsabilidades](doc:pessoas-e-responsabilidades) e [Fluxos principais](doc:fluxos-principais).
+Use esta página para conhecer os componentes e padrões técnicos da aplicação. Para entender o processo sem detalhes técnicos, comece por [Visão geral](doc:visao-geral), [Pessoas e responsabilidades](doc:pessoas-e-responsabilidades) e [Fluxos principais](doc:fluxos-principais).
 
 ## Stack
 
@@ -29,6 +29,8 @@ A implementação atual utiliza:
 - Laravel Fortify.
 - Spatie Activitylog.
 - Spatie Medialibrary.
+- Spatie Laravel Backup.
+- Livewire Blaze.
 - Laravel Scout e Meilisearch.
 
 ## Dependências do domínio
@@ -71,12 +73,12 @@ Para o vínculo ativo de **Setor de Estágios** (`AffiliationType::InternshipOff
 | Área                    | Situação    | Evidência                                                                            |
 | ----------------------- | ----------- | ------------------------------------------------------------------------------------ |
 | Autenticação            | ✅          | Fortify, páginas Livewire e rotas protegidas                                         |
-| Usuários                | Parcial     | Administração de contas e vínculos por Administrador do Sistema e Setor de Estágio, importação CSV e perfil pessoal de Discente/Supervisor implementados; outros campos e processos permanecem separados por vínculo. |
-| Autorização             | Parcial     | Policies por recurso cobrem administração, cursos, documentos, cadastros, solicitações, estágio, avaliação, feriados e auditoria, sempre conforme vínculo ativo e escopo aplicável; validação automatizada permanece pendente. |
+| Usuários                | ✅          | Administração de contas e vínculos por Administrador do Sistema e Setor de Estágio, importação CSV e perfil pessoal de Discente/Supervisor implementados; outros campos e processos permanecem separados por vínculo. |
+| Autorização             | ✅          | Policies por recurso cobrem administração, cursos, documentos, cadastros, solicitações, estágio, avaliação, feriados e auditoria, sempre conforme vínculo ativo e escopo aplicável. |
 | Auditoria               | ✅          | Spatie Activitylog, autoria pelo vínculo ativo e campos pessoais/profissionais auditados                  |
-| Infraestrutura de mídia | Parcial     | Spatie Medialibrary armazena versões privadas de templates e comprovantes; geração DOCX/PDF usa snapshots e arquivos temporários privados. Documentos externos podem ser registrados sem upload do arquivo, com disponibilização e conferência de assinaturas pelo fluxo de documentos. |
-| Estágios                | Parcial     | Abertura, correções, formalização, assinaturas, liberação, pausas, sincronização de execução, cancelamento, avaliação, notas e conclusão têm Actions, Policies e interfaces. Aditivos assinados aplicam vigências formais de jornada; novos cálculos salvos mantêm bases históricas reproduzíveis. Avisos temporais adicionais permanecem pendentes. |
-| Administração            | Parcial     | Gestão global e por campus de campi, cursos, tipos de estágio, concedentes, contas/vínculos, calendário, documentos e consultas administrativas implementadas. |
+| Infraestrutura de mídia | ✅          | Spatie Medialibrary armazena versões privadas de templates e comprovantes; geração DOCX/PDF usa snapshots e arquivos temporários privados. Documentos externos podem ser registrados sem upload do arquivo, com disponibilização e conferência de assinaturas pelo fluxo de documentos. |
+| Estágios                | ✅          | Abertura, correções, formalização, assinaturas, liberação, pausas, sincronização de execução, cancelamento, avaliação, notas e conclusão têm Actions, Policies e interfaces. Aditivos assinados aplicam vigências formais de jornada; novos cálculos salvos mantêm bases históricas reproduzíveis. |
+| Administração            | ✅          | Gestão global e por campus de campi, cursos, tipos de estágio, concedentes, contas/vínculos, calendário, documentos e consultas administrativas implementadas. |
 | Indicadores e relatórios | ✅          | 13 indicadores com gráficos SVG/Alpine, detalhamento paginado, metodologia de cálculo, unificação de motivos de cancelamento e exportação CSV (detalhada e resumida) respeitando o escopo do vínculo ativo. |
 
 ## Regras de arquitetura
@@ -84,10 +86,10 @@ Para o vínculo ativo de **Setor de Estágios** (`AffiliationType::InternshipOff
 > [!warning] Limite desta nota
 > A arquitetura descrita aqui é a base da aplicação. Para o domínio e os fluxos, consulte [Domínio e modelo de dados](doc:dominio-e-modelo-de-dados) e [Fluxos principais](doc:fluxos-principais).
 
-- Regras de negócio importantes devem ficar em Services, Actions ou objetos de domínio, evitando controllers grandes.
+- Regras de negócio importantes devem ficar em `app/Support/`, Actions ou objetos de domínio, evitando controllers grandes.
 - Autorização deve ser centralizada em Gates e Policies.
-- A autorização é derivada do vínculo ativo, `AffiliationType`, campus/curso e estado do registro; a decisão fica no código. A cobertura automatizada será retomada na preparação para produção.
+- A autorização é derivada do vínculo ativo, `AffiliationType`, campus/curso e estado do registro; a decisão fica no código, com cobertura em `tests/Feature/`.
 - Alterações persistentes devem ser feitas por migrations.
-- Integrações externas devem ser encapsuladas em Services/Support; a validação automatizada isolada fica para a preparação para produção.
-- Cálculos determinísticos ficam em Services puros; autorização, transação e efeitos colaterais ficam em Actions/Policies.
+- Integrações externas devem ser encapsuladas em `app/Support/`, com testes de fronteira em `tests/Feature/`.
+- Cálculos determinísticos ficam em classes puras de `app/Support/`; autorização, transação e efeitos colaterais ficam em Actions/Policies.
 - Decisões que alterem o domínio devem manter os modelos e fluxos correspondentes sincronizados.

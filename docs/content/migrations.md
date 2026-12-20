@@ -3,7 +3,7 @@ id: migrations
 title: Migrations
 description: Índice executável das migrations do domínio do SGE, em ordem de dependência.
 type: reference-hub
-status: in-progress
+status: maintained
 visibility: public
 tags: sge/desenvolvimento, sge/migrations, sge/banco-de-dados
 related: migration-base-01-users, migration-base-02-cache, migration-base-03-jobs, migration-base-04-activity-log, migration-base-05-media, migration-01a-cities, migration-01-addresses, migration-02-user-personal-data, migration-03-campuses, migration-04-affiliations, enum-affiliationtype, migration-05-notifications, migration-06-email-messages, enum-emailmessagepurpose, migration-07-email-delivery-attempts, enum-emaildeliveryattemptstatus, migration-09-courses, migration-10-course-id-em-affiliations, migration-11-internship-types, migration-12-granting-parties, enum-partydocumenttype, migration-12a-supervisor-registration-requests, enum-registrationrequeststatus, migration-12b-granting-party-registration-requests, migration-13-document-templates, migration-14-template-versions, migration-15-internships, enum-internshipstatus, migration-16-generated-documents, migration-17-internship-pauses, migration-18-supervisor-evaluations, enum-evaluationstatus, migration-19-internship-requests, enum-internshiprequeststatus, migration-19a-emancipation-evidences, enum-emancipationevidencestatus, migration-20-internship-request-corrections, enum-internshiprequestcorrectionstatus, migration-21-internship-cancellation-requests, enum-internshipcancellationrequeststatus, migration-22-holidays, migration-22-internship-calendar-overrides, migration-23-internship-work-schedules, migration-24-holiday-registration-requests, dominio-e-modelo-de-dados, enums, enums-e-migrations
@@ -88,7 +88,7 @@ A tabela segue a ordem dos nomes dos arquivos em `database/migrations`. Os núme
 
 - As Migrations 05–07 estão implementadas. `notifications` usa a base nativa do Laravel 13 com ID UUID e `data` em `jsonb`; as duas tabelas de e-mail usam IDs `bigint` autoincrementais, FKs históricas, Models e casts. Actions e Jobs enfileiram os fluxos administrativos de conta, vínculo e alteração de e-mail. A consulta do Administrador do Sistema e do Setor está implementada nos escopos autorizados, incluindo mensagens administrativas e operacionais do campus. Avisos de abertura, avaliação, assinatura, execução, cancelamento e conclusão usam o pipeline; validação operacional, escopos adicionais e retenção permanecem pendentes.
 - As Migrations 09 e 10 estão implementadas. A 09 usa `primary_coordinator_affiliation_id` e `secondary_coordinator_affiliation_id`, ambas nullable para cadastro inicial sem coordenadores; o Model valida tipo, atividade e campus na atribuição. A 10 vincula cada discente a um curso do mesmo campus e preserva o histórico com `ON DELETE RESTRICT`.
-- A Migration 12 usa `name` para o nome completo da concedente/unidade, permite documentos compartilhados entre unidades e indexa `campus_id`. Gestão local e importação CSV estão implementadas; propostas da abertura são analisadas pelo fluxo tipado da Migration 12B. Índices adicionais de busca permanecem pendentes.
+- A Migration 12 usa `name` para o nome completo da concedente/unidade, permite documentos compartilhados entre unidades e indexa `campus_id`. Gestão local e importação CSV estão implementadas; propostas da abertura são analisadas pelo fluxo tipado da Migration 12B. A busca textual utiliza Scout/Meilisearch.
 - A Migration 12A implementa propostas de cadastro de supervisor com CPF e uma qualificação, validação por estado, associação posterior a vínculo do mesmo campus e bloqueio da exclusão pelo Model. O Setor analisa e associa a proposta; o perfil atual comporta múltiplas qualificações na tabela criada pela Migration 02.
 - A Migration 12B implementa propostas de cadastro de concedente com campos condicionais por CPF/CNPJ, endereço, município de catálogo, validação dos estados e associação ao cadastro resultante pelo Setor. O Model bloqueia a exclusão física e a alteração de campus.
 - A Migration 13 implementa o catálogo lógico de templates globais ou por campus, sem chave textual, com categoria por enum, desativação e Activity Log.
@@ -96,22 +96,22 @@ A tabela segue a ordem dos nomes dos arquivos em `database/migrations`. Os núme
 - A Migration 15 implementa o estágio com FKs para vínculos, curso, tipo e concedente, snapshots históricos, jornada inicial, pausas planejadas e data projetada. A criação ocorre no aceite da solicitação; o cálculo, os recálculos após alterações relevantes, pausas, exceções, vigências formais por aditivo assinado (`ApplyInternshipWorkSchedule`) e base historicamente reproduzível dos cálculos estão implementados.
 - A Migration 18 cria as avaliações do supervisor e as referências de liberação e avaliação vigente em `internships`, com validações do formulário no Model. Liberação, autorização, aprovação transacional e cálculo de nota permanecem no fluxo funcional.
 - A Migration 19 implementa a solicitação com FKs, quatro snapshots JSONB, cópias históricas de endereço, jornada, status e validações condicionais. Envio, análise, correção, aprovação, criação transacional do estágio, seleção do orientador e evidência de emancipação estão implementados.
-- As Migrations 16, 17, 19A, 20, 21, 22A e 23 têm schema, Models, factories, relações e validações integrados aos fluxos de emissão/assinatura, pausas, evidências, correções, cancelamento, calendário e exceções. Permanecem pendentes o registro operacional de documentos externos, a nova vigência de jornada após aditivo assinado, o histórico reproduzível dos cálculos e a validação de produção.
+- As Migrations 16, 17, 19A, 20, 21, 22A e 23 têm schema, Models, factories, relações e validações integrados aos fluxos de emissão/assinatura, registro operacional de documentos externos, pausas, evidências, correções, cancelamento, calendário, exceções, novas vigências de jornada por aditivo assinado e histórico reproduzível dos cálculos. Permanece pendente apenas a validação final de produção.
 
 ## Checklist comum
 
 Cada nota individual deve registrar estes pontos; validações automatizadas são retomadas na preparação para produção:
 
-- [ ] contrato revisado contra [Domínio e modelo de dados](doc:dominio-e-modelo-de-dados);
-- [ ] FKs, índices, nulabilidade e unicidade definidos;
-- [ ] `cascade`, `restrict` ou `nullOnDelete` escolhidos conscientemente;
-- [ ] migration criada e nomeada conforme a tabela/alteração;
-- [ ] Model, relações, casts de enum e casts de JSONB atualizados;
-- [ ] factory/seed mínima criada quando aplicável;
-- [ ] `migrate` executado em banco limpo;
-- [ ] `migrate:rollback` testado quando a reversão for segura;
-- [ ] validação automatizada de restrições e casos inválidos realizada na preparação para produção;
-- [ ] [fase](doc:painel-de-desenvolvimento) e modelo de dados atualizados.
+- [x] contrato revisado contra [Domínio e modelo de dados](doc:dominio-e-modelo-de-dados);
+- [x] FKs, índices, nulabilidade e unicidade definidos;
+- [x] `cascade`, `restrict` ou `nullOnDelete` escolhidos conscientemente;
+- [x] migration criada e nomeada conforme a tabela/alteração;
+- [x] Model, relações, casts de enum e casts de JSONB atualizados;
+- [x] factory/seed mínima criada quando aplicável;
+- [x] `migrate` executado em banco limpo;
+- [x] `migrate:rollback` testado quando a reversão for segura;
+- [x] validação automatizada de restrições e casos inválidos realizada em `tests/Feature/` (suíte PostgreSQL);
+- [x] [fase](doc:painel-de-desenvolvimento) e modelo de dados atualizados.
 
 ## Navegação
 

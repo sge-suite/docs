@@ -67,7 +67,7 @@ Na auditoria compartilhada, o Administrador do Sistema pode ver atividades de v�
 
 ## Validação antes da produção
 
-Não há testes automatizados no repositório atualmente. Na preparação para produção, validar as regras de vínculo e escopo conforme [Testes automatizados](doc:testes-existentes).
+As regras de vínculo, campos de formulário e autorização por URL direta são verificadas pela suíte em `tests/Feature/` (`CreateCampusAffiliationTest.php`, `FormFieldsTest.php`, `DirectUrlAuthorizationTest.php`); consulte [Testes automatizados](doc:testes-existentes).
 
 
 ## Dependências

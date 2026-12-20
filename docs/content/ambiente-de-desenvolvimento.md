@@ -13,7 +13,7 @@ source_refs:
 
 Esta página é destinada a quem prepara o ambiente de desenvolvimento do SGE. Para entender a arquitetura, o papel de cada pasta, a origem dos dados e como usar agentes de IA na manutenção, consulte também o [Guia para desenvolvedores](doc:guia-para-desenvolvedores). Pessoas que apenas usam o sistema não precisam executar estes comandos: para entender o processo, devem começar em [Visão geral](doc:visao-geral) ou [Pessoas e responsabilidades](doc:pessoas-e-responsabilidades).
 
-Os comandos abaixo criam uma cópia local do sistema para desenvolvimento; eles não devem ser executados em um computador institucional de produção sem orientação da equipe técnica. A suíte de testes de segurança em Pest pode ser executada via `./vendor/bin/sail artisan test --compact`; veja [Testes automatizados](doc:testes-existentes).
+Os comandos abaixo criam uma cópia local do sistema para desenvolvimento; eles não devem ser executados em um computador institucional de produção sem orientação da equipe técnica. A suíte de testes automatizados em Pest pode ser executada via `./vendor/bin/sail artisan test --compact`; veja [Testes automatizados](doc:testes-existentes).
 
 ## Por que usar Docker e Laravel Sail é indispensável
 
@@ -88,7 +88,7 @@ cp .env.example .env
 
 ### 1. Instalar as dependências do PHP (`vendor/`)
 
-Se você **já tiver PHP 8.3+ e Composer** instalados na máquina local:
+Se você **já tiver PHP 8.5 (ou PHP 8.3+ compatível com `composer.json`) e Composer** instalados na máquina local:
 
 ```bash
 composer install
@@ -170,7 +170,7 @@ As portas podem ser alteradas no `.env` por `APP_PORT`, `VITE_PORT`, `FORWARD_DB
 
 ## Geração DOCX e PDF
 
-Após atualizar o sistema, execute `./vendor/bin/sail composer install` e `./vendor/bin/sail up -d` para instalar PHPWord e iniciar/conectar o conversor. O primeiro início baixa a imagem `gotenberg/gotenberg:8.38.1-libreoffice`. O serviço é acessível pela aplicação em `http://gotenberg:3000`, sem porta pública, em rede interna.
+O serviço `gotenberg` já sobe automaticamente com `./vendor/bin/sail up -d` (após `./vendor/bin/sail composer install` para instalar o PHPWord). O primeiro início baixa a imagem `gotenberg/gotenberg:8.38.1-libreoffice`. O serviço é acessível pela aplicação em `http://gotenberg:3000`, sem porta pública, em rede interna.
 
 `DOCUMENT_PDF_CONVERTER_URL` é opcional e usa esse endereço por padrão. Em outro ambiente, configure um conversor privado equivalente. Após mudar configuração em ambiente com cache, atualize o cache de configuração.
 

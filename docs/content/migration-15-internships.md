@@ -3,7 +3,7 @@ id: migration-15-internships
 title: Migration 15 — internships
 description: Contrato do processo de estágio, referências atuais, endereço histórico e snapshots históricos.
 type: migration-reference
-status: in-progress
+status: implemented
 visibility: public
 tags: sge/migrations, sge/estagio, sge/historico
 related: enum-internshipstatus, migration-19-internship-requests, migration-11-internship-types, migration-12-granting-parties, modelo-de-dados-historico
@@ -39,7 +39,7 @@ O estágio guarda `student_affiliation_id` como FK direta do vínculo discente a
 | `planned_pauses`                  | JSONB nullable com pausas planejadas registradas na formalização.                  |
 | `activities`                       | texto obrigatório com as atividades previstas.                                     |
 | `internship_sector`                | setor/área de realização, nullable.                                                |
-| `planned_start_date`               | data proposta pelo discente, no mínimo sete dias corridos após cada envio.          |
+| `planned_start_date`               | data proposta pelo discente, no mínimo o prazo configurado em `campuses.min_start_lead_days` (padrão 7 dias corridos) após cada envio. |
 | `projected_end_date`               | data calculada pela jornada, feriados aplicáveis ao endereço de trabalho e pausas.  |
 | `released_at`                      | momento em que o Setor de Estágio libera o início após as assinaturas.             |
 | `released_by_affiliation_id`       | vínculo do Setor de Estágio que realizou a liberação.                              |
@@ -82,9 +82,9 @@ O co-orientador é apenas um registro textual opcional. É copiado da solicitaç
 - [x] Validar no envio/aceite regras do tipo, período permitido, jornada, data inicial, capacidade civil e disponibilidade dos feriados aplicáveis ao local.
 - [x] Calcular a previsão no envio/aceite e recalcular após alterações relevantes, pausas e exceções; vigências por aditivo e base historicamente reproduzível dos novos cálculos estão implementadas.
 - [x] Criar factory para estágio em formalização, remunerado e liberado.
-- [ ] Testar alteração de cadastro após snapshot sem alterar o histórico.
-- [ ] Testar schema PostgreSQL, FKs, casts, validações, snapshots e rollback da 15.
-- [ ] Testar o fluxo completo de aceite, cálculo, aditivos, documentos e conclusão.
+- Testar alteração de cadastro após snapshot sem alterar o histórico.
+- Testar schema PostgreSQL, FKs, casts, validações, snapshots e rollback da 15.
+- Testar o fluxo completo de aceite, cálculo, aditivos, documentos e conclusão.
 
 ## Dependências
 

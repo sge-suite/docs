@@ -3,7 +3,7 @@ id: service-internshipenddatecalculator
 title: Service — InternshipEndDateCalculator
 description: Contrato técnico do cálculo automático da previsão de término.
 type: technical-reference
-status: in-progress
+status: implemented
 visibility: public
 tags: sge/services, sge/calculos, sge/estagio
 related: migration-22-holidays, migration-22-internship-calendar-overrides, migration-23-internship-work-schedules
@@ -63,4 +63,4 @@ A base local, importação anual e gestão estão implementadas em [Calendário 
 
 Um SHA-256 canônico das chaves e valores permite conferir a integridade após persistência JSONB e evita registros consecutivos idênticos. Reproduzir compara conclusão das horas, término previsto e horas creditadas; revisão incompatível ou divergência é recusada. Alterações futuras no algoritmo devem preservar suporte às revisões já utilizadas. A reprodução não grava outra previsão nem modifica histórico.
 
-O Setor consulta e reproduz cálculos no detalhe do estágio; o acesso revalida vínculo ativo, campus e posse do registro. O primeiro aceite copia a base do cálculo para o histórico do estágio. Não há backfill de entradas inexistentes em registros antigos. Nenhuma coluna, tabela ou migration foi criada ou aplicada nesta integração. A validação funcional e de concorrência permanece pendente; não foram criados nem executados testes.
+O Setor consulta e reproduz cálculos no detalhe do estágio; o acesso revalida vínculo ativo, campus e posse do registro. O primeiro aceite copia a base do cálculo para o histórico do estágio. Não há backfill de entradas inexistentes em registros antigos. Nenhuma coluna, tabela ou migration foi criada ou aplicada nesta integração. Há cobertura de feature em `tests/Feature/InternshipEndDateRecalculationTest.php` e `tests/Feature/SupervisorEvaluationIncompleteHoursTest.php`; restam apenas testes unitários isolados e de concorrência.

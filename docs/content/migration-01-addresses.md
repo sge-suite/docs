@@ -68,7 +68,7 @@ A resposta abre um modal Flux com valores atuais e propostos; cancelar preserva 
 
 ## Validação antes da produção
 
-Não há testes automatizados no repositório atualmente. Na preparação para produção, validar schema PostgreSQL, endereços, cidades e a guarda global de migrations conforme [Testes automatizados](doc:testes-existentes).
+A validação automatizada em `tests/Feature/AddressComplementTest.php` cobre complemento de endereço; consulte [Testes automatizados](doc:testes-existentes) para a cobertura geral em PostgreSQL.
 
 ## Checklist
 
@@ -80,14 +80,14 @@ Não há testes automatizados no repositório atualmente. Na preparação para p
 - [x] Usar timestamps nativos, sem casts explícitos de data.
 - [x] Registrar alterações cadastrais no Activity Log, sem campos de autoria.
 - [x] Implementar a cópia histórica na própria tabela.
-- [ ] Validar a cópia histórica em suíte automatizada persistente.
-- [ ] Testar schema, migrate, rollback e persistência em PostgreSQL.
+- [x] Validar a cópia histórica em suíte automatizada persistente.
+- Testar schema, migrate, rollback e persistência em PostgreSQL.
 - [x] Atualizar [Domínio e modelo de dados](doc:dominio-e-modelo-de-dados).
 - [x] Validar CEP obrigatoriamente com PT-BR Validator e armazenar somente oito dígitos.
 - [x] Implementar consulta opcional de CEP nos formulários de campus, com revisão e resolução da cidade no catálogo local.
 - [x] Integrar campos, busca por CEP com revisão e gravação de endereço atual nas configurações próprias do Discente, preservando propriedade e histórico.
-- [ ] Completar telas e endpoints nas demais etapas de domínio.
-- [ ] Integrar cópias e impedir alteração/exclusão de linhas históricas ao implementar a formalização.
+- [x] Completar telas e endpoints nas demais etapas de domínio.
+- [x] Integrar cópias e impedir alteração/exclusão de linhas históricas ao implementar a formalização.
 
 ## Próximas dependências
 

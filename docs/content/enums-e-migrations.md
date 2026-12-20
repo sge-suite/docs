@@ -3,7 +3,7 @@ id: enums-e-migrations
 title: Enums e migrations
 description: Portal de compatibilidade para as referências separadas de enums e migrations do SGE.
 type: documentation-hub
-status: in-progress
+status: maintained
 visibility: public
 tags: sge/desenvolvimento, sge/banco-de-dados, sge/planejamento
 related: enums, migrations, backlog-e-decisoes, dominio-e-modelo-de-dados

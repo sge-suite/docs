@@ -22,7 +22,7 @@ source_refs: https://github.com/sge-suite/sge/blob/master/database/migrations/20
 | `decision_reason` | obrigatório em recusa ou cancelamento; opcional em aprovação. |
 | timestamps | auditoria técnica; alterações e decisões relevantes também entram no `activity_log`. |
 
-Em `draft`, campos de negócio podem ser nulos. Em todos os demais estados, as colunas obrigatórias do respectivo cadastro devem ser válidas. Na Migration 19, a solicitação de estágio identifica o vínculo discente responsável pelo envio. As Migrations 12A e 12B não duplicam FKs de autoria ou revisão nem guardam `submission_snapshot`; quando seus Models forem alterados por Eloquent, o Activity Log registra eventos e o contexto de autoria disponível. `ReviewInternshipRegistration` e as Policies implementam a análise explícita pelo Setor: a ação associa um cadastro existente, ativo e do mesmo campus, ou registra a recusa com motivo. Ela não cria conta, vínculo ou concedente automaticamente.
+Em `draft`, campos de negócio podem ser nulos. Em todos os demais estados, as colunas obrigatórias do respectivo cadastro devem ser válidas. Na Migration 19, a solicitação de estágio identifica o vínculo discente responsável pelo envio. As Migrations 12A e 12B não duplicam FKs de autoria ou revisão nem guardam `submission_snapshot`; ao alterar seus Models por Eloquent, o Activity Log registra eventos e o contexto de autoria disponível. `ReviewInternshipRegistration` e as Policies implementam a análise explícita pelo Setor: a ação associa um cadastro existente, ativo e do mesmo campus, ou registra a recusa com motivo. Ela não cria conta, vínculo ou concedente automaticamente.
 
 ## `supervisor_registration_requests`
 
@@ -48,7 +48,7 @@ A Migration 12A guarda o CPF informado pelo Discente em coluna própria, validad
 | `campus_id` | FK obrigatória para o campus de origem, com exclusão restrita; não pode ser alterada após a criação. |
 | `document_type` / `document_number` | tipo CPF/CNPJ e número normalizado; obrigatórios fora de rascunho. |
 | `name` | nome ou razão social, obrigatório fora de rascunho. |
-| `street`, `number`, `neighborhood`, `zip_code` | endereço completo obrigatório fora de rascunho para CPF; nulo para CNPJ. |
+| `street`, `number`, `neighborhood`, `zip_code` | endereço completo obrigatório fora de rascunho para CPF; nulo para CNPJ (`complement` é opcional). |
 | `city`, `uf`, `city_id` | cidade obrigatória para CPF e CNPJ; FK para `cities`, validada pela UF informada. |
 | `representative_name` / `representative_role` | obrigatórios fora de rascunho para CNPJ; nulos para CPF. |
 | `phone` / `email` | obrigatórios fora de rascunho para ambos os documentos. |
@@ -71,7 +71,7 @@ Antes da análise, o Setor cria ou localiza a concedente pela gestão existente.
 - [Migration 12 — granting_parties](doc:migration-12-granting-parties)
 - [Migration 19 — internship_requests](doc:migration-19-internship-requests)
 
-## Envio e análise implementados — 16/10/2026
+## Envio e análise
 
 A abertura pode ser enviada com propostas completas de concedente e supervisor. A aprovação de ambos é requisito do aceite/formalização, não do primeiro envio.
 

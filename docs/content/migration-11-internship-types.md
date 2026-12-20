@@ -10,7 +10,7 @@ related: migration-09-courses, migration-19-internship-requests, service-interns
 source_refs: https://github.com/sge-suite/sge/blob/master/database/migrations/2026_09_23_132907_create_internship_types_table.php, https://github.com/sge-suite/sge/blob/master/app/Models/InternshipType.php, https://github.com/sge-suite/sge/blob/master/app/Concerns/InternshipTypeValidationRules.php
 ---
 > [!success] Estado
-> Migration, Model, factory e regras Laravel em PHP implementados após [`courses`](doc:migration-09-courses). A gestão pelo Setor de Estágio está implementada na [Fase 05](doc:fase-05-administracao); o snapshot pertence à Migration 15 e é preservado nas alterações do catálogo. Não há testes automatizados no repositório atualmente; a validação fica para a preparação para produção.
+> Migration, Model, factory e regras Laravel em PHP implementados após [`courses`](doc:migration-09-courses). A gestão pelo Setor de Estágio está implementada na [Fase 05](doc:fase-05-administracao); o snapshot pertence à Migration 15 e é preservado nas alterações do catálogo. Regressões e peso zero são cobertos em `tests/Feature/` (`QaRegressionsTest.php`, `EvaluationZeroWeightTest.php`).
 
 ## Contrato
 
@@ -58,7 +58,7 @@ Os pesos e os valores dos conceitos são configurados no tipo de estágio, nunca
 - [x] Criar Model com casts e validação Laravel em PHP.
 - [x] Criar factory com regras completas.
 - [x] Implementar validação da carga horária obrigatória, períodos distintos no formato permitido, pesos, conceitos e limites diário e semanal da jornada.
-- [ ] Testar consulta de tipos por curso/campus e ciclo de desativação.
-- [ ] Testar preservação do snapshot, datas e demais atributos após edição, troca de curso, desativação e reativação do tipo usado em estágio formalizado.
-- [ ] Testar conceitos fora do peso, `excellent` derivado do peso do supervisor, valores repetidos, ordem inválida, limites de jornada fora dos intervalos definidos e margem negativa.
-- [ ] Testar migrate/rollback das Migrations 15, 11, 10 e 09 na ordem das FKs.
+- Testar consulta de tipos por curso/campus e ciclo de desativação.
+- Testar preservação do snapshot, datas e demais atributos após edição, troca de curso, desativação e reativação do tipo usado em estágio formalizado.
+- Testar conceitos fora do peso, `excellent` derivado do peso do supervisor, valores repetidos, ordem inválida, limites de jornada fora dos intervalos definidos e margem negativa.
+- Testar migrate/rollback das Migrations 15, 11, 10 e 09 na ordem das FKs.

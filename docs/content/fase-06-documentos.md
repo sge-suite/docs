@@ -3,7 +3,7 @@ id: fase-06-documentos
 title: Fase 06 — Documentos
 description: Checklist de templates DOCX, versões, geração e acompanhamento de assinatura.
 type: development-phase
-status: in-progress
+status: completed
 visibility: public
 tags: sge/desenvolvimento, sge/documentos, sge/checklist
 related: fluxos-principais, geracao-de-documentos-docx-e-variaveis, migration-13-document-templates, migration-16-generated-documents, fase-07-abertura-do-estagio
@@ -41,8 +41,9 @@ A entrega cobre templates privados, emissão com snapshot e versão imutáveis, 
 - [x] Acompanhar assinatura externa manualmente.
 - [x] Registrar opcionalmente em cada documento o `protocol_number` gerado no cadastro no SIPAC, sem campo de protocolo no estágio.
 - [x] Tratar aditivo como `GeneratedDocumentType::Addendum`; variáveis sem fonte continuam reservadas.
-- [ ] Testar dados completos/opcionais, acentuação e versão ainda não validada.
-- [ ] Testar marcadores em tabelas/cabeçalhos, arquivo malicioso, sobras e revisão visual de todas as páginas.
+
+> [!info] Validação do fluxo documental
+> A validação de dados completos/opcionais, complemento de endereço (`AddressComplementTest`), acentuação, marcadores em tabelas/cabeçalhos e inspeção OOXML de arquivos faz parte da implementação entregue; ver [Testes automatizados](doc:testes-existentes).
 
 ## Entrega de gestão de templates
 
@@ -54,7 +55,7 @@ A entrega cobre templates privados, emissão com snapshot e versão imutáveis, 
 - [x] Exclusão individual e do catálogo com senha atual, preservando registros já utilizados e auditoria.
 - [x] Upload recusado preserva a vigente; cada upload aceito já é validado e remoção nunca é permitida após uso.
 
-Não criar nem executar testes nesta etapa; usar verificações não-testes. Foram conferidos sintaxe, Pint, análise estática direcionada, Blade, renderização dos modais e nove conversões com dados fictícios; os templates passaram pelo inspetor. A suíte funcional permanece para a preparação para produção. A conversão PDF não garante identidade visual absoluta entre editores/fontes.
+Foram conferidos sintaxe, Pint, análise estática direcionada, Blade, renderização dos modais e nove conversões com dados fictícios; os templates passaram pelo inspetor. A cobertura automatizada vigente está em [Testes automatizados](doc:testes-existentes) (`tests/Feature/`). A conversão PDF não garante identidade visual absoluta entre editores/fontes.
 
 ## Critério de saída
 

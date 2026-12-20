@@ -50,10 +50,10 @@ Antes de alterar código relativo a um pacote, consulte a versão instalada em `
 | Tecnologia | Versão no projeto | Papel no SGE | Documentação oficial |
 | --- | --- | --- | --- |
 | **Livewire** | 4 (`^4.1`) | Interfaces reativas em PHP sem necessidade de uma SPA separada. As páginas usam o formato Single-File Component com prefixo `⚡`. | [livewire.laravel.com/docs](https://livewire.laravel.com/docs) |
-| **Flux UI** | 2 (`^2.13`) | Biblioteca oficial de componentes Blade (`<flux:*>`) para Livewire (modais, tabelas, botões, cartões, formulários). Edição gratuita. | [fluxui.dev/docs](https://fluxui.dev/docs) |
+| **Flux UI** | 2 (`^2.13.1`) | Biblioteca oficial de componentes Blade (`<flux:*>`) para Livewire (modais, tabelas, botões, cartões, formulários). Edição gratuita. | [fluxui.dev/docs](https://fluxui.dev/docs) |
 | **Livewire Blaze** | `^1.0` | Otimizador de compilação e renderização de componentes Blade. | [github.com/livewire/blaze](https://github.com/livewire/blaze) |
 | **Alpine.js** | Embutido no Livewire | Interatividade local no navegador (como o seletor `<x-select>`, proteção de alterações não salvas e tooltips dos gráficos SVG). | [alpinejs.dev/start-here](https://alpinejs.dev/start-here) |
-| **Tailwind CSS** | 4 (`^4.0`) | Estilização utilitária e variáveis de tema claro/escuro (`resources/css/app.css`). | [tailwindcss.com/docs](https://tailwindcss.com/docs) |
+| **Tailwind CSS** | 4 (`^4.0.7`, `@tailwindcss/vite ^4.1.11`) | Estilização utilitária e variáveis de tema claro/escuro (`resources/css/app.css`). | [tailwindcss.com/docs](https://tailwindcss.com/docs) |
 | **Vite** | 8 (`^8.0`) | Empacotador de assets CSS e JS (`npm run dev` / `npm run build`). | [vite.dev/guide](https://vite.dev/guide/) |
 
 ### Pacotes de domínio, busca, documentos e auditoria
@@ -246,7 +246,10 @@ Sempre que fizer uma alteração no código, execute os comandos abaixo na raiz 
 # 2. Rodar a análise estática de tipos (PHPStan / Larastan)
 ./vendor/bin/sail composer run types:check
 
-# 3. Se alterou views Blade ou CSS/JS: limpar views compiladas e compilar assets
+# 3. Executar a suíte de testes automatizados (Pest)
+./vendor/bin/sail artisan test --compact
+
+# 4. Se alterou views Blade ou CSS/JS: limpar views compiladas e compilar assets
 ./vendor/bin/sail artisan view:clear
 ./vendor/bin/sail npm run build
 ```

@@ -10,7 +10,7 @@ related: migration-15-internships, service-internshipenddatecalculator, schedule
 source_refs:
 ---
 > [!success] Estado
-> Migration, Model, factory, relação e validação de datas/sobreposição implementados. A sincronização do status e o recálculo do término permanecem no fluxo funcional.
+> Migration, Model, factory, relação e validação de datas/sobreposição implementados. A sincronização do status e o recálculo do término estão implementados em `ManageInternship` e `SyncInternshipExecutionStatus`, com cobertura em `tests/Feature/InternshipEndDateRecalculationTest.php`.
 
 ## Contrato
 
@@ -28,7 +28,7 @@ Pausas não podem se sobrepor, só podem ser criadas em estágio `InProgress`, n
 
 - [x] Criar migration, Model, factory, relação e índice por estágio/período.
 - [x] Definir validação de intervalo e sobreposição no Model.
-- [ ] Atualizar status `Paused`/`InProgress` pela Action de sincronização, com autorização e sem update direto.
+- [x] Atualizar status `Paused`/`InProgress` pela Action de sincronização, com autorização e sem update direto (`ManageInternship`, `SyncInternshipExecutionStatus`, `InternshipEndDateRecalculationTest`).
 - [x] Registrar criação, alteração e remoção no Activity Log.
-- [ ] Testar pausa válida, sobreposição, intervalo invertido e impacto na data final.
-- [ ] Testar migrate/rollback na ordem completa.
+- Testar pausa válida, sobreposição, intervalo invertido e impacto na data final.
+- Testar migrate/rollback na ordem completa.

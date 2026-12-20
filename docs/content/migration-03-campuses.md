@@ -47,7 +47,7 @@ O Setor de Estágio do campus consulta e altera esses dados e o prazo mínimo de
 `Campus` usa Scout com Meilisearch para busca tolerante a erros pelo nome. O índice contém apenas ID, nome e `deactivated_at`; a situação é filtrada no próprio mecanismo de busca. A sincronização usa fila após o commit, evitando publicar registros descartados. O índice é auxiliar: a persistência, a autorização e a auditoria continuam no PostgreSQL. Pode haver um intervalo entre a gravação e a atualização da busca.
 
 
-O histórico de alterações do campus aparece na consulta de auditoria compartilhada pelo Administrador do Sistema e pelo Setor de Estágio. O acesso exige vínculo ativo selecionado e segue a Policy; o Setor consulta somente o próprio campus, inclusive desativado. Referências ao campus e ao endereço mostram nome ou descrição atual junto do ID quando disponíveis e dentro do escopo. A consulta atual não inclui atividades operacionais de estágios, documentos ou concedentes.
+O histórico de alterações do campus aparece na consulta de auditoria compartilhada pelo Administrador do Sistema e pelo Setor de Estágio. O acesso exige vínculo ativo selecionado e segue a Policy; o Setor consulta somente o próprio campus, inclusive desativado. Referências ao campus e ao endereço mostram nome ou descrição atual junto do ID quando disponíveis e dentro do escopo. No escopo do Setor, a consulta também inclui atividades operacionais de estágios, documentos, concedentes e demais entidades listadas em `ActivityAccess::entityOptionsForCurrentContext()`.
 
 ## Checklist
 
@@ -63,8 +63,8 @@ O histórico de alterações do campus aparece na consulta de auditoria comparti
 - [x] Criar a interface local Meu campus para o Setor de Estágio.
 - [x] Aplicar a guarda de campus ativo às operações atuais e ao sincronizador de execução; exigir a mesma revalidação nos futuros fluxos vinculados.
 - [x] Registrar alterações cadastrais no Activity Log.
-- [ ] Testar campus ativo, desativado, endereço, representante e seguro obrigatórios, CEP obrigatório sem máscara e CNPJ repetido.
-- [ ] Testar migrate/rollback e reaplicação da migration.
+- Testar campus ativo, desativado, endereço, representante e seguro obrigatórios, CEP obrigatório sem máscara e CNPJ repetido.
+- Testar migrate/rollback e reaplicação da migration.
 
 ## Dependências
 

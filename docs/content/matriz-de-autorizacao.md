@@ -22,7 +22,7 @@ Somente um vínculo ativo do Setor de Estágios, enquanto selecionado, pode cons
 | Orientador               | Próprios orientandos                   | Consulta e lançamento das notas sob sua responsabilidade.                   | Avaliação acadêmica que lhe for atribuída.                | Não opera estágios fora dos próprios orientandos.                                       |
 | Discente                 | Próprio vínculo e processos permitidos, com consulta a locais de estágio do campus | RG, órgão emissor, emissão, nascimento, telefone compartilhado e endereço atual próprios; rascunho e correções do próprio estágio; nome, município/UF e cursos com estágio iniciado nas concedentes ativas do campus. | Não aprova registros. | Não altera CPF, dados alheios ou registros já congelados. |
 | Supervisor               | Próprios estágios vinculados           | Cargo/função, qualificações múltiplas e telefone compartilhado próprios; Draft, envio, cancelamento permitido e edição da própria avaliação devolvida. | Não aprova a própria resposta.                            | `Submitted` bloqueia edição; `Returned` reabre o mesmo formulário; `Approved` é imutável. |
-| Direção de Ensino        | Campus do vínculo ativo                 | Consulta de estágios e painel resumido, incluindo quantidade de concluídos. | Nenhuma.                                                  | Somente leitura; relatórios detalhados e exportação ficam para etapa futura.             |
+| Direção de Ensino        | Campus do vínculo ativo                 | Consulta de estágios e painel resumido, incluindo quantidade de concluídos. | Nenhuma.                                                  | Somente leitura; não acessa Indicadores nem exportações CSV.                            |
 
 ## Regras transversais
 
@@ -87,13 +87,13 @@ A consulta é independente da solicitação de estágio e da gestão do Setor. P
 
 Somente o Administrador do Sistema ativo selecionado cadastra, altera, exclui/restaura feriados e recorrências, mantém importações, revisa pendências, analisa solicitações de feriados municipais enviadas pelos campi e consulta a auditoria do calendário. O Setor de Estágio ativo selecionado tem leitura de todos os feriados e recorrências (sem restrição automática por UF, município ou campus) e, quando seu campus está ativo, pode enviar solicitações de cadastro de feriado ou recorrência municipal (`HolidayPolicy::requestRegistration`) ao Administrador do Sistema. Não há propriedade de calendário por campus. Os filtros são opcionais; o cálculo inicial do estágio usa feriados nacionais, estaduais e municipais aplicáveis à cidade do endereço histórico do local de trabalho. Outros perfis não recebem acesso. Ver [Calendário de feriados](doc:calendario-de-feriados).
 
-## Abertura de estágio implementada — 16/10/2026
+## Abertura de estágio
 
 Discente lista e consulta somente solicitações do vínculo selecionado; cria/edita no campus e curso ativos, envia com validação completa e ciência, corrige apenas seções liberadas e desiste somente antes de haver estágio. Nem outro vínculo da mesma conta herda a posse. Policies e Actions revalidam identidade, contexto, curso/campus, disponibilidade das opções e estado; as mutações relêem e bloqueiam os registros em transação. Rascunhos e Activity Log não são expostos ao Setor ou a outros discentes pela nova caixa.
 
 Setor do campus consulta solicitações enviadas, aprova/associa cadastros locais, analisa a última evidência, devolve grupos com mensagem por seção, recusa antes da formalização e aceita confirmando ou alterando o orientador escolhido pelo Discente. Para supervisor já cadastrado, seleciona a qualificação congelada no estágio. Campus inativo permite consulta, bloqueando decisões. Coordenador, Supervisor e Administrador do Sistema não herdam essas permissões. O comprovante é privado do proprietário e do Setor do campus; e-mails/auditoria não recebem arquivo ou metadados.
 
-## Avaliação do supervisor implementada
+## Avaliação do supervisor
 
 Somente Setor de Estágio ativo selecionado no campus solicita a avaliação no estágio elegível e revisa respostas liberadas. Somente Supervisor ativo selecionado responsável pelo estágio consulta e responde sua avaliação após liberação; a posse pertence ao vínculo, inclusive quando a conta possui outros vínculos. Coordenador, Discente, Orientador, Direção e Administrador não recebem formulário nem revisão por analogia. Consulta acadêmica já autorizada da resposta aprovada permanece separada.
 

@@ -3,9 +3,11 @@
   "scripts": {
     "check": "aurelius check --site docs",
     "build": "aurelius build --site docs",
-    "dev": "aurelius dev --site docs"
+    "dev": "aurelius dev --site docs",
+    "tree": "aurelius tree --site docs",
+    "mcp": "aurelius mcp --site docs"
   },
   "devDependencies": {
-    "@avw/aurelius": "github:ArthurWillers/Aurelius#semver:*"
+    "@avw/aurelius": "github:ArthurWillers/Aurelius#v1.0.0"
   }
 }

@@ -5,14 +5,14 @@
   "outputDirectory": "dist",
   "framework": {
     "name": "Aurelius",
-    "version": "0.7.0"
+    "version": "1.0.0"
   },
   "brand": {
-    "title": "SGE",
+    "title": "",
     "kicker": "Produto · Domínio · Desenvolvimento",
     "name": "Sistema de Gestão de Estágios",
-    "logoSource": "assets/logo.png",
-    "logoAlt": "Marca do Sistema de Gestão de Estágios"
+    "logoSource": "assets/logo.svg",
+    "logoAlt": "SGE — Sistema de Gestão de Estágios"
   },
   "repository": {
     "url": "https://github.com/sge-suite/sge"
@@ -60,6 +60,7 @@
           "cadastros-pendentes-de-supervisor-e-concedente",
           "e-mails-notificacoes-e-entregas",
           "geracao-de-documentos-docx-e-variaveis",
+          "calendario-de-feriados",
           {
             "label": "Governança e autorização",
             "items": [
@@ -96,10 +97,12 @@
               "enums-e-migrations",
               "enum-affiliationtype",
               "enum-brazilianstate",
+              "enum-educationlevel",
               "enum-holidayscope",
               "enum-emaildeliveryattemptstatus",
               "enum-emailmessagepurpose",
               "enum-emancipationevidencestatus",
+              "enum-evaluationconcept",
               "enum-evaluationstatus",
               "enum-generateddocumentorigin",
               "enum-generateddocumentstatus",
@@ -110,7 +113,9 @@
               "enum-internshipstatus",
               "enum-legalcapacitydeclaration",
               "enum-partydocumenttype",
-              "enum-registrationrequeststatus"
+              "enum-registrationrequeststatus",
+              "enum-supervisorqualificationtype",
+              "enum-templateremuneration"
             ]
           },
           {
@@ -144,6 +149,7 @@
               "migration-22-holidays",
               "migration-22-internship-calendar-overrides",
               "migration-23-internship-work-schedules",
+              "migration-24-holiday-registration-requests",
               {
                 "label": "Fundação existente",
                 "items": [
@@ -160,11 +166,13 @@
             "label": "Componentes técnicos",
             "items": [
               "componentes-tecnicos",
+              "component-file-upload",
               "desenvolvimento-checklist-de-funcionalidade",
               "actions",
               "action-resetuserpassword",
               "casts",
               "cast-cpfcast",
+              "cast-phonecast",
               "concerns",
               "concern-passwordvalidationrules",
               "concern-profilevalidationrules",
@@ -206,10 +214,27 @@
     "paper2": "#f1eeee",
     "ink": "#2b2b2b",
     "muted": "#4e4e4e",
-    "soft": "#777777",
+    "soft": "#636363",
     "rule": "rgba(43, 43, 43, 0.14)",
     "accent": "#84a59d",
     "accentTint": "rgba(132, 165, 157, 0.16)",
     "link": "#284b63"
+  },
+  "types": {
+    "decision": true,
+    "question": true,
+    "proposal": true
+  },
+  "glossary": {
+    "internship": ["estagio", "estágio", "estagios", "estágios"],
+    "granting_party": ["concedente", "concedentes"],
+    "affiliation": ["vinculo", "vínculo", "vinculos", "vínculos"],
+    "supervisor": ["orientador"],
+    "evaluation": ["avaliacao", "avaliação"]
+  },
+  "budget": {
+    "pageMaxTokens": 12500,
+    "sectionMaxTokens": 2000,
+    "siteMaxTokens": 300000
   }
 }

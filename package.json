@@ -8,6 +8,6 @@
     "mcp": "aurelius mcp --site docs"
   },
   "devDependencies": {
-    "@avw/aurelius": "github:ArthurWillers/Aurelius#v1.0.0"
+    "@avw/aurelius": "github:ArthurWillers/Aurelius#v1.1.0"
   }
 }

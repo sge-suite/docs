@@ -1,4 +1,4 @@
-<!-- aurelius-skill: version=1.0.0; sha256=2028ac3913b0e0ba -->
+<!-- aurelius-skill: version=1.2.0; sha256=6a1a2368e8e4a279 -->
 ---
 name: aurelius-question
 description: Create, update, or validate a question (Question) page in an Aurelius documentation site.
@@ -6,7 +6,7 @@ description: Create, update, or validate a question (Question) page in an Aureli
 
 # Question
 
-Use `aurelius new question <id> --site <dir>` to scaffold a page matching the project schema.
+Scaffold a new page matching the declared schema with `aurelius new question <id> --site <dir> --title "<Title>"`. Inspect live schema/rules anytime with `aurelius schema --site <dir> --json` (or MCP `aurelius_schema`).
 
 ## Fields
 
@@ -15,12 +15,23 @@ Use `aurelius new question <id> --site <dir>` to scaffold a page matching the pr
 - `closes_when`
 - `closed_by`
 
+## Status transitions
+
+- `open` -> `blocked`, `closed`
+- `blocked` -> `open`, `closed`
+- `closed` -> (terminal)
+
 ## Expected sections
 
 ## Question
 ## Options
 ## Resolution
 
+## Invariants
+
+- When `status` is `closed`, frontmatter `closed_by` must point to an existing decision or document `id` (`question-missing-resolution`).
+- Remove all `<!-- TODO: ... -->` markers before committing (`unfilled-template`).
+
 ## Validation
 
-Run `aurelius check --site <dir> --json` after editing.
+Run `aurelius check --site <dir> --json` (or `--strict` to fail on warnings) after editing. Common issues for typed pages: `type-missing-field`, `type-invalid-value`, `type-missing-section`, `unfilled-template`.

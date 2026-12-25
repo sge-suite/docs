@@ -1,14 +1,27 @@
-<!-- aurelius-skill: version=1.0.0; sha256=e8fe9065f2f9db96 -->
+<!-- aurelius-skill: version=1.2.0; sha256=b5e123200cd1d055 -->
 ---
 name: aurelius-parity
-description: Review and synchronize out-of-date translations flagged by Aurelius parity checks (pt-BR, en).
+description: Review and synchronize out-of-date translations flagged by Aurelius parity checks (i18n).
 ---
 
 # Translation parity
 
-Run `aurelius check --site <dir> --json` to list `i18n-missing-translation`, `i18n-stale-section`, and `i18n-glossary-mismatch` issues.
+This site does not declare `i18n` in `site.config.json` yet. Once enabled, mirror documents under `content/<locale>/` with matching `id` and `{#anchor}` IDs.
+
+## Diagnostic codes
+
+Run `aurelius check --site <dir> --json` (or MCP `aurelius_check`) to inspect:
+- `i18n-missing-translation` — page missing in a secondary locale (falls back to default locale at build time; use `i18n: source-only` when intentional).
+- `i18n-stale-section` — source section changed since last sync in `.aurelius/i18n-lock.json`.
+- `i18n-heading-id-mismatch` — heading anchors `{#id}` differ between locales.
+- `i18n-draft-translation` — never set `draft: true` on a translation.
+- `i18n-orphan-translation` — translated page has no matching source document.
 
 ## Commands
 
-- `aurelius i18n sync --site <dir> --doc <id> --locale <locale> [--section <sec>]` after translating.
-- `aurelius i18n ack --site <dir> --doc <id> [--section <sec>]` to absorb minor typo edits without re-translating.
+- `aurelius i18n sync --site <dir> --doc <id> --locale <locale> [--section <sec>]` after updating a translation.
+- `aurelius i18n ack --site <dir> --doc <id> [--section <sec>]` to absorb typo or formatting edits in the source without re-translating.
+
+## Glossary terms
+
+Keep terminology aligned with `site.config.json` glossary entries: `internship`, `granting_party`, `affiliation`, `supervisor`, `evaluation`.
